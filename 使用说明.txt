@@ -45,6 +45,13 @@ To change the interface language, choose “English / 中文” in the top right
 程序会自动选用可用的 NVIDIA 显卡。窗口右上角显示当前设备，例如「本地 GPU · RTX 5060」。每条新评测也会记录实际使用的 GPU 或 CPU。没有可用的 CUDA 设备时自动用 CPU，显存不足时会用 CPU 重新评测同一段录音，并在本次会话继续用 CPU。将鼠标停在右上角可以查看设备说明。
 在这台 RTX 5060 和 Ryzen 5 8400F 上，同一条 2.11 秒样音在模型加载后各评测五次，中位耗时为 GPU 0.22 秒、CPU 0.62 秒。3.40 秒的真人样音分别约为 0.27 秒和 0.83 秒。首次使用还需初始化 CUDA 并加载两套模型，可能需要几十秒。
 
+实时跟读与发音分析
+整段录音时，当前词随朗读高亮，下一句从右侧进入。停顿时高亮暂停，文末停止滚动。也可用分句箭头或全文预览重新定位。录完后会用完整录音独立转写并评分。
+本句转写旁的「分析整句」会把完整原文和独立转写交给模型，推测哪段连读、分词或词内发音可能影响了识别。先看模型指出的原文与转写片段，再看推测及下方的本地依据。未能解释的差异单独列出。整句吻合时会说明单凭转写无法指出错音。
+展开「单词与音素线索」，点「解释这对音」可查看一个目标音和候选音的具体差别及练法。「下一条线索」切换到本句另一个词。AI 的解释不参与评分。
+顶栏设备与语言之间的「模型」默认使用内置 Qwen2.5 3B 四位量化模型，在 CPU 上按需运行。也支持 OpenRouter、DeepSeek、通义千问、Ollama、LM Studio、OpenAI、Gemini、Claude 和自定义兼容服务。模型设置可填写相应的接口地址与密钥、获取模型列表并测试连接。Windows 按当前用户加密保存密钥。
+点击 AI 分析时，所选云服务会收到本句原文、转写和相关线索。录音和评分保存在本机。编辑草稿时仍可点「检查原文」，勾选想采用的修改后带回草稿。
+
 技术与来源
-桌面端为 WPF / .NET 10，采集回放使用 NAudio / WASAPI。评测录音统一为 16 kHz 单声道 PCM，英音示范由 Piper 在本机合成为 22.05 kHz 单声道音频。评测端为 Python 3.11、PyTorch 2.8.0 CUDA 12.8 和 OpenPronounce 1.1.0。English distilled 音素模型与独立的 wav2vec2-large-960h 转写模型都支持 GPU 推理。音频预处理、对齐和统计评分使用 CPU。运行时只在本机环回地址通信，无需 API 密钥。
+桌面端为 WPF / .NET 10，采集回放使用 NAudio / WASAPI。评测录音统一为 16 kHz 单声道 PCM，英音示范由 Piper 在本机合成为 22.05 kHz 单声道音频。评测端为 Python 3.11、PyTorch 2.8.0 CUDA 12.8 和 OpenPronounce 1.1.0。English distilled 音素模型与独立的 wav2vec2-large-960h 转写模型都支持 GPU 推理。音频预处理、对齐和统计评分使用 CPU。桌面端通过本机环回地址调用语音引擎。可选的大模型功能会请求在「模型设置」中选定的服务。
 桌面源码在 source\Desktop，评测与存储逻辑在 engine\service.py，连续语音的分句定位在 engine\passages.py。开发和模型校验方法见 source\开发说明.txt。随包许可在 source\licenses、runtime\python 和各 Python 包的许可证目录内。

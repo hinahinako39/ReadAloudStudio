@@ -55,6 +55,7 @@ internal static class StudioAudio
 
 internal sealed class CaptureSession : IDisposable
 {
+    public readonly FollowBuffer FollowAudio = new();
     private readonly MMDevice device;
     private readonly WasapiCapture capture;
     private readonly WaveFileWriter file;
@@ -75,6 +76,7 @@ internal sealed class CaptureSession : IDisposable
             int count = Math.Min(e.BytesRecorded, 32000 * StudioAudio.MaxSeconds - bytes);
             if (count <= 0) return;
             file.Write(e.Buffer, 0, count);
+            FollowAudio.Append(e.Buffer.AsSpan(0,count));
             int peak = 0;
             foreach (short sample in MemoryMarshal.Cast<byte,short>(e.Buffer.AsSpan(0, count)))
                 peak = Math.Max(peak, Math.Abs((int)sample));
@@ -115,6 +117,42 @@ internal sealed class CaptureSession : IDisposable
         capture.Dispose();
         file.Dispose();
         device.Dispose();
+    }
+}
+
+// The recording callback never waits for recognition. Only the most recent audio is retained here.
+internal sealed class FollowBuffer
+{
+    private readonly byte[] ring = new byte[32000 * 4];
+    private readonly object sync = new();
+    private int total;
+
+    public void Append(ReadOnlySpan<byte> pcm)
+    {
+        lock (sync)
+        {
+            total += pcm.Length;
+            if (pcm.Length > ring.Length) pcm = pcm[^ring.Length..];
+            int start = (total - pcm.Length) % ring.Length;
+            int first = Math.Min(ring.Length - start, pcm.Length);
+            pcm[..first].CopyTo(ring.AsSpan(start));
+            pcm[first..].CopyTo(ring);
+        }
+    }
+
+    public (byte[] Pcm, double Offset, int Total)? Since(int previous, int floor)
+    {
+        lock (sync)
+        {
+            if (total - previous < 6400 || total - floor < 6400) return null;
+            int length = Math.Min(total-floor, ring.Length);
+            int start = (total - length) % ring.Length;
+            var copy = new byte[length];
+            int first = Math.Min(length, ring.Length - start);
+            Array.Copy(ring, start, copy, 0, first);
+            Array.Copy(ring, 0, copy, first, length - first);
+            return (copy, (total - length) / 32000.0, total);
+        }
     }
 }
 

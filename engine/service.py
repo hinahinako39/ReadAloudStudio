@@ -23,7 +23,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # The bundled interpreter runs in isolated mode and omits the script directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from passages import PUNCT, TOKEN, locate, split_reference, timed_words
+from passages import PUNCT, TOKEN, locate, split_reference, spoken_tokens, timed_words
+import live_reader
+import transcript_evidence
 import demo_voices
 import gb_reference
 import reference_audio
@@ -194,20 +196,6 @@ def get_peaks(samples):
     values = [float(np.max(np.abs(section))) for section in np.array_split(samples, min(96, len(samples)))]
     peak = max(max(values), .001)
     return [round((v / peak) ** .65, 3) for v in values]
-
-
-def spoken_tokens(text):
-    words = []
-    for token in TOKEN.findall(text.translate(PUNCT)):
-        if token.isdigit():
-            from openpronounce.g2p import number_words
-            if len(token) <= 9 and not (len(token) > 1 and token.startswith("0")):
-                words.extend(number_words(int(token)))
-            else:
-                words.extend(number_words(int(digit))[0] for digit in token)
-        else:
-            words.append(token)
-    return words
 
 
 def text_differences(reference, transcript):
@@ -398,6 +386,7 @@ class PracticeStore:
         for sub in ("drafts", "recordings", "example-drafts", "examples"):
             (data / sub).mkdir(parents=True, exist_ok=True)
         self.assessment_lock = threading.Lock()
+        self.follow_warming = threading.Event()
         with self.connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("""CREATE TABLE IF NOT EXISTS attempts (
@@ -410,6 +399,19 @@ class PracticeStore:
             db.execute("""CREATE TABLE IF NOT EXISTS example_tracks (
                 id TEXT PRIMARY KEY, reference TEXT NOT NULL, created TEXT NOT NULL, track_json TEXT NOT NULL)""")
             db.execute("CREATE INDEX IF NOT EXISTS example_text ON example_tracks(reference,created DESC)")
+
+    def warm_reader(self):
+        if self.follow_warming.is_set():
+            return
+        self.follow_warming.set()
+        def load():
+            try:
+                import numpy as np
+                with self.assessment_lock:
+                    inference().run(timed_words, np.zeros(SAMPLE_RATE, dtype=np.float32), SAMPLE_RATE)
+            except Exception:
+                logging.exception("Live reader warm-up failed")
+        threading.Thread(target=load, daemon=True).start()
 
     def connect(self):
         return sqlite3.connect(self.db, timeout=10)
@@ -606,6 +608,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/health":
                 self.send_json(200, {"engine": ENGINE, "offline": True, "device": inference().device})
+                self.server.store.warm_reader()
             elif self.path == "/history":
                 self.send_json(200, self.server.store.history())
             elif self.path.startswith("/attempt/"):
@@ -622,18 +625,29 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
-        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing"):
+        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing", "/follow", "/transcript-evidence"):
             self.send_json(404, {"error": "未知操作。"})
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            limit = 32*1024*1024 if self.path == "/examples/timing" else 131072
+            limit = {"/examples/timing": 32*1024*1024, "/follow": 256*1024}.get(self.path, 131072)
             if not 0 < length <= limit:
                 raise InputError("请求长度无效。")
             request = json.loads(self.rfile.read(length))
             if not isinstance(request, dict):
                 raise InputError("请求格式无效。")
-            if self.path == "/demo":
+            if self.path == "/follow":
+                try:
+                    result = live_reader.follow(request, checked_reference(request, allow_numbers=True), self.server.store, inference)
+                except ValueError as exc:
+                    raise InputError(str(exc)) from exc
+            elif self.path == "/transcript-evidence":
+                transcript = request.get("transcript")
+                if not isinstance(transcript, str) or len(transcript) > 24000:
+                    raise InputError("Invalid transcript.")
+                result = transcript_evidence.compare(checked_reference(request, allow_numbers=True), transcript,
+                                                     include_sentence=request.get("includeSentence") is True)
+            elif self.path == "/demo":
                 voice = request.get("voice")
                 if not isinstance(voice, str) or voice not in demo_voices.VOICES:
                     raise InputError("请选择列表中的英音示范声音。")

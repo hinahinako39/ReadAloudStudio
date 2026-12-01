@@ -1,0 +1,120 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using static ReadAloudStudio.UiText;
+
+namespace ReadAloudStudio;
+
+public partial class CoachSettingsWindow : Window
+{
+    private readonly CoachSettings settings = CoachSettings.Read();
+    private readonly CancellationTokenSource lifetime = new();
+    private CoachProvider Provider => (CoachProvider)ProviderBox.SelectedItem;
+    private bool loading;
+
+    public CoachSettingsWindow()
+    {
+        InitializeComponent();
+        ProviderBox.ItemsSource = CoachProvider.All;
+        ProviderBox.SelectedItem = settings.CurrentProvider ?? CoachProvider.All[0];
+        Closed += (_, _) => { lifetime.Cancel(); lifetime.Dispose(); };
+    }
+
+    private void Status(string text, bool error = false)
+    {
+        Notice.Foreground = (Brush)FindResource(error ? "PronunciationInk" : "Muted");
+        Notice.Text = text;
+    }
+
+    private void ProviderChanged(object sender, SelectionChangedEventArgs e) => LoadProvider();
+
+    private void LoadProvider()
+    {
+        if (ProviderBox.SelectedItem is not CoachProvider provider) return;
+        loading = true;
+        try
+        {
+            Status("");
+            var profile = settings.Profiles.GetValueOrDefault(provider.Id);
+            ApiFields.Visibility = provider == CoachProvider.BuiltIn ? Visibility.Collapsed : Visibility.Visible;
+            Endpoint.Text = provider.EditableAddress ? profile?.Address ?? "" : provider.BaseUrl;
+            Endpoint.IsReadOnly = !provider.EditableAddress;
+            Endpoint.Background = (Brush)FindResource(provider.EditableAddress ? "PageSurface" : "SoftSurface");
+            KeyLabel.Text = Tr(provider.RequiresKey ? "CoachKey" : "CoachOptionalKey");
+            ModelBox.ItemsSource = null;
+            ModelBox.Text = profile?.Model ?? provider.SuggestedModel;
+            ForgetButton.Visibility = profile == null ? Visibility.Collapsed : Visibility.Visible;
+            ProviderHint.Text = Tr(provider.Id switch { "builtin" => BuiltInCoach.Available ? "CoachBuiltInHint" : "CoachMissingBuiltIn",
+                "ollama" => "CoachOllamaHint", "lmstudio" => "CoachLmHint",
+                "qwen" => "CoachQwenHint", "custom" => "CoachCustomHint", _ => "CoachCloudHint" });
+            KeyBox.Clear();
+            if (profile != null) KeyBox.Password = CoachSettings.Unlock(provider, profile);
+        }
+        catch (InvalidOperationException ex) { Status(ex.Message, true); }
+        finally { loading = false; }
+    }
+
+    private void EndpointChanged(object sender, TextChangedEventArgs e)
+    {
+        if (loading || ProviderBox?.SelectedItem is not CoachProvider { EditableAddress: true }) return;
+        KeyBox.Clear();
+        ModelBox.ItemsSource = null;
+        Status("");
+    }
+
+    private CoachConnection ReadForm(bool needModel = true) =>
+        CoachSettings.Connection(Provider, Endpoint.Text, ModelBox.Text, KeyBox.Password, needModel);
+
+    private async Task Probe(bool list)
+    {
+        if (!Fields.IsEnabled) return;
+        Fields.IsEnabled = SaveButton.IsEnabled = false;
+        var token = lifetime.Token;
+        try
+        {
+            var connection = ReadForm(!list);
+            Status(Tr("CoachContacting"));
+            if (list)
+            {
+                var models = await CoachClient.Models(connection, token);
+                if (token.IsCancellationRequested) return;
+                ModelBox.ItemsSource = models;
+                ModelBox.Text = connection.Model;
+                Status(Tr(models.Length == 0 ? "CoachEmptyModels" : "CoachFoundModels", models.Length));
+                if (models.Length == 1 && connection.Model.Length == 0) ModelBox.SelectedIndex = 0;
+            }
+            else
+            {
+                await CoachClient.Chat(connection, "Reply with just the word OK.", "Connection test", token, test: true);
+                if (!token.IsCancellationRequested) Status(Tr("CoachConnected", connection.Model));
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (InvalidOperationException ex) { if (!token.IsCancellationRequested) Status(ex.Message, true); }
+        finally { if (!token.IsCancellationRequested) Fields.IsEnabled = SaveButton.IsEnabled = true; }
+    }
+
+    private async void ListClick(object sender, RoutedEventArgs e) => await Probe(true);
+    private async void TestClick(object sender, RoutedEventArgs e) => await Probe(false);
+
+    private void SaveClick(object sender, RoutedEventArgs e)
+    {
+        try { settings.Save(ReadForm()); DialogResult = true; }
+        catch (InvalidOperationException ex) { Status(ex.Message, true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
+        { Status(Tr("CoachSaveFailed"), true); }
+    }
+
+    private void ForgetClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            settings.Forget(Provider.Id);
+            LoadProvider();
+            Status(Tr("CoachForgotten"));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Status(Tr("CoachSaveFailed"), true); }
+    }
+}

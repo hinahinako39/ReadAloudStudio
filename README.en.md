@@ -30,6 +30,22 @@ Apply the British English scoring patch once to a fresh installation of OpenPron
 
 By default, your recordings, imported model readings and practice history are stored in `%LOCALAPPDATA%\ReadAloudStudio`. More detail is available in the Chinese-language [user guide](使用说明.txt) and [developer notes on the engine API and scoring](source/开发说明.txt).
 
+## Follow the passage and review pronunciation
+
+During a recording, the next sentence enters from the right. The local tracker compares recent speech with the spelling and British pronunciation of the script. It can pick up later words after a skipped or misrecognised phrase, holds during pauses and stops scrolling at the end of the passage. Use the arrows or the passage preview to jump manually. The completed recording receives its own independent transcript and assessment.
+
+After recording, choose **Analyse the sentence** beside the transcript. The model compares the complete reference with the independent transcript and can consider several words together. For instance, `an ice cream` and `a nice cream` can sound identical in connected speech. The recogniser may have grouped the /n/ at the end of `an` with the beginning of `nice`. Each hypothesis appears alongside the quoted stretch and its local evidence. Unexplained differences remain visible. When the texts match, the panel explains that the transcript alone cannot identify a pronunciation error.
+
+Open **Word and sound evidence** and choose **Explain this sound pair** to explore one sound and its practice cue. Even when both texts match, the recording can contain a separate acoustic clue. AI explanations do not affect the scores.
+
+Open **Model** between the assessment device and interface language. The built-in **Qwen2.5-3B-Instruct Q4_K_M** loads on demand on the CPU through llama.cpp and needs no API key. Existing installations with the older 1.5B model also remain supported. For a source installation, `.\source\Fetch-Models.ps1 -Group coach` downloads the 3B weights and runtime. [Official Qwen model card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
+
+- **OpenRouter** starts with `qwen/qwen3.6-plus`. Enter an OpenRouter key to use it, or select **Find models** for alternatives. [Model page](https://openrouter.ai/qwen/qwen3.6-plus)
+- **DeepSeek** starts with `deepseek-flash`. **Qwen Model Studio** starts with `qwen-plus` and uses the compatible address and region-specific key for your workspace. [DeepSeek API](https://api-docs.deepseek.com/api/create-chat-completion/) · [Model Studio endpoints](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
+- Ollama, LM Studio, OpenAI, Google Gemini, Anthropic Claude and custom compatible services are also available. **Test connection** checks the selected model. Windows encrypts saved keys for the current user.
+
+When a cloud model is selected, **Analyse the sentence** and **Explain this sound pair** send the current sentence, its transcript and relevant pronunciation evidence to that service. Audio, live tracking and scoring stay local. **Check grammar** in the text editor sends the draft for a separate proofreading task and lets you choose which edits to apply.
+
 ## Third-party components
 
-Read Aloud Studio uses OpenPronounce 1.1.0 with a British English scoring patch, British pronunciation dictionaries, Piper voices and NAudio. The repository includes [third-party licences and credits](source/licenses) and a [model manifest with sources, revisions and checksums](source/models.json).
+Read Aloud Studio uses OpenPronounce 1.1.0 with a British English scoring patch, British pronunciation dictionaries, Piper voices, NAudio, llama.cpp and Qwen2.5. The bundled 3B weights use the Qwen Research License, which includes a non-commercial-use condition. See the [third-party licences and credits](source/licenses) and the [model manifest](source/models.json).

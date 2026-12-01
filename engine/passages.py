@@ -44,6 +44,20 @@ def split_reference(reference):
     return units
 
 
+def spoken_tokens(text):
+    words = []
+    for token in TOKEN.findall(text.translate(PUNCT)):
+        if token.isdigit():
+            from openpronounce.g2p import number_words
+            if len(token) <= 9 and not (len(token) > 1 and token.startswith("0")):
+                words.extend(number_words(int(token)))
+            else:
+                words.extend(number_words(int(digit))[0] for digit in token)
+        else:
+            words.append(token)
+    return words
+
+
 def timed_words(samples, sample_rate):
     """Decode one continuous CTC stream, discarding overlapping window edges."""
     import torch

@@ -12,6 +12,12 @@ engine\models\hub 含识别、评测和英音示范的 Hugging Face 本地缓存
 桌面端用随机会话令牌启动 engine\service.py --data <数据目录>，将令牌放在子进程环境变量 READALOUD_SESSION_TOKEN。服务在 127.0.0.1 自动选端口，首行标准输出返回含 port 的 JSON。客户端保留子进程的标准输入管道，管道关闭时服务退出。启动和请求的完整示例在 Desktop\EngineClient.cs。
 每次请求需带 X-Session 请求头。GET /health 的 device 字段返回当前推理设备，GET /history 返回历史，GET /attempt/<UUID> 返回一条结果和这次评测实际使用的设备。静音等在预检阶段返回的录音没有推理设备，旧版历史兼容缺少该字段的结果。要评测新录音，先将 16 kHz 单声道、16 位 PCM WAV 写入数据目录的 drafts\<UUID>.wav，再 POST /assess，正文为含 id、reference 的 UTF-8 JSON，附 Content-Length。对同一编号和原句重试会返回同一结果。录音和 SQLite 历史一起保存在该数据目录。
 
+实时跟读与转写分析
+录音期间，桌面端保留最近 4 秒的 16 kHz 单声道 PCM，同时写入完整 WAV。POST /follow 接收 reference、pcm（Base64）、offset（窗口起点秒数）、cursor 和 end（上次确认的词序号和语音终点）。窗口中的拼写和英式音素序列分别与原文做局部序列对齐，重用前半段的声音作上下文。远距离跳转需要多个词提供可区分的依据。手动定位会清除之前的音频窗口。停顿不推动光标。录音结束后的独立转写和评分从完整 WAV 重新计算。
+POST /transcript-evidence 接收本句 reference 和独立 transcript，默认返回逐词英式词典对照。传入 includeSentence=true 时还返回按原文顺序排列的完整差异片段、英式读音和可核对的词界变化。SentenceCoach 将两份整句文本和所有差异一起交给所选模型，由模型选择片段并作出推测。仅在可靠的英式评测中附带录音候选音。桌面端核对引用片段、依据与音标，保留可核对的回答，并标记未解释的差异。两份文本吻合时无需请求模型。缓存区分录音、分句、模型、接口、语言及依据。
+逐词入口由 ReadingCoach 和 SoundContrast 处理。模型根据已定位的一对音选择可比较的发音特征，解释目标音与候选音并给出练法。发音评分使用本地评测结果。
+内置解释模型为 Qwen2.5-3B-Instruct 四位量化 Q4_K_M，通过 llama.cpp b7700 在 CPU 上按需执行。source\Fetch-Models.ps1 -Group coach 校验并安装模型与 Windows x64 运行组件。coach-legacy 可单独安装旧 1.5B 后端。API 配置写入当前用户的 coach-settings.json，密钥由 Windows DPAPI 按提供方及地址加密。tests\test_reading_evidence.py 包含跳词、重复短语、拆词及独立转写差异的回归样例。
+
 连续段落
 录音和导入的上限均为 300 秒，reference 最长 6000 字符。engine\passages.py 先按标点和换行分句，超过 42 词的分句优先按从句切开。词转写模型每次分析 12 秒的核心音频，两侧各取最多 2 秒上下文。丢弃重叠边缘的预测后，整段连续解码出带时间的词，再用词级编辑距离将原文按次序定位到音频。每个定位区间复用单句音素评测，结果中的词和音素时间均相对于整段录音开头。明显缺少或无法可靠区分的分句保留为空区间。
 段落返回 sections，每项含 index、reference、firstWord、wordCount、status、起止秒数、转写、分数及原因。0 起算的 firstWord 指向顶层 words。sentenceCount 与 assessedCount 是分句总数和可靠评分句数。整段 reliable 为真时，scores 为各可靠分句按原文词数加权的结果。旧单句保持原有返回格式，旧练习记录可以直接打开。协议仍使用同一 POST /assess。

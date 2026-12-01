@@ -138,7 +138,7 @@
   <data name="UncertainFeedback" xml:space="preserve"><value>Listen to this word again. The model could not identify a specific sound. Compare it with the example.</value></data>
   <data name="CueTh" xml:space="preserve"><value>Rest the tip of your tongue lightly between your teeth and let air flow out.</value></data>
   <data name="CueVoicedTh" xml:space="preserve"><value>Rest your tongue tip between your teeth and add voice as the air flows out.</value></data>
-  <data name="CueKit" xml:space="preserve"><value>Relax the corners of your mouth and keep the vowel short.</value></data>
+  <data name="CueKit" xml:space="preserve"><value>Raise the tongue towards the front of the mouth, a little lower and more relaxed than for the vowel in fleece.</value></data>
   <data name="CueFleece" xml:space="preserve"><value>Raise the front of your tongue towards the hard palate and keep the vowel clear.</value></data>
   <data name="CueTrap" xml:space="preserve"><value>Open your jaw a little more and keep your tongue forward.</value></data>
   <data name="CueNurse" xml:space="preserve"><value>Keep your tongue in the middle of your mouth and sustain the vowel steadily.</value></data>
@@ -310,4 +310,195 @@
   <data name="DiagMissingModel" xml:space="preserve"><value>The imported model recording could not be found.</value></data>
   <data name="DiagTimingModel" xml:space="preserve"><value>Timing the model recording failed. Please try again.</value></data>
   <data name="RetakeWordFinding" xml:space="preserve"><value>Target /{0}/, possibly heard as /{1}/.</value></data>
+  <data name="CoachSettings" xml:space="preserve"><value>Model settings</value></data>
+  <data name="CoachProvider" xml:space="preserve"><value>Model service</value></data>
+  <data name="CoachPrivacy" xml:space="preserve"><value>When you request AI analysis, a cloud service receives the current sentence, its transcript and relevant pronunciation evidence. Grammar checking sends the draft. Audio stays on this computer.</value></data>
+  <data name="CoachAddress" xml:space="preserve"><value>API base URL</value></data>
+  <data name="CoachModel" xml:space="preserve"><value>Chat model name</value></data>
+  <data name="CoachKey" xml:space="preserve"><value>API key</value></data>
+  <data name="CoachOptionalKey" xml:space="preserve"><value>API key (if required by your server)</value></data>
+  <data name="CoachList" xml:space="preserve"><value>Find models</value></data>
+  <data name="CoachTest" xml:space="preserve"><value>Test connection</value></data>
+  <data name="CoachTestHint" xml:space="preserve"><value>Send a short test message to the selected model.</value></data>
+  <data name="CoachForget" xml:space="preserve"><value>Forget saved connection</value></data>
+  <data name="CoachForgotten" xml:space="preserve"><value>Saved connection removed from this computer.</value></data>
+  <data name="CoachSave" xml:space="preserve"><value>Use this model</value></data>
+  <data name="CoachQwen" xml:space="preserve"><value>Qwen (Model Studio)</value></data>
+  <data name="CoachCustom" xml:space="preserve"><value>Custom OpenAI-compatible service</value></data>
+  <data name="CoachOllamaHint" xml:space="preserve"><value>Start Ollama and download a chat model, then choose Find models. For fully local practice, choose a model installed on this computer.</value></data>
+  <data name="CoachLmHint" xml:space="preserve"><value>Load a chat model in LM Studio and start its local server, then choose Find models.</value></data>
+  <data name="CoachQwenHint" xml:space="preserve"><value>Paste the OpenAI-compatible base URL for your Model Studio workspace and use an API key from the same region.</value></data>
+  <data name="CoachCustomHint" xml:space="preserve"><value>Enter the service’s OpenAI-compatible base URL, including its API path (often /v1).</value></data>
+  <data name="CoachCloudHint" xml:space="preserve"><value>Enter your API key, then choose a chat model or enter its ID. Windows encrypts the saved key for your account.</value></data>
+  <data name="CoachBadAddress" xml:space="preserve"><value>Enter an HTTPS base URL. For a server on this computer you can also use HTTP. Remove any user information, query or fragment from the URL.</value></data>
+  <data name="CoachNeedKey" xml:space="preserve"><value>Enter a valid API key for this service.</value></data>
+  <data name="CoachNeedModel" xml:space="preserve"><value>Enter a chat model name or choose one with Find models.</value></data>
+  <data name="CoachUnlockFailed" xml:space="preserve"><value>Windows could not unlock the saved key. Enter it again and save.</value></data>
+  <data name="CoachSaveFailed" xml:space="preserve"><value>Windows could not save the connection. Check that your data folder is writable and try again.</value></data>
+  <data name="CoachContacting" xml:space="preserve"><value>Contacting the model service…</value></data>
+  <data name="CoachEmptyModels" xml:space="preserve"><value>The service returned an empty list. Load a chat model or enter its name manually.</value></data>
+  <data name="CoachFoundModels" xml:space="preserve"><value>Found {0} models. Choose a chat model from the list or enter its ID.</value></data>
+  <data name="CoachConnected" xml:space="preserve"><value>{0} replied to the test message.</value></data>
+  <data name="CoachAuthFailed" xml:space="preserve"><value>The service denied access (HTTP {0}). Check the API key, region and model permissions.</value></data>
+  <data name="CoachLimit" xml:space="preserve"><value>The service reports a usage or billing limit (HTTP {0}). Check the account or try again later.</value></data>
+  <data name="CoachNoList" xml:space="preserve"><value>This endpoint does not list models (HTTP {0}). Enter a chat model name manually.</value></data>
+  <data name="CoachModelListUnreadable" xml:space="preserve"><value>The model list could not be read. Enter a chat model name manually.</value></data>
+  <data name="CoachModelFailed" xml:space="preserve"><value>The service rejected this request (HTTP {0}). Check the base URL and choose a model that supports text chat.</value></data>
+  <data name="CoachServiceFailed" xml:space="preserve"><value>The service returned HTTP {0}. Check the endpoint or try again later.</value></data>
+  <data name="CoachTimeout" xml:space="preserve"><value>The model took too long to reply. Check the service and try again.</value></data>
+  <data name="CoachUnreachable" xml:space="preserve"><value>Could not reach {0}. Check the address and whether the server is running.</value></data>
+  <data name="CoachBadReply" xml:space="preserve"><value>The model’s reply could not be read. Try again or choose another text chat model.</value></data>
+  <data name="CoachGrammar" xml:space="preserve"><value>Check grammar</value></data>
+  <data name="CoachDraft" xml:space="preserve"><value>Your draft</value></data>
+  <data name="CoachDraftPreview" xml:space="preserve"><value>Draft with selected changes</value></data>
+  <data name="CoachDestination" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="CoachUnconfigured" xml:space="preserve"><value>No model selected</value></data>
+  <data name="CoachSetupFirst" xml:space="preserve"><value>Choose a model in the top bar to request AI help.</value></data>
+  <data name="CoachDraftScope" xml:space="preserve"><value>The model will receive the draft shown above.</value></data>
+  <data name="CoachChecking" xml:space="preserve"><value>Checking the draft for grammar, spelling and punctuation…</value></data>
+  <data name="CoachRetry" xml:space="preserve"><value>Try again</value></data>
+  <data name="CoachSelectEdits" xml:space="preserve"><value>{0} suggestions. Select the changes you want to keep.</value></data>
+  <data name="CoachClean" xml:space="preserve"><value>The model found no clear grammar, spelling or punctuation errors.</value></data>
+  <data name="CoachSkipped" xml:space="preserve"><value>Could not match {0} suggestions reliably to the draft. They were left out.</value></data>
+  <data name="CoachClose" xml:space="preserve"><value>Close</value></data>
+  <data name="CoachApply" xml:space="preserve"><value>Apply selected changes to draft</value></data>
+  <data name="CoachDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="CoachBuiltIn" xml:space="preserve"><value>Built-in {0} · on this computer</value></data>
+  <data name="CoachLoadingBuiltIn" xml:space="preserve"><value>This includes loading the model on your computer.</value></data>
+  <data name="CoachBuiltInHint" xml:space="preserve"><value>The model loads on demand and releases its memory afterwards. The quantized 3B edition uses the CPU, leaving the GPU available for speech assessment.</value></data>
+  <data name="CoachMissingBuiltIn" xml:space="preserve"><value>The built-in model files are missing. Run source\Fetch-Models.ps1 -Group coach from the project or select another service.</value></data>
+  <data name="CoachLocalFailed" xml:space="preserve"><value>The local model could not run. Check that the bundled Python runtime and model files are complete, or select another service.</value></data>
+  <data name="LocalQwen" xml:space="preserve"><value>Local Qwen</value></data>
+  <data name="ModelMenu" xml:space="preserve"><value>Model · {0} ▾</value></data>
+  <data name="FollowReady" xml:space="preserve"><value>Start recording to follow the words as you read.</value></data>
+  <data name="FollowListening" xml:space="preserve"><value>Listening for the first words…</value></data>
+  <data name="FollowActive" xml:space="preserve"><value>Following your voice</value></data>
+  <data name="FollowUnavailable" xml:space="preserve"><value>Recording continues. Use the sentence arrows while tracking reconnects.</value></data>
+  <data name="AnalysisTitle" xml:space="preserve"><value>Word and sound evidence</value></data>
+  <data name="AnalyseTake" xml:space="preserve"><value>Explain this sound pair</value></data>
+  <data name="LocateFinding" xml:space="preserve"><value>Review this word</value></data>
+  <data name="EvidenceBoth" xml:space="preserve"><value>The transcript has “{1}” for “{0}”. The sound model also flagged /{2}/ as possibly close to /{3}/.</value></data>
+  <data name="EvidencePhone" xml:space="preserve"><value>For “{0}”, the local sound model flagged /{1}/ as possibly close to /{2}/. Listen to that part of the word.</value></data>
+  <data name="EvidenceContrast" xml:space="preserve"><value>The transcript has “{1}” for “{0}”. Their British dictionary forms differ at /{2}/ and /{3}/. Listen for this contrast in your recording.</value></data>
+  <data name="EvidenceHomophone" xml:space="preserve"><value>The transcript has “{1}” for “{0}”. The two share a British pronunciation, so the spelling difference is compatible with the intended sound.</value></data>
+  <data name="EvidenceDelete" xml:space="preserve"><value>“{0}” is absent from the transcript. Replay the phrase to check whether it was skipped or missed by recognition.</value></data>
+  <data name="EvidenceInsert" xml:space="preserve"><value>The transcript includes an extra “{0}”. Replay the sentence to check what was said.</value></data>
+  <data name="EvidenceReplace" xml:space="preserve"><value>The transcript has “{1}” where the script says “{0}”. Replay the phrase to locate the difference.</value></data>
+  <data name="EvidenceQuiet" xml:space="preserve"><value>The transcript matches the script, and this take has no clear sound contrast to practise.</value></data>
+  <data name="EvidenceUncertain" xml:space="preserve"><value>There is too little reliable speech or alignment for a word-level conclusion. Listen back or retry this sentence.</value></data>
+  <data name="EvidenceLoading" xml:space="preserve"><value>Comparing this transcript with the script…</value></data>
+  <data name="EvidenceFailed" xml:space="preserve"><value>The local comparison could not finish. Reopen this take to retry.</value></data>
+  <data name="EvidenceLocal" xml:space="preserve"><value>The model can explain this pair of sounds and suggest how to practise the word.</value></data>
+  <data name="EvidenceCloud" xml:space="preserve"><value>AI analysis sends this sentence, its transcript and relevant pronunciation evidence to your selected service. Audio stays on this computer.</value></data>
+  <data name="AdviceBy" xml:space="preserve"><value>Practice focus selected by {0}</value></data>
+  <data name="AnalysisWorking" xml:space="preserve"><value>{0} is explaining this pronunciation contrast…</value></data>
+  <data name="AnalysisFallback" xml:space="preserve"><value>{0} The local pronunciation notes and practice cue are shown above. You can retry.</value></data>
+  <data name="DrillIsolate" xml:space="preserve"><value>Practise /{1}/ once on its own, then say “{0}” and put it back in the sentence.</value></data>
+  <data name="DrillCompare" xml:space="preserve"><value>Alternate your “{0}” with the model recording, then repeat it at sentence speed.</value></data>
+  <data name="DrillReconnect" xml:space="preserve"><value>Listen to the words on either side, then repeat that short phrase in one breath.</value></data>
+  <data name="DrillReplay" xml:space="preserve"><value>Replay the original take and follow the words before deciding what to practise.</value></data>
+  <data name="CueD" xml:space="preserve"><value>Touch the ridge behind your upper teeth with your tongue tip for /d/.</value></data>
+  <data name="CueT" xml:space="preserve"><value>For /t/, touch the ridge behind your upper teeth with your tongue tip and stop the airflow briefly.</value></data>
+  <data name="FollowWarming" xml:space="preserve"><value>Recording. The local word tracker is getting ready…</value></data>
+  <data name="FollowReview" xml:space="preserve"><value>Select a word to hear your recording and its model pronunciation.</value></data>
+  <data name="EvidenceEnding" xml:space="preserve"><value>The transcript has “{1}” for “{0}”. In British dictionary pronunciation, the target ends in an extra /{2}/. Replay the ending in context to check what was audible.</value></data>
+  <data name="EvidenceFlag" xml:space="preserve"><value>The local assessment marked “{0}” for review. A specific sound change could not be identified. Compare the word in its sentence with the model recording.</value></data>
+  <data name="TraitLips" xml:space="preserve"><value>the two lips</value></data>
+  <data name="TraitLipTeeth" xml:space="preserve"><value>lower lip and upper teeth</value></data>
+  <data name="TraitDental" xml:space="preserve"><value>between the teeth</value></data>
+  <data name="TraitRidge" xml:space="preserve"><value>gum ridge</value></data>
+  <data name="TraitPostRidge" xml:space="preserve"><value>behind the gum ridge</value></data>
+  <data name="TraitPalate" xml:space="preserve"><value>hard palate</value></data>
+  <data name="TraitVelum" xml:space="preserve"><value>soft palate</value></data>
+  <data name="TraitGlottis" xml:space="preserve"><value>glottis</value></data>
+  <data name="TraitLipsVelum" xml:space="preserve"><value>rounded lips and raised tongue back</value></data>
+  <data name="TraitClosure" xml:space="preserve"><value>closure then release</value></data>
+  <data name="TraitFriction" xml:space="preserve"><value>continuous friction</value></data>
+  <data name="TraitAffricate" xml:space="preserve"><value>closure then friction</value></data>
+  <data name="TraitNasal" xml:space="preserve"><value>air through the nose</value></data>
+  <data name="TraitLateral" xml:space="preserve"><value>air around the sides of the tongue</value></data>
+  <data name="TraitApprox" xml:space="preserve"><value>a narrow opening without friction</value></data>
+  <data name="TraitVoiceless" xml:space="preserve"><value>voiceless</value></data>
+  <data name="TraitVoiced" xml:space="preserve"><value>voiced</value></data>
+  <data name="TraitClose" xml:space="preserve"><value>close</value></data>
+  <data name="TraitNearClose" xml:space="preserve"><value>near-close</value></data>
+  <data name="TraitMid" xml:space="preserve"><value>mid</value></data>
+  <data name="TraitCloseMid" xml:space="preserve"><value>close-mid</value></data>
+  <data name="TraitOpenMid" xml:space="preserve"><value>open-mid</value></data>
+  <data name="TraitNearOpen" xml:space="preserve"><value>near-open</value></data>
+  <data name="TraitOpen" xml:space="preserve"><value>open</value></data>
+  <data name="TraitFront" xml:space="preserve"><value>front</value></data>
+  <data name="TraitNearFront" xml:space="preserve"><value>near-front</value></data>
+  <data name="TraitCentral" xml:space="preserve"><value>central</value></data>
+  <data name="TraitNearBack" xml:space="preserve"><value>near-back</value></data>
+  <data name="TraitBack" xml:space="preserve"><value>back</value></data>
+  <data name="TraitRound" xml:space="preserve"><value>rounded</value></data>
+  <data name="TraitUnround" xml:space="preserve"><value>unrounded</value></data>
+  <data name="TraitToKitFront" xml:space="preserve"><value>start near the front mid vowel</value></data>
+  <data name="TraitToKitOpen" xml:space="preserve"><value>start near an open vowel</value></data>
+  <data name="TraitToKitRound" xml:space="preserve"><value>start near a rounded back vowel</value></data>
+  <data name="TraitToFootMid" xml:space="preserve"><value>start near a mid vowel</value></data>
+  <data name="TraitToFootOpen" xml:space="preserve"><value>start near an open vowel</value></data>
+  <data name="TraitFromKit" xml:space="preserve"><value>glide from the KIT vowel towards the centre</value></data>
+  <data name="TraitFromSquare" xml:space="preserve"><value>glide from a mid front vowel towards the centre</value></data>
+  <data name="TraitFromFoot" xml:space="preserve"><value>glide from the FOOT vowel towards the centre</value></data>
+  <data name="TraitEndingPresent" xml:space="preserve"><value>retain the ending</value></data>
+  <data name="TraitEndingAbsent" xml:space="preserve"><value>without that ending</value></data>
+  <data name="SoundAtStart" xml:space="preserve"><value>at the start of the word</value></data>
+  <data name="SoundInMiddle" xml:space="preserve"><value>inside the word</value></data>
+  <data name="SoundAtEnd" xml:space="preserve"><value>at the end of the word</value></data>
+  <data name="SoundInWord" xml:space="preserve"><value>in the word</value></data>
+  <data name="ObservationBoth" xml:space="preserve"><value>The transcript has “{1}” for “{0}”. The acoustic model also suggests that /{3}/ {2} may sound closer to /{4}/.</value></data>
+  <data name="ObservationSame" xml:space="preserve"><value>Recognition retained “{0}”. The sound model still suggests that /{2}/ {1} may sound closer to /{3}/.</value></data>
+  <data name="ObservationPhone" xml:space="preserve"><value>In “{0}”, the sound model suggests that /{2}/ {1} may sound closer to /{3}/.</value></data>
+  <data name="ObservationDictionary" xml:space="preserve"><value>The transcript has “{1}” for “{0}”. Their British dictionary forms suggest /{3}/ versus /{4}/ {2}. This is a possible explanation from spelling.</value></data>
+  <data name="ObservationEnding" xml:space="preserve"><value>The transcript has “{1}” for “{0}”. In the British dictionary, the target word ends in an additional /{2}/. The ending may have been hard for the recogniser to distinguish.</value></data>
+  <data name="ObservationMissing" xml:space="preserve"><value>“{0}” is absent from the transcript. The evidence cannot distinguish an omission from a recognition miss or identify a particular sound.</value></data>
+  <data name="ObservationExtra" xml:space="preserve"><value>The transcript includes an extra “{0}”. This shows a word-count difference. There is too little evidence to identify a sound change.</value></data>
+  <data name="ObservationFlag" xml:space="preserve"><value>The model marked “{0}” for review but could not identify a reliable alternative sound. There is no specific correction for this word in this take.</value></data>
+  <data name="ObservationWordsOnly" xml:space="preserve"><value>The script has “{0}” and the transcript has “{1}”. The available sound evidence and dictionary forms do not support a specific sound change for that stretch.</value></data>
+  <data name="CoachTryLine" xml:space="preserve"><value>Try it · {0}</value></data>
+  <data name="CoachEvidenceOnly" xml:space="preserve"><value>Available evidence is shown here. A more specific pronunciation diagnosis would be speculative.</value></data>
+  <data name="CoachGroundedBy" xml:space="preserve"><value>Sound explanation by {0}</value></data>
+  <data name="CoachLocalDrill" xml:space="preserve"><value>Sound explanation by {0}. The practice cue is from the local guide.</value></data>
+  <data name="CoachNextFinding" xml:space="preserve"><value>Next finding · {0}/{1}</value></data>
+  <data name="CoachFallbackCompare" xml:space="preserve"><value>Local sound guide · /{0}/ — {1}. /{2}/ — {3}.</value></data>
+  <data name="CoachTargetCue" xml:space="preserve"><value>Practise /{0}/ in “{1}”. {2}</value></data>
+  <data name="CoachEndingCue" xml:space="preserve"><value>Say “{0}” slowly, retain its final /{1}/, then join it to the next word.</value></data>
+  <data name="CoachAbsentForm" xml:space="preserve"><value>Comparison form</value></data>
+  <data name="FollowSearching" xml:space="preserve"><value>Picking up your position from the next few words…</value></data>
+  <data name="CoachUngrounded" xml:space="preserve"><value>The model's explanation could not be verified against this sound contrast.</value></data>
+  <data name="CueAffricate" xml:space="preserve"><value>The blade of the tongue briefly blocks the air just behind the gum ridge, then releases it through a narrow gap with friction.</value></data>
+  <data name="CueZh" xml:space="preserve"><value>The blade of the tongue leaves a narrow gap behind the gum ridge. Air flows through the gap with steady friction while the vocal folds vibrate.</value></data>
+  <data name="CoachEndingTargetFact" xml:space="preserve"><value>In the dictionary pronunciation of “{0}”, /{1}/ follows the preceding sound at the very end of the word.</value></data>
+  <data name="CoachEndingOtherFact" xml:space="preserve"><value>The dictionary pronunciation of “{0}” ends after the preceding sound. It has no additional sound at the end.</value></data>
+  <data name="CoachPracticeFeature" xml:space="preserve"><value>Say “{0}” slowly and practise /{1}/ with this feature in mind — {2}.</value></data>
+  <data name="SentencePanelTitle" xml:space="preserve"><value>Whole-sentence AI analysis</value></data>
+  <data name="SentenceAction" xml:space="preserve"><value>Analyse the sentence</value></data>
+  <data name="SentenceReady" xml:space="preserve"><value>Changed stretches in the transcript · {0}</value></data>
+  <data name="SentenceLocal" xml:space="preserve"><value>The local model compares both full sentences and suggests why the words may have been heard this way.</value></data>
+  <data name="SentenceCloud" xml:space="preserve"><value>Analysing sends this sentence, its independent transcript and related pronunciation evidence to your selected model.</value></data>
+  <data name="SentenceNoTranscript" xml:space="preserve"><value>This take has no independent sentence transcript to compare.</value></data>
+  <data name="SentenceUnaligned" xml:space="preserve"><value>The recording could not be matched to this whole sentence reliably enough to infer a cause.</value></data>
+  <data name="SentenceMatch" xml:space="preserve"><value>The transcript matches the whole sentence. These words provide no specific evidence of a pronunciation error.</value></data>
+  <data name="SentenceMatchHint" xml:space="preserve"><value>A separate acoustic hint is available under Word and sound evidence.</value></data>
+  <data name="SentenceQuote" xml:space="preserve"><value>{0}  →  {1}</value></data>
+  <data name="SentenceNoWords" xml:space="preserve"><value>(no words)</value></data>
+  <data name="SentenceWorking" xml:space="preserve"><value>{0} is comparing the whole sentence…</value></data>
+  <data name="SentenceAttribution" xml:space="preserve"><value>{0} · Hypotheses from the transcript. The recogniser can also mishear words.</value></data>
+  <data name="SentenceAudioHint" xml:space="preserve"><value>Independent acoustic hint for “{0}” · /{1}/ may sound closer to /{2}/.</value></data>
+  <data name="SentenceSameSounds" xml:space="preserve"><value>The British dictionary forms can have the same sequence of sounds here.</value></data>
+  <data name="SentenceRemaining" xml:space="preserve"><value>Other transcript differences without an explanation from this review&#10;{0}</value></data>
+  <data name="SentenceFallback" xml:space="preserve"><value>The model did not provide a grounded explanation on this attempt. The locally verified differences appear below.</value></data>
+  <data name="SentenceSupport" xml:space="preserve"><value>Local evidence · {0}</value></data>
+  <data name="SentenceUnverified" xml:space="preserve"><value>The explanation could not be matched to the cited words or sounds. To try another model, choose Model in the top bar.</value></data>
+  <data name="SpanBoundary" xml:space="preserve"><value>The sequence of sounds can be identical across these words. The written word boundary and the recognised boundary put /{0}/ on different sides.</value></data>
+  <data name="SpanContrast" xml:space="preserve"><value>Dictionary difference {0} · {1} has /{2}/ and {3} has /{4}/.</value></data>
+  <data name="SpanEnding" xml:space="preserve"><value>The dictionary form of {0} ends in an extra /{1}/ compared with {2}.</value></data>
+  <data name="SpanInsertion" xml:space="preserve"><value>These words appear only in the transcript. This does not establish whether extra words were spoken.</value></data>
+  <data name="SpanOmission" xml:space="preserve"><value>These words are absent from the transcript. The text cannot distinguish an actual omission from words missed by ASR.</value></data>
+  <data name="SpanUnresolved" xml:space="preserve"><value>The dictionary forms do not single out one sound here. The recording may have been misrecognised.</value></data>
+  <data name="SpanDifferentDivision" xml:space="preserve"><value>The same sequence of sounds can be divided into words in both ways.</value></data>
+  <data name="SpanTextOnly" xml:space="preserve"><value>The reference and independent transcript show a difference in this stretch.</value></data>
+  <data name="SpanBoundaryOwned" xml:space="preserve"><value>The joined British forms can sound identical. /{0}/ belongs to {1} in the script and to {2} in the transcript.</value></data>
 </root>

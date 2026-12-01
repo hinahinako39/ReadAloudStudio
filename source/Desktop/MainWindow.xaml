@@ -6,11 +6,10 @@
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <Border Background="{StaticResource Masthead}" Padding="20,10">
-      <DockPanel>
-        <Button x:Name="LanguageButton" DockPanel.Dock="Right" Content="English / 中文" Style="{StaticResource Nav}"
-                Background="#28534A" Foreground="White" Padding="10,5" Margin="12,0,0,0"
-                AutomationProperties.Name="{DynamicResource Ui.LanguageTitle}" ToolTip="{DynamicResource Ui.LanguageHelp}" Click="LanguageClick"/>
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,22,0">
+      <Grid x:Name="MastheadGrid">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel x:Name="Brand" Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,22,0">
           <Border Width="30" Height="30" Background="#D4ECD9" CornerRadius="7">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
               <Rectangle Width="3" Height="8" Fill="{StaticResource Masthead}" RadiusX="1.5" RadiusY="1.5" Margin="1"/>
@@ -21,24 +20,37 @@
           </Border>
           <TextBlock Text="{DynamicResource Ui.AppName}" Foreground="White" FontSize="19" FontWeight="SemiBold" Margin="9,0,0,0"/>
         </StackPanel>
-        <StackPanel DockPanel.Dock="Left" x:Name="Navigation" Orientation="Horizontal">
+        <StackPanel Grid.Row="0" Grid.Column="1" x:Name="Navigation" Orientation="Horizontal">
           <Button x:Name="PracticeNav" Content="{DynamicResource Ui.NavPractice}" Style="{StaticResource Nav}" Click="PracticeClick"/>
           <Button x:Name="CompareNav" Content="{DynamicResource Ui.NavCompare}" Style="{StaticResource Nav}" Click="CompareClick"/>
           <Button x:Name="HistoryNav" Content="{DynamicResource Ui.NavHistory}" Style="{StaticResource Nav}" Click="HistoryClick"/>
         </StackPanel>
-        <TextBlock x:Name="DeviceLabel" Text="{DynamicResource Ui.DetectDevice}" Foreground="{StaticResource HeaderText}" FontSize="13"
-                   TextAlignment="Right" TextTrimming="CharacterEllipsis" Margin="10,0,0,0"/>
-      </DockPanel>
+        <StackPanel x:Name="ModelTools" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+          <TextBlock x:Name="DeviceLabel" Text="{DynamicResource Ui.DetectDevice}" Foreground="{StaticResource HeaderText}" FontSize="12"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="202"/>
+          <Button x:Name="CoachSettingsButton" Style="{StaticResource Nav}" Click="CoachSettingsClick" Padding="9,5" Margin="9,0,0,0"
+                  ToolTip="{DynamicResource Ui.CoachSettings}" AutomationProperties.Name="{DynamicResource Ui.CoachSettings}">
+            <TextBlock x:Name="ModelLabel" MaxWidth="155" TextTrimming="CharacterEllipsis" Foreground="White"/>
+          </Button>
+          <Button x:Name="LanguageButton" Content="English / 中文" Style="{StaticResource Nav}"
+                  Background="#28534A" Foreground="White" Padding="10,5" Margin="6,0,0,0"
+                  AutomationProperties.Name="{DynamicResource Ui.LanguageTitle}" ToolTip="{DynamicResource Ui.LanguageHelp}" Click="LanguageClick"/>
+        </StackPanel>
+      </Grid>
     </Border>
     <ScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <Grid x:Name="PageFrame" Margin="20,16" MaxWidth="1360" SizeChanged="PageFrameSizeChanged">
         <StackPanel x:Name="PracticePage">
           <Border x:Name="Editor" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,0,0,14">
             <StackPanel>
-              <TextBlock Style="{StaticResource PanelTitle}" Text="{DynamicResource Ui.EditTitle}"/>
+              <DockPanel>
+                <Button x:Name="CheckGrammar" Content="{DynamicResource Ui.CoachGrammar}" DockPanel.Dock="Right" Style="{StaticResource TintButton}"
+                        Tag="{StaticResource IconEditText}" ContentTemplate="{StaticResource ActionLabel}" Click="GrammarClick" Padding="9,4" Margin="8,0,0,0"/>
+                <TextBlock Style="{StaticResource PanelTitle}" Text="{DynamicResource Ui.EditTitle}" TextWrapping="Wrap"/>
+              </DockPanel>
               <WrapPanel x:Name="ExampleChoices" Margin="0,10,0,4"/>
               <TextBox x:Name="SentenceBox" AutomationProperties.Name="{DynamicResource Ui.ReferenceInput}" AcceptsReturn="True" TextWrapping="Wrap" MinLines="3" MaxLines="7"
-                       VerticalScrollBarVisibility="Auto" Padding="9,7" FontSize="16" KeyDown="SentenceKeyDown"/>
+                       VerticalScrollBarVisibility="Auto" Padding="9,7" FontSize="16" KeyDown="SentenceKeyDown" TextChanged="DraftChanged"/>
               <DockPanel Margin="0,9,0,0">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                   <Button Content="{DynamicResource Ui.Cancel}" Margin="0,0,7,0" Click="CancelEditClick"/>
@@ -64,12 +76,16 @@
                     <TextBlock x:Name="PassageSummary" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
                   </WrapPanel>
                   <Border Background="{StaticResource SoftSurface}" CornerRadius="6" Padding="11,8" Margin="0,10,0,10">
-                    <ScrollViewer x:Name="ReaderScroll" MaxHeight="210" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                      <StackPanel>
-                        <TextBlock x:Name="ReaderText" FontFamily="Georgia" FontSize="32" TextWrapping="Wrap"/>
-                        <WrapPanel x:Name="SentenceWords"/>
-                      </StackPanel>
-                    </ScrollViewer>
+                    <StackPanel>
+                      <Grid x:Name="ReaderViewport" Height="61" ClipToBounds="True" SizeChanged="ReaderViewportChanged">
+                        <Canvas ClipToBounds="True">
+                          <StackPanel x:Name="SentenceWords" Orientation="Horizontal" Canvas.Top="5" SizeChanged="ReaderTrackChanged">
+                            <StackPanel.RenderTransform><TranslateTransform x:Name="ReaderTranslation"/></StackPanel.RenderTransform>
+                          </StackPanel>
+                        </Canvas>
+                      </Grid>
+                      <TextBlock x:Name="ReaderHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="2,1,0,0"/>
+                    </StackPanel>
                   </Border>
                   <StackPanel x:Name="OriginalSound" Visibility="Collapsed" Margin="0,0,0,8">
                     <DockPanel>
@@ -124,6 +140,57 @@
                   </WrapPanel>
                 </StackPanel>
               </Border>
+              <Border x:Name="TranscriptCard" Visibility="Collapsed" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="15,10">
+                <Grid x:Name="TranscriptLayout" SizeChanged="TranscriptLayoutChanged">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                  <StackPanel x:Name="TranscriptDetails" Margin="0,3,10,3">
+                    <TextBlock x:Name="TranscriptHeading" Text="{DynamicResource Ui.TranscriptTitle}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="Transcript" FontSize="16" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="TextDiff" Foreground="{StaticResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <Expander x:Name="FullDetails" Header="{DynamicResource Ui.FullTranscript}" Visibility="Collapsed" Margin="0,7,0,0">
+                      <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="FullText" TextWrapping="Wrap" Margin="4,7"/></ScrollViewer>
+                    </Expander>
+                  </StackPanel>
+                  <Border x:Name="AnalysisPanel" Grid.Column="1" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0" Padding="12,3,0,3">
+                    <StackPanel>
+                      <TextBlock Text="{DynamicResource Ui.SentencePanelTitle}" FontWeight="SemiBold"/>
+                      <TextBlock x:Name="SentenceSummary" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
+                      <ItemsControl x:Name="SentenceRows">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <StackPanel Margin="0,7,0,0">
+                              <TextBlock Text="{Binding Quotation}" FontWeight="SemiBold" Foreground="{StaticResource Accent}" TextWrapping="Wrap"/>
+                              <TextBlock Text="{Binding Hypothesis}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                              <TextBlock Text="{Binding Support}" TextWrapping="Wrap">
+                                <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                  <Style.Triggers><DataTrigger Binding="{Binding Support}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                                </Style></TextBlock.Style>
+                              </TextBlock>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock x:Name="SentenceRemainder" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                      <TextBlock x:Name="SentenceNote" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                      <Button x:Name="AnalyseSentence" Content="{DynamicResource Ui.SentenceAction}" Click="AnalyseSentenceClick"
+                              Style="{StaticResource TintButton}" HorizontalAlignment="Left" Padding="9,4" Margin="0,6,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                  </Border>
+                  <Expander x:Name="WordEvidencePanel" Header="{DynamicResource Ui.AnalysisTitle}" Grid.Row="2" Grid.ColumnSpan="2"
+                            Margin="0,8,0,0" HorizontalContentAlignment="Stretch" Visibility="Collapsed">
+                    <StackPanel Margin="4,2,0,0">
+                      <TextBlock x:Name="AnalysisBody" TextWrapping="Wrap" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite"/>
+                      <TextBlock x:Name="AnalysisNote" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                      <WrapPanel Margin="0,5,0,0">
+                        <Button x:Name="AnalyseTake" Content="{DynamicResource Ui.AnalyseTake}" Style="{StaticResource TintButton}" Click="AnalyseTakeClick" Padding="8,4" Margin="0,2,5,0"/>
+                        <Button x:Name="LocateFinding" Content="{DynamicResource Ui.LocateFinding}" Click="LocateFindingClick" Padding="8,4" Margin="0,2,0,0"/>
+                        <Button x:Name="NextFinding" Click="NextFindingClick" Padding="8,4" Margin="4,2,0,0" Visibility="Collapsed"/>
+                      </WrapPanel>
+                    </StackPanel>
+                  </Expander>
+                </Grid>
+              </Border>
               <Border x:Name="PreviewPanel" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,12,0,0">
                 <StackPanel>
                   <DockPanel>
@@ -143,18 +210,6 @@
                     <TextBlock x:Name="PreviewText" FontSize="17" LineHeight="27" FontFamily="Georgia, Segoe UI" TextWrapping="Wrap"/>
                   </ScrollViewer>
                 </StackPanel>
-              </Border>
-              <Border x:Name="TranscriptCard" Visibility="Collapsed" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="15,10">
-                <Expander x:Name="TranscriptDetails" HorizontalContentAlignment="Stretch">
-                  <Expander.Header><TextBlock x:Name="TranscriptHeading" Text="{DynamicResource Ui.TranscriptTitle}" FontWeight="SemiBold"/></Expander.Header>
-                  <StackPanel Margin="2,8,0,0">
-                    <TextBlock x:Name="Transcript" FontSize="16" TextWrapping="Wrap"/>
-                    <TextBlock x:Name="TextDiff" Foreground="{StaticResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    <Expander x:Name="FullDetails" Header="{DynamicResource Ui.FullTranscript}" Visibility="Collapsed" Margin="0,7,0,0">
-                      <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="FullText" TextWrapping="Wrap" Margin="4,7"/></ScrollViewer>
-                    </Expander>
-                  </StackPanel>
-                </Expander>
               </Border>
             </StackPanel>
             <StackPanel x:Name="FeedbackColumn" Grid.Column="2">

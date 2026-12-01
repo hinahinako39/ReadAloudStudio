@@ -63,12 +63,12 @@ internal sealed class EngineClient : IDisposable
         finally { launch.Release(); }
     }
 
-    private async Task<T> Request<T>(string path, HttpContent? body = null)
+    private async Task<T> Request<T>(string path, HttpContent? body = null, CancellationToken cancel = default)
     {
         await StartAsync();
         using var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, new Uri(endpoint!, path)) { Content = body };
-        using var response = await http.SendAsync(request);
-        string json = await response.Content.ReadAsStringAsync();
+        using var response = await http.SendAsync(request,cancel);
+        string json = await response.Content.ReadAsStringAsync(cancel);
         if (!response.IsSuccessStatusCode)
         {
             using var error = JsonDocument.Parse(json);
@@ -90,8 +90,12 @@ internal sealed class EngineClient : IDisposable
         Post<ExampleTrack>("examples/import",new {id,reference,name});
     public Task<ExampleTrack> ExampleTiming(string reference,DemoAudio audio) =>
         Post<ExampleTrack>("examples/timing",new {reference,audio.SampleRate,audio.Pcm});
-    private Task<T> Post<T>(string path,object data) =>
-        Request<T>(path,new StringContent(JsonSerializer.Serialize(data,StorePaths.Json),Encoding.UTF8,"application/json"));
+    public Task<FollowPosition> Follow(string reference, byte[] pcm, double offset, int cursor, double end, CancellationToken cancel) =>
+        Post<FollowPosition>("follow",new { reference, pcm, offset, cursor, end },cancel);
+    public Task<SentenceEvidence> Evidence(string reference, string transcript, CancellationToken cancel) =>
+        Post<SentenceEvidence>("transcript-evidence",new {reference, transcript, includeSentence=true},cancel);
+    private Task<T> Post<T>(string path,object data,CancellationToken cancel=default) =>
+        Request<T>(path,new StringContent(JsonSerializer.Serialize(data,StorePaths.Json),Encoding.UTF8,"application/json"),cancel);
     public Task<Attempt> Rescore(string id) =>
         Request<Attempt>("rescore", new StringContent(JsonSerializer.Serialize(new { id }), Encoding.UTF8, "application/json"));
     public void Dispose()

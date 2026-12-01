@@ -138,7 +138,7 @@
   <data name="UncertainFeedback" xml:space="preserve"><value>这个词值得再听一次。模型对具体偏差的判断有限，可以先对比示范再重读。</value></data>
   <data name="CueTh" xml:space="preserve"><value>试着把舌尖轻放在上下齿之间，向外送气。</value></data>
   <data name="CueVoicedTh" xml:space="preserve"><value>舌尖轻放在上下齿之间，送气时声带振动。</value></data>
-  <data name="CueKit" xml:space="preserve"><value>试着放松嘴角，用较短的元音。</value></data>
+  <data name="CueKit" xml:space="preserve"><value>舌身靠前并抬高，比读 fleece 的元音时稍低、稍放松。</value></data>
   <data name="CueFleece" xml:space="preserve"><value>舌面前部向硬腭抬高，保持元音清晰。</value></data>
   <data name="CueTrap" xml:space="preserve"><value>下颌多打开一点，舌身靠前。</value></data>
   <data name="CueNurse" xml:space="preserve"><value>舌身放在口腔中部，平稳地发出这个长元音。</value></data>
@@ -310,4 +310,195 @@
   <data name="DiagMissingModel" xml:space="preserve"><value>找不到导入的范读录音。</value></data>
   <data name="DiagTimingModel" xml:space="preserve"><value>范读时间定位未完成，请稍后重试。</value></data>
   <data name="RetakeWordFinding" xml:space="preserve"><value>目标 /{0}/，听起来可能更接近 /{1}/。</value></data>
+  <data name="CoachSettings" xml:space="preserve"><value>模型设置</value></data>
+  <data name="CoachProvider" xml:space="preserve"><value>模型服务</value></data>
+  <data name="CoachPrivacy" xml:space="preserve"><value>点击 AI 分析时，云端服务会收到本句原文、转写及相关发音线索。检查原文时会发送草稿。录音留在本机。</value></data>
+  <data name="CoachAddress" xml:space="preserve"><value>API 基础地址</value></data>
+  <data name="CoachModel" xml:space="preserve"><value>对话模型名称</value></data>
+  <data name="CoachKey" xml:space="preserve"><value>API 密钥</value></data>
+  <data name="CoachOptionalKey" xml:space="preserve"><value>API 密钥（服务有要求时填写）</value></data>
+  <data name="CoachList" xml:space="preserve"><value>获取模型</value></data>
+  <data name="CoachTest" xml:space="preserve"><value>测试连接</value></data>
+  <data name="CoachTestHint" xml:space="preserve"><value>向所选模型发送一条简短的测试消息。</value></data>
+  <data name="CoachForget" xml:space="preserve"><value>移除已保存的连接</value></data>
+  <data name="CoachForgotten" xml:space="preserve"><value>已从本机移除这项连接。</value></data>
+  <data name="CoachSave" xml:space="preserve"><value>使用此模型</value></data>
+  <data name="CoachQwen" xml:space="preserve"><value>通义千问（阿里云百炼）</value></data>
+  <data name="CoachCustom" xml:space="preserve"><value>自定义 OpenAI 兼容服务</value></data>
+  <data name="CoachOllamaHint" xml:space="preserve"><value>先启动 Ollama 并下载对话模型，再点「获取模型」。想完全在本机使用时，请选择已下载到本机的模型。</value></data>
+  <data name="CoachLmHint" xml:space="preserve"><value>在 LM Studio 中加载对话模型并启动本地服务，再点「获取模型」。</value></data>
+  <data name="CoachQwenHint" xml:space="preserve"><value>从百炼工作空间复制 OpenAI 兼容的基础地址，填写同一区域的 API 密钥。</value></data>
+  <data name="CoachCustomHint" xml:space="preserve"><value>填写服务提供的 OpenAI 兼容基础地址，保留 API 路径（通常为 /v1）。</value></data>
+  <data name="CoachCloudHint" xml:space="preserve"><value>填入 API 密钥，再选择对话模型或输入模型 ID。Windows 会使用你的账户加密保存密钥。</value></data>
+  <data name="CoachBadAddress" xml:space="preserve"><value>请填写 HTTPS 基础地址。本机服务也可以使用 HTTP。地址中请去掉账号信息、查询参数和片段。</value></data>
+  <data name="CoachNeedKey" xml:space="preserve"><value>请填写此服务的有效 API 密钥。</value></data>
+  <data name="CoachNeedModel" xml:space="preserve"><value>请输入对话模型名称，或点「获取模型」后选择一个。</value></data>
+  <data name="CoachUnlockFailed" xml:space="preserve"><value>Windows 无法解密已保存的密钥，请重新输入并保存。</value></data>
+  <data name="CoachSaveFailed" xml:space="preserve"><value>Windows 无法保存连接，请检查数据目录的写入权限后重试。</value></data>
+  <data name="CoachContacting" xml:space="preserve"><value>正在连接模型服务…</value></data>
+  <data name="CoachEmptyModels" xml:space="preserve"><value>模型列表为空。请先加载对话模型，也可以手动输入模型名称。</value></data>
+  <data name="CoachFoundModels" xml:space="preserve"><value>已找到 {0} 个模型。请选择对话模型，或手动输入模型 ID。</value></data>
+  <data name="CoachConnected" xml:space="preserve"><value>{0} 已回复测试消息。</value></data>
+  <data name="CoachAuthFailed" xml:space="preserve"><value>服务拒绝访问（HTTP {0}）。请核对密钥、区域和模型权限。</value></data>
+  <data name="CoachLimit" xml:space="preserve"><value>服务提示额度或调用频率受限（HTTP {0}）。请检查账户，或稍后再试。</value></data>
+  <data name="CoachNoList" xml:space="preserve"><value>此接口未提供模型列表（HTTP {0}），可以手动输入对话模型名称。</value></data>
+  <data name="CoachModelListUnreadable" xml:space="preserve"><value>无法读取模型列表，可以手动输入对话模型名称。</value></data>
+  <data name="CoachModelFailed" xml:space="preserve"><value>服务拒绝了请求（HTTP {0}）。请核对基础地址，并选择支持文本对话的模型。</value></data>
+  <data name="CoachServiceFailed" xml:space="preserve"><value>服务返回 HTTP {0}。请核对接口地址，或稍后重试。</value></data>
+  <data name="CoachTimeout" xml:space="preserve"><value>模型响应超时，请检查服务后重试。</value></data>
+  <data name="CoachUnreachable" xml:space="preserve"><value>无法连接 {0}。请检查地址，并确认模型服务已启动。</value></data>
+  <data name="CoachBadReply" xml:space="preserve"><value>无法读取模型的回复。可以重试，或换一个支持文本对话的模型。</value></data>
+  <data name="CoachGrammar" xml:space="preserve"><value>检查原文</value></data>
+  <data name="CoachDraft" xml:space="preserve"><value>原文草稿</value></data>
+  <data name="CoachDraftPreview" xml:space="preserve"><value>选中修改后的草稿</value></data>
+  <data name="CoachDestination" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
+  <data name="CoachUnconfigured" xml:space="preserve"><value>尚未选择模型</value></data>
+  <data name="CoachSetupFirst" xml:space="preserve"><value>可以在顶栏选择模型，再使用 AI 分析。</value></data>
+  <data name="CoachDraftScope" xml:space="preserve"><value>模型将收到上方的原文草稿。</value></data>
+  <data name="CoachChecking" xml:space="preserve"><value>正在检查草稿中的语法、拼写和标点…</value></data>
+  <data name="CoachRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="CoachSelectEdits" xml:space="preserve"><value>共 {0} 条建议。勾选想采用的修改，即可预览效果。</value></data>
+  <data name="CoachClean" xml:space="preserve"><value>模型未发现明显的语法、拼写或标点问题。</value></data>
+  <data name="CoachSkipped" xml:space="preserve"><value>有 {0} 条建议无法可靠对应到原文，已略过。</value></data>
+  <data name="CoachClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="CoachApply" xml:space="preserve"><value>将所选修改带回草稿</value></data>
+  <data name="CoachDelete" xml:space="preserve"><value>删除</value></data>
+  <data name="CoachBuiltIn" xml:space="preserve"><value>内置 {0} · 本机</value></data>
+  <data name="CoachLoadingBuiltIn" xml:space="preserve"><value>本次回复需要先在本机加载模型。</value></data>
+  <data name="CoachBuiltInHint" xml:space="preserve"><value>模型按需加载，用完释放内存。量化 3B 版本在 CPU 上运行，GPU 可用于语音评测。</value></data>
+  <data name="CoachMissingBuiltIn" xml:space="preserve"><value>内置模型文件尚未就绪。请在项目中运行 source\Fetch-Models.ps1 -Group coach，或选择其他服务。</value></data>
+  <data name="CoachLocalFailed" xml:space="preserve"><value>内置模型未能运行。请检查随包的 Python 运行环境和模型文件是否完整，或选择其他服务。</value></data>
+  <data name="LocalQwen" xml:space="preserve"><value>本地千问</value></data>
+  <data name="ModelMenu" xml:space="preserve"><value>模型 · {0} ▾</value></data>
+  <data name="FollowReady" xml:space="preserve"><value>开始录音后，高亮会跟着你读到的词移动。</value></data>
+  <data name="FollowListening" xml:space="preserve"><value>正在听你读到哪个词…</value></data>
+  <data name="FollowActive" xml:space="preserve"><value>正在跟随朗读</value></data>
+  <data name="FollowUnavailable" xml:space="preserve"><value>正在录音。跟读定位恢复前，可以用箭头切换句子。</value></data>
+  <data name="AnalysisTitle" xml:space="preserve"><value>单词与音素线索</value></data>
+  <data name="AnalyseTake" xml:space="preserve"><value>解释这对音</value></data>
+  <data name="LocateFinding" xml:space="preserve"><value>回听与对照</value></data>
+  <data name="EvidenceBoth" xml:space="preserve"><value>原文是 {0}，转写成了 {1}。本地音素评测也提示，目标音 /{2}/ 可能听起来更接近 /{3}/。</value></data>
+  <data name="EvidencePhone" xml:space="preserve"><value>在 {0} 中，本地音素评测提示目标音 /{1}/ 可能听起来更接近 /{2}/。可以回听这个音。</value></data>
+  <data name="EvidenceContrast" xml:space="preserve"><value>原文 {0} 被转写成 {1}。两词的英式词典读音在 /{2}/ 和 /{3}/ 上有区别，可以回听核对。</value></data>
+  <data name="EvidenceHomophone" xml:space="preserve"><value>原文 {0} 被转写成 {1}。两词有相同的英式读音，单凭这个拼写差异无法判断发音有误。</value></data>
+  <data name="EvidenceDelete" xml:space="preserve"><value>转写中少了 {0}。回听这一小段，核对是漏读还是识别遗漏。</value></data>
+  <data name="EvidenceInsert" xml:space="preserve"><value>转写中多出了 {0}。回听本句，核对当时读了什么。</value></data>
+  <data name="EvidenceReplace" xml:space="preserve"><value>原文是 {0}，转写成了 {1}。可以回听这段，核对差异出在哪里。</value></data>
+  <data name="EvidenceQuiet" xml:space="preserve"><value>本句转写与原文一致，这次评测也没有找到证据充分、值得单独练习的音素差异。</value></data>
+  <data name="EvidenceUncertain" xml:space="preserve"><value>本句的语音或对齐证据不足，暂时无法定位到某个音。可以回听或只重练这一句。</value></data>
+  <data name="EvidenceLoading" xml:space="preserve"><value>正在对照本句转写与原文…</value></data>
+  <data name="EvidenceFailed" xml:space="preserve"><value>本地转写对照未完成。重新打开这条练习可重试。</value></data>
+  <data name="EvidenceLocal" xml:space="preserve"><value>可查看这对音的发音区别和单词练法。</value></data>
+  <data name="EvidenceCloud" xml:space="preserve"><value>点击 AI 分析后，所选服务会收到本句原文、转写和相关发音线索。录音留在本机。</value></data>
+  <data name="AdviceBy" xml:space="preserve"><value>练习重点由 {0} 选出</value></data>
+  <data name="AnalysisWorking" xml:space="preserve"><value>{0} 正在解释这处发音差异…</value></data>
+  <data name="AnalysisFallback" xml:space="preserve"><value>{0} 上方显示本地发音资料与练法，可重试。</value></data>
+  <data name="DrillIsolate" xml:space="preserve"><value>先单练 /{1}/，再读 {0}，最后放回整句练一次。</value></data>
+  <data name="DrillCompare" xml:space="preserve"><value>交替听你读的 {0} 和范读，再用原句的语速读一次。</value></data>
+  <data name="DrillReconnect" xml:space="preserve"><value>听一遍前后相连的几个词，再把这个短语连起来读一次。</value></data>
+  <data name="DrillReplay" xml:space="preserve"><value>先跟着原文回听这段录音，再决定要重练哪里。</value></data>
+  <data name="CueD" xml:space="preserve"><value>发 /d/ 时，舌尖轻抵上齿龈。</value></data>
+  <data name="CueT" xml:space="preserve"><value>发 /t/ 时，舌尖轻抵上齿龈，短暂挡住气流。</value></data>
+  <data name="FollowWarming" xml:space="preserve"><value>正在录音，本地逐词定位正在准备…</value></data>
+  <data name="FollowReview" xml:space="preserve"><value>点一个词，可以对照听自己的录音和范读。</value></data>
+  <data name="EvidenceEnding" xml:space="preserve"><value>原文 {0} 被转写成 {1}。按英式词典，原词词尾多一个 /{2}/。可以回听它和下一个词连在一起时，词尾是否听得清。</value></data>
+  <data name="EvidenceFlag" xml:space="preserve"><value>本地评测标记了 {0}，暂时无法确认具体哪个音发生变化。可以把它放回原句，对照录音和范读。</value></data>
+  <data name="TraitLips" xml:space="preserve"><value>双唇</value></data>
+  <data name="TraitLipTeeth" xml:space="preserve"><value>下唇与上齿</value></data>
+  <data name="TraitDental" xml:space="preserve"><value>齿间</value></data>
+  <data name="TraitRidge" xml:space="preserve"><value>齿龈</value></data>
+  <data name="TraitPostRidge" xml:space="preserve"><value>齿龈后</value></data>
+  <data name="TraitPalate" xml:space="preserve"><value>硬腭</value></data>
+  <data name="TraitVelum" xml:space="preserve"><value>软腭</value></data>
+  <data name="TraitGlottis" xml:space="preserve"><value>声门</value></data>
+  <data name="TraitLipsVelum" xml:space="preserve"><value>圆唇并抬高舌后部</value></data>
+  <data name="TraitClosure" xml:space="preserve"><value>先闭塞再释放</value></data>
+  <data name="TraitFriction" xml:space="preserve"><value>持续摩擦</value></data>
+  <data name="TraitAffricate" xml:space="preserve"><value>先闭塞再摩擦</value></data>
+  <data name="TraitNasal" xml:space="preserve"><value>气流从鼻腔通过</value></data>
+  <data name="TraitLateral" xml:space="preserve"><value>气流从舌侧通过</value></data>
+  <data name="TraitApprox" xml:space="preserve"><value>留出窄缝而无明显摩擦</value></data>
+  <data name="TraitVoiceless" xml:space="preserve"><value>清音</value></data>
+  <data name="TraitVoiced" xml:space="preserve"><value>浊音</value></data>
+  <data name="TraitClose" xml:space="preserve"><value>高舌位</value></data>
+  <data name="TraitNearClose" xml:space="preserve"><value>次高舌位</value></data>
+  <data name="TraitMid" xml:space="preserve"><value>中舌位</value></data>
+  <data name="TraitCloseMid" xml:space="preserve"><value>半高舌位</value></data>
+  <data name="TraitOpenMid" xml:space="preserve"><value>半低舌位</value></data>
+  <data name="TraitNearOpen" xml:space="preserve"><value>次低舌位</value></data>
+  <data name="TraitOpen" xml:space="preserve"><value>低舌位</value></data>
+  <data name="TraitFront" xml:space="preserve"><value>前部</value></data>
+  <data name="TraitNearFront" xml:space="preserve"><value>近前部</value></data>
+  <data name="TraitCentral" xml:space="preserve"><value>中央</value></data>
+  <data name="TraitNearBack" xml:space="preserve"><value>近后部</value></data>
+  <data name="TraitBack" xml:space="preserve"><value>后部</value></data>
+  <data name="TraitRound" xml:space="preserve"><value>圆唇</value></data>
+  <data name="TraitUnround" xml:space="preserve"><value>展唇</value></data>
+  <data name="TraitToKitFront" xml:space="preserve"><value>从前部中元音起滑</value></data>
+  <data name="TraitToKitOpen" xml:space="preserve"><value>从低元音起滑</value></data>
+  <data name="TraitToKitRound" xml:space="preserve"><value>从后部圆唇元音起滑</value></data>
+  <data name="TraitToFootMid" xml:space="preserve"><value>从中元音起滑</value></data>
+  <data name="TraitToFootOpen" xml:space="preserve"><value>从低元音起滑</value></data>
+  <data name="TraitFromKit" xml:space="preserve"><value>从短前元音向中央滑动</value></data>
+  <data name="TraitFromSquare" xml:space="preserve"><value>从前部中元音向中央滑动</value></data>
+  <data name="TraitFromFoot" xml:space="preserve"><value>从短后元音向中央滑动</value></data>
+  <data name="TraitEndingPresent" xml:space="preserve"><value>保留词尾</value></data>
+  <data name="TraitEndingAbsent" xml:space="preserve"><value>没有这个尾音</value></data>
+  <data name="SoundAtStart" xml:space="preserve"><value>词首</value></data>
+  <data name="SoundInMiddle" xml:space="preserve"><value>词中</value></data>
+  <data name="SoundAtEnd" xml:space="preserve"><value>词尾</value></data>
+  <data name="SoundInWord" xml:space="preserve"><value>词内</value></data>
+  <data name="ObservationBoth" xml:space="preserve"><value>原文 {0} 被转写成 {1}。声学模型也提示 {2}的 /{3}/ 可能听起来接近 /{4}/。</value></data>
+  <data name="ObservationSame" xml:space="preserve"><value>{0} 的转写与原词相同。声学模型提示，{1}的 /{2}/ 可能听起来接近 /{3}/。</value></data>
+  <data name="ObservationPhone" xml:space="preserve"><value>在 {0} 中，声学模型提示{1}的 /{2}/ 可能听起来接近 /{3}/。</value></data>
+  <data name="ObservationDictionary" xml:space="preserve"><value>原文 {0} 被转写成 {1}。按两词的英式词典读音，可推测差异在{2}的 /{3}/ 与 /{4}/。这是根据转写提出的可能解释。</value></data>
+  <data name="ObservationEnding" xml:space="preserve"><value>原文 {0} 被转写成 {1}。按英式词典，原词词尾多一个 /{2}/，一种可能是识别器没分清这个尾音。</value></data>
+  <data name="ObservationMissing" xml:space="preserve"><value>转写里缺了 {0}。现有证据无法区分漏读和识别遗漏，也无法定位到某个发音。</value></data>
+  <data name="ObservationExtra" xml:space="preserve"><value>转写中多出 {0}。这能说明词数有差异，证据还不足以判断哪个音发生了变化。</value></data>
+  <data name="ObservationFlag" xml:space="preserve"><value>{0} 有词级提示，但没有可靠的替代音。这次评测无法给出具体音素的纠正意见。</value></data>
+  <data name="ObservationWordsOnly" xml:space="preserve"><value>原文是 {0}，转写结果是 {1}。这一处有文字差异，但现有声学线索和词典读音不足以推断具体哪个音发生了变化。</value></data>
+  <data name="CoachTryLine" xml:space="preserve"><value>练法 · {0}</value></data>
+  <data name="CoachEvidenceOnly" xml:space="preserve"><value>以上是目前能核实的依据。更具体的发音判断会超出这段证据。</value></data>
+  <data name="CoachGroundedBy" xml:space="preserve"><value>发音差异解释来自 {0}</value></data>
+  <data name="CoachLocalDrill" xml:space="preserve"><value>发音差异解释来自 {0}，练法采用本地发音提示。</value></data>
+  <data name="CoachNextFinding" xml:space="preserve"><value>下一条线索 · {0}/{1}</value></data>
+  <data name="CoachFallbackCompare" xml:space="preserve"><value>本地发音对照 · /{0}/ 对应「{1}」，/{2}/ 对应「{3}」。</value></data>
+  <data name="CoachTargetCue" xml:space="preserve"><value>先在 {1} 里单练 /{0}/。{2}</value></data>
+  <data name="CoachEndingCue" xml:space="preserve"><value>先慢读 {0} 并带上词尾 /{1}/，再与下一个词连读。</value></data>
+  <data name="CoachAbsentForm" xml:space="preserve"><value>对照词形</value></data>
+  <data name="FollowSearching" xml:space="preserve"><value>正在根据接下来的几个词重新定位…</value></data>
+  <data name="CoachUngrounded" xml:space="preserve"><value>模型写出的解释未能与这对音的证据相互印证。</value></data>
+  <data name="CueAffricate" xml:space="preserve"><value>舌面靠近齿龈后方，先短暂挡住气流，再松开，让空气带着摩擦声通过。</value></data>
+  <data name="CueZh" xml:space="preserve"><value>舌面靠近齿龈后方并留一条窄缝，让气流持续通过，同时声带振动。</value></data>
+  <data name="CoachEndingTargetFact" xml:space="preserve"><value>按词典读音，{0} 的最后一个音是 /{1}/。把它紧接在前一个音后面。</value></data>
+  <data name="CoachEndingOtherFact" xml:space="preserve"><value>按词典读音，{0} 在前一个音就已结束，末尾没有这个额外的音。</value></data>
+  <data name="CoachPracticeFeature" xml:space="preserve"><value>慢读 {0}，把 /{1}/ 的「{2}」这个特点练清楚。</value></data>
+  <data name="SentencePanelTitle" xml:space="preserve"><value>整句 AI 分析</value></data>
+  <data name="SentenceAction" xml:space="preserve"><value>分析整句</value></data>
+  <data name="SentenceReady" xml:space="preserve"><value>本句有 {0} 处转写差异。</value></data>
+  <data name="SentenceLocal" xml:space="preserve"><value>本地模型会对照完整原文和转写，推测这些词为什么可能被听成这样。</value></data>
+  <data name="SentenceCloud" xml:space="preserve"><value>分析时，所选服务会收到本句原文、独立转写和相关发音线索。</value></data>
+  <data name="SentenceNoTranscript" xml:space="preserve"><value>这次录音没有可供比较的本句独立转写。</value></data>
+  <data name="SentenceUnaligned" xml:space="preserve"><value>这段录音无法可靠对应到完整的本句，暂时无法据此推测发音差异。</value></data>
+  <data name="SentenceMatch" xml:space="preserve"><value>整句转写与原文吻合。仅凭这次转写，无法指出具体的发音错误。</value></data>
+  <data name="SentenceMatchHint" xml:space="preserve"><value>录音另有音素提示，可在下方「单词与音素线索」查看。</value></data>
+  <data name="SentenceQuote" xml:space="preserve"><value>{0}  →  {1}</value></data>
+  <data name="SentenceNoWords" xml:space="preserve"><value>（无对应词）</value></data>
+  <data name="SentenceWorking" xml:space="preserve"><value>{0} 正在比较整句原文和转写…</value></data>
+  <data name="SentenceAttribution" xml:space="preserve"><value>{0} 根据转写提出的推测。识别器也可能听错。</value></data>
+  <data name="SentenceAudioHint" xml:space="preserve"><value>独立录音线索 · {0} 的 /{1}/ 可能接近 /{2}/。</value></data>
+  <data name="SentenceSameSounds" xml:space="preserve"><value>按英式词典，这两种写法可以对应同一串音。</value></data>
+  <data name="SentenceRemaining" xml:space="preserve"><value>本次尚未解释的转写差异&#10;{0}</value></data>
+  <data name="SentenceFallback" xml:space="preserve"><value>模型这次未给出有依据的整句推测。下方列出本地能核对的差异。</value></data>
+  <data name="SentenceSupport" xml:space="preserve"><value>本地依据 · {0}</value></data>
+  <data name="SentenceUnverified" xml:space="preserve"><value>回答与所引用的片段或读音依据无法核对。可在顶栏「模型」切换模型后重新分析。</value></data>
+  <data name="SpanBoundary" xml:space="preserve"><value>两边连起来可以是完全相同的一串音。按原文和转写的两种词界划分，/{0}/ 分别归到不同的词。</value></data>
+  <data name="SpanContrast" xml:space="preserve"><value>词典对照 · 在{0}，{1} 对应 /{2}/，{3} 对应 /{4}/。</value></data>
+  <data name="SpanEnding" xml:space="preserve"><value>词典对照 · {0} 与 {2} 相比只在词尾多一个 /{1}/。</value></data>
+  <data name="SpanInsertion" xml:space="preserve"><value>这段词只出现在转写中。现有文字无法确认是否实际多读了词。</value></data>
+  <data name="SpanOmission" xml:space="preserve"><value>这段词在转写中缺失。单凭文字无法区分漏读与识别器听漏。</value></data>
+  <data name="SpanUnresolved" xml:space="preserve"><value>现有词典对照无法把这段变化定位到单一音素，识别器本身也可能选错词。</value></data>
+  <data name="SpanDifferentDivision" xml:space="preserve"><value>两边的音连起来可以完全相同，分成词的方式不同。</value></data>
+  <data name="SpanTextOnly" xml:space="preserve"><value>原句与独立转写在这段出现了文字差异。</value></data>
+  <data name="SpanBoundaryOwned" xml:space="preserve"><value>两组词按英式读音连起来可以同音。/{0}/ 在原文属于 {1}，在转写属于 {2}。</value></data>
 </root>

@@ -1,8 +1,9 @@
-param([ValidateSet('phones','asr','voices','all')][string]$Group = 'all')
+param([ValidateSet('phones','asr','voices','coach','coach-legacy','all')][string]$Group = 'all')
 $ErrorActionPreference = 'Stop'
 $base = Join-Path (Split-Path $PSScriptRoot) 'engine/models/hub'
 $manifest = Get-Content -Raw (Join-Path $PSScriptRoot 'models.json') | ConvertFrom-Json
 foreach ($m in $manifest) {
+    if ($Group -eq 'all' -and $m.group -eq 'coach-legacy') { continue }
     if ($Group -ne 'all' -and $Group -ne $m.group) { continue }
     $cache = Join-Path $base ('models--' + $m.id.Replace('/','--'))
     $snapshot = Join-Path $cache ('snapshots/' + $m.revision)
@@ -26,4 +27,32 @@ foreach ($m in $manifest) {
     }
     [void](New-Item -Type Directory -Force -Path (Join-Path $cache 'refs'))
     [IO.File]::WriteAllText((Join-Path $cache 'refs/main'), $m.revision)
+    if ($m.group -eq 'coach') {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'licenses/Notice.txt') -Destination $snapshot -Force
+    }
+}
+
+if ($Group -in @('all','coach')) {
+    $runner = Join-Path (Split-Path $PSScriptRoot) 'runtime/llama'
+    $archive = 'llama-b7700-bin-win-cpu-x64.zip'
+    $hash = '33be28730fb2d6e16782870c6411b055b52fb4ffb025a28b52f0e74a0d714851'
+    $url = "https://github.com/ggml-org/llama.cpp/releases/download/b7700/$archive"
+    $cacheDir = Join-Path ([IO.Path]::GetTempPath()) 'ReadAloudStudio-models'
+    [void](New-Item -Type Directory -Force -Path $cacheDir,$runner)
+    $zip = Join-Path $cacheDir $archive
+    if (!(Test-Path -LiteralPath $zip) -or (Get-FileHash -LiteralPath $zip).Hash -ne $hash) {
+        & curl.exe --fail --silent --show-error --location --retry 3 --output ($zip+'.part') $url
+        if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath ($zip+'.part')).Hash -ne $hash) { throw "Runner download or checksum failed." }
+        Move-Item -LiteralPath ($zip+'.part') -Destination $zip -Force
+    }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $bundle = [IO.Compression.ZipFile]::OpenRead($zip)
+    try {
+        foreach ($entry in $bundle.Entries) {
+            if ($entry.Name -match '^(llama-completion\.exe|llama\.dll|ggml[\w-]*\.dll|lib(curl-x64|omp140\.x86_64)\.dll)$') {
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $runner $entry.Name),$true)
+            }
+        }
+    } finally { $bundle.Dispose() }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'licenses/llama-LICENSE.txt') -Destination $runner -Force
 }
