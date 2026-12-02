@@ -138,25 +138,26 @@ source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名�
 
 专项练习
 对比练习每轮抽六对词。听辨时随机播放其中之一，答错后依次播放目标词和对比词。听完六题后跟读同一批目标词。录音键和空格都可控制录音，麦克风与课本页共用。评分后可以对照自己的录音和示范。只有判为指定对比音时才批注对比词。不可靠的录音给出原因，重读本题后继续。小结分别显示两步的正确题数，可以再来一组或换一个音。“单音练习”显示“即将推出”，易错词本留待后续实现。
-开发环境安装 wordfreq==3.1.1 后，从仓库根目录运行 python tools/build_minimal_pairs.py。生成器读取 engine/lexicons/en_UK.txt，沿用 gb_reference._tokens 切分，忽略重音，将 DRESS 的 /ɛ/ 统一写作 /e/。普通组只允许一个音素替换；词尾组的目标词只比对比词多最后一个 /t/ 或 /d/。生成器过滤大写词条、缩写和屏蔽词，按两词较低的 Zipf 值降序排列，同频时按拼写排序。每组最多二十对，达到 3.5 的词对不足八对时才按词频补到八对。发布使用 engine/data/minimal_pairs.json，minZipf 标明每对的较低词频。音标取自项目英式词典，部分词另有地区变体。
+在独立开发环境安装 wordfreq==3.1.1，从仓库根目录运行 python tools/build_minimal_pairs.py。候选拼写取自 engine/lexicons/en_UK.txt，按 gb_reference 的切分规则合并 en_UK.txt、gb_gold.json 和 _FORMS 的全部英式读法。忽略重音，DRESS 的 /ɛ/ 与 /e/ 统一记作 /e/。只选全词音素序列唯一的词，即使变体出现在非目标位置也剔除。shall 和 been 在随附词典内各只有一种去重后的读音，按人工复核单列排除。普通组只允许指定音的一次替换，词尾组只允许目标词多最后一个 /t/ 或 /d/。
+过滤专名、缩写和屏蔽词后，每个读音保留自身 Zipf 最高的拼写，同频按字母顺序选择。每组的目标侧、对比侧各自按读音去重。优先收录两词 Zipf 均 ≥ 3.5 的词对，最多二十对。若不足六对，先补已核实的人工候选读音，再按两词较低的 Zipf 从高到低补至六对。最终清单也按较低 Zipf 降序，同频按拼写排序。seethe–seize 的读音以更常见的拼写 seethe–sees 收录。生成器的控制台清单和下表用 † 标出低频补入项，发布文件 engine/data/minimal_pairs.json 在 minZipf 中保留数值。
 首页按本地日期固定练习单。有可匹配的薄弱音时加入对比练习，今天做完该组后显示对勾。进步页、报告页也会带入所选音素。列表按 /stats 的双向混淆次数排序，新用户从预置常见组开始，没有对应组时打开第一组。
 POST /drill/result 保存听辨判断。POST /drill/assess 接受 id、word、target、contrast，使用草稿录音和普通练习的评分器。桌面同时传 setId、contrastWord、sessionId 和从零开始的 slot。跟读按词对中真正不同的位置判断，risk < 0.5 为对，其他可靠结果为错。heard 命中对比音时 soundsLike 返回对比词。无法可靠对齐时 correct 为 null，reasons 说明原因。评测完成或失败都清理草稿 WAV，会话内回听使用内存。
 GET /drill/summary 返回词对组、每组最近六个有效听辨和跟读结果各自的正确率、最近练习的本地日期，以及今天是否完成过完整一轮。两次半轮不能拼成一次完成。专项记录只写入 SQLite 的 drill_results，重复请求按标识去重，同一轮同一步的同一题只认一次有效答案。普通练习历史、报告、/stats、连续天数与每日句数沿用原数据来源。
 练习区只有练习卡有错位阴影。音标用打包的 Charis SIL，手写批注只包含对比词的拉丁字母和问号，对勾用 Path。示范按声音和单词缓存，录音与播放共用 Audio.cs。两种语言的发音要点在 DrillTip_* 资源中。
 
-词对核对清单（共 12 组、187 对，† 表示按词频补入，括号内为两个词中较低的 Zipf 值）
-/θ/ ↔ /s/（20 对）　thought–sort、worth–worse、fourth–force、faith–face、theme–seem、thing–sing、thought–sought、thick–sick、growth–gross、math–mass、forth–force、think–sink、thoughts–sorts、themes–seems、myth–miss、thumb–some、thumb–sum、themed–seemed、tenth–tense、things–sings
-/θ/ ↔ /f/（8 对）　three–free、thought–fought、thought–fort、death–deaf、thin–fin、thirst–first、thigh–phi、throws–froze†(3.42)
-/ð/ ↔ /z/（8 对）　clothing–closing、breathe–breeze、clothed–closed†(3.26)、bathe–bays†(3.22)、loathe–lows†(3.11)、soothe–sues†(3.05)、withered–wizard†(2.92)、lathe–lays†(2.91)
-/ð/ ↔ /d/（11 对）　they–day、southern–sudden、their–dare、there–dare、thy–die、breathe–breed、breathing–breeding、then–den、though–dough、though–doe、thy–dye
-/v/ ↔ /w/（12 对）　via–wire、verse–worse、vet–wet、van–wan、vent–went、vest–west、vine–wine、veil–whale、vile–while、vary–wary、vines–wines、vow–wow
-/l/ ↔ /n/（20 对）　well–when、lot–not、will–win、light–night、low–know、model–modern、tell–ten、ball–born、male–main、line–nine、law–nor、collection–connection、let–net、old–owned、evil–even、while–wine、ill–in、mail–main、willing–winning、loan–known
-/ɹ/ ↔ /l/（20 对）　wrong–long、right–light、rate–late、red–led、write–light、rise–lies、ray–lay、rights–lights、road–load、rain–lane、raw–law、rock–lock、surprise–supplies、mirror–miller、crowd–cloud、readers–leaders、pray–play、arrive–alive、grass–glass、writes–lights
-/iː/ ↔ /ɪ/（20 对）　least–list、eat–it、beat–bit、leaving–living、feet–fit、reach–rich、heat–hit、seat–sit、steel–still、field–filled、feel–fill、seek–sick、peak–pick、wheel–will、steal–still、meal–mill、ease–is、cheap–chip、sleep–slip、been–bin
-/æ/ ↔ /e/（20 对）　and–end、had–head、man–men、bad–bed、gas–guess、dad–dead、sad–said、sat–set、mass–mess、latter–letter、sand–send、shall–shell、bat–bet、pat–pet、flash–flesh、band–bend、banned–bend、bag–beg、hack–heck、mansion–mention
-/ʊ/ ↔ /uː/（8 对）　pull–pool、full–fool、pulls–pools、soot–suit†(3.02)、pulled–pooled†(2.98)、pulling–pooling†(2.97)、cook–kook†(2.66)、cookie–kooky†(2.58)
-/ʃ/ ↔ /s/（20 对）　she–see、show–so、sure–saw、she–sea、short–sort、shoot–suit、shame–same、short–sought、sheet–seat、shell–cell、shell–sell、shore–saw、shed–said、shine–sign、sheets–seats、shield–sealed、shorts–sorts、shelf–self、shore–sore、sure–sore
-词尾 /t/、/d/（20 对）　want–one、made–may、might–my、called–call、white–why、went–when、wait–way、short–sure、state–stay、asked–ask、heard–her、meet–me、word–were、field–feel、played–play、date–day、happened–happen、hold–whole、start–star、tried–try
+词对核对清单（共 12 组、175 对，† 表示低频补入，括号内为两个词中较低的 Zipf 值）
+/θ/ ↔ /s/（20 对）　thought–sort、worth–worse、fourth–force、faith–face、theme–seem、thing–sing、thick–sick、growth–gross、think–sink、thoughts–sorts、themes–seems、myth–miss、thumb–some、themed–seemed、tenth–tense、things–sings、thinking–sinking、thigh–sigh、thank–sank、thumbs–sums
+/θ/ ↔ /f/（6 对）　three–free、thought–fought、death–deaf、thin–fin、thirst–first、throws–froze†(3.42)
+/ð/ ↔ /z/（6 对）　clothing–closing、breathe–breeze、clothed–closed†(3.26)、teething–teasing†(2.84)、writhe–rise†(2.24)、seethe–sees†(2.18)
+/ð/ ↔ /d/（6 对）　they–day、their–dare、breathe–breed、breathing–breeding、then–den、though–dough
+/v/ ↔ /w/（11 对）　via–wire、verse–worse、vet–wet、vent–went、vest–west、vine–wine、veil–whale、vile–while、vary–wary、vines–wines、vow–wow
+/l/ ↔ /n/（20 对）　well–when、lot–not、will–win、light–night、low–know、model–modern、tell–ten、ball–born、male–main、line–nine、law–nor、collection–connection、let–net、old–owned、evil–even、while–wine、ill–in、willing–winning、loan–known、slow–snow
+/ɹ/ ↔ /l/（20 对）　wrong–long、right–light、rate–late、red–led、rise–lies、ray–lay、rights–lights、road–load、rain–lane、raw–law、rock–lock、surprise–supplies、mirror–miller、crowd–cloud、readers–leaders、pray–play、arrive–alive、grass–glass、reader–leader、literary–literally
+/iː/ ↔ /ɪ/（20 对）　least–list、eat–it、beat–bit、leaving–living、feet–fit、reach–rich、heat–hit、seat–sit、steel–still、field–filled、feel–fill、seek–sick、peak–pick、wheel–will、meal–mill、ease–is、cheap–chip、sleep–slip、beta–bitter、feeling–filling
+/æ/ ↔ /e/（20 对）　man–men、bad–bed、gas–guess、dad–dead、sad–said、sat–set、mass–mess、latter–letter、sand–send、bat–bet、pat–pet、flash–flesh、band–bend、bag–beg、hack–heck、mansion–mention、tan–ten、track–trek、land–lend、lad–led
+/ʊ/ ↔ /uː/（6 对）　pull–pool、full–fool、pulls–pools、would–wooed†(2.52)、could–cooed†(2.03)、should–shooed†(2.03)
+/ʃ/ ↔ /s/（20 对）　she–see、show–so、short–sort、shoot–suit、shame–same、sheet–seat、shell–sell、shore–saw、shed–said、shine–sign、sheets–seats、shield–sealed、shorts–sorts、shelf–self、shining–signing、shoots–suits、shy–sigh、shells–cells、shuttle–subtle、shave–save
+词尾 /t/、/d/（20 对）　made–may、might–my、called–call、white–why、went–when、wait–way、state–stay、asked–ask、heard–her、meet–me、field–feel、played–play、date–day、happened–happen、hold–whole、start–star、tried–try、worked–work、paid–pay、hate–hey
 
 本节改动文件
 engine/drills.py、engine/service.py、engine/data/minimal_pairs.json、tools/build_minimal_pairs.py、tests/test_drills.py。

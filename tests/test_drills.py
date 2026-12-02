@@ -10,29 +10,34 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"engine"))
 import drills
+import gb_reference
 import service
 
 
-class DrillTests(unittest.TestCase):
+class MinimalPairCatalogTests(unittest.TestCase):
     def test_all_pairs_are_dictionary_minimal_pairs(self):
         lexicon = {}
         for line in (ROOT/"engine/lexicons/en_UK.txt").read_text(encoding="utf-8").splitlines():
             word, raw = line.split("\t")
             lexicon[word] = {drills.units(f) for f in raw.strip("/").split(",")}
+        excluded = set("thy phi lathe wan kook kooky math shall been".split())
+        spellings = {}
         self.assertEqual(len(drills.catalog()), 12)
         for group in drills.catalog():
             with self.subTest(group=group["id"]):
                 pairs = group["pairs"]
-                self.assertTrue(8 <= len(pairs) <= 20)
-                self.assertEqual(len({(p["target"], p["contrast"]) for p in pairs}), len(pairs))
+                self.assertTrue(6 <= len(pairs) <= 20)
+                spellings[group["id"]] = {(p["target"], p["contrast"]) for p in pairs}
+                self.assertEqual(len(spellings[group["id"]]), len(pairs))
                 scores = [p["minZipf"] for p in pairs]
                 self.assertEqual(scores, sorted(scores,reverse=True))
                 if min(scores) < 3.5:
-                    self.assertEqual(len(pairs), 8)
+                    self.assertEqual(len(pairs), 6)
                 for pair in pairs:
                     left, right = (drills.units(pair[k]) for k in ("targetIpa", "contrastIpa"))
                     for key, form in (("target",left),("contrast",right)):
                         self.assertRegex(pair[key], r"^[a-z]{2,}$")
+                        self.assertNotIn(pair[key], excluded)
                         self.assertIn(form, lexicon[pair[key]])
                     if group["id"] == "final-td":
                         self.assertEqual(left[:-1], right)
@@ -41,6 +46,38 @@ class DrillTests(unittest.TestCase):
                         self.assertEqual(len(left),len(right))
                         self.assertEqual([(a,b) for a,b in zip(left,right) if a!=b], [(group["target"],group["contrast"])])
 
+        self.assertLessEqual({("seethe", "sees"), ("teething", "teasing"), ("writhe", "rise")}, spellings["dh-z"])
+        self.assertLessEqual({("would", "wooed"), ("should", "shooed"), ("could", "cooed")}, spellings["foot-goose"])
+
+    def test_no_homophones_on_either_side_of_a_set(self):
+        pairs_by_id = {}
+        for group in drills.catalog():
+            pairs = group["pairs"]
+            pairs_by_id[group["id"]] = {(p["target"], p["contrast"]) for p in pairs}
+            for side in ("targetIpa", "contrastIpa"):
+                with self.subTest(group=group["id"], side=side):
+                    sounds = [drills.units(p[side]) for p in pairs]
+                    self.assertEqual(len(set(sounds)), len(sounds))
+
+        # The rarer spelling can tie on the pair's minimum Zipf (e.g. seethe–seize).
+        preferred = {"th-s": {("thought", "sort"), ("fourth", "force"), ("thumb", "some")},
+                     "dh-d": {("their", "dare")}, "r-l": {("right", "light")},
+                     "long-i": {("steel", "still")}, "sh-s": {("she", "see")}, "dh-z": {("seethe", "sees")}}
+        for group, examples in preferred.items():
+            self.assertLessEqual(examples, pairs_by_id[group])
+
+    def test_every_word_has_one_reading_across_the_three_british_sources(self):
+        merged = gb_reference._lexicon()
+        for group in drills.catalog():
+            for pair in group["pairs"]:
+                for side in ("target", "contrast"):
+                    word = pair[side]
+                    with self.subTest(group=group["id"], word=word):
+                        forms = {tuple("e" if p == "ɛ" else p for p in form) for form in merged[word]}
+                        self.assertEqual(forms, {drills.units(pair[side + "Ipa"])})
+
+
+class DrillTests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -48,13 +48,6 @@
           "minZipf": 4.54
         },
         {
-          "target": "thought",
-          "contrast": "sought",
-          "targetIpa": "θɔːt",
-          "contrastIpa": "sɔːt",
-          "minZipf": 4.49
-        },
-        {
           "target": "thick",
           "contrast": "sick",
           "targetIpa": "θɪk",
@@ -67,20 +60,6 @@
           "targetIpa": "ɡɹəʊθ",
           "contrastIpa": "ɡɹəʊs",
           "minZipf": 4.45
-        },
-        {
-          "target": "math",
-          "contrast": "mass",
-          "targetIpa": "mæθ",
-          "contrastIpa": "mæs",
-          "minZipf": 4.45
-        },
-        {
-          "target": "forth",
-          "contrast": "force",
-          "targetIpa": "fɔːθ",
-          "contrastIpa": "fɔːs",
-          "minZipf": 4.4
         },
         {
           "target": "think",
@@ -118,13 +97,6 @@
           "minZipf": 4.01
         },
         {
-          "target": "thumb",
-          "contrast": "sum",
-          "targetIpa": "θʌm",
-          "contrastIpa": "sʌm",
-          "minZipf": 4.01
-        },
-        {
           "target": "themed",
           "contrast": "seemed",
           "targetIpa": "θiːmd",
@@ -144,6 +116,34 @@
           "targetIpa": "θɪŋz",
           "contrastIpa": "sɪŋz",
           "minZipf": 3.89
+        },
+        {
+          "target": "thinking",
+          "contrast": "sinking",
+          "targetIpa": "θɪŋkɪŋ",
+          "contrastIpa": "sɪŋkɪŋ",
+          "minZipf": 3.83
+        },
+        {
+          "target": "thigh",
+          "contrast": "sigh",
+          "targetIpa": "θaɪ",
+          "contrastIpa": "saɪ",
+          "minZipf": 3.73
+        },
+        {
+          "target": "thank",
+          "contrast": "sank",
+          "targetIpa": "θæŋk",
+          "contrastIpa": "sæŋk",
+          "minZipf": 3.7
+        },
+        {
+          "target": "thumbs",
+          "contrast": "sums",
+          "targetIpa": "θʌmz",
+          "contrastIpa": "sʌmz",
+          "minZipf": 3.69
         }
       ]
     },
@@ -167,13 +167,6 @@
           "minZipf": 4.49
         },
         {
-          "target": "thought",
-          "contrast": "fort",
-          "targetIpa": "θɔːt",
-          "contrastIpa": "fɔːt",
-          "minZipf": 4.45
-        },
-        {
           "target": "death",
           "contrast": "deaf",
           "targetIpa": "deθ",
@@ -193,13 +186,6 @@
           "targetIpa": "θɜːst",
           "contrastIpa": "fɜːst",
           "minZipf": 3.64
-        },
-        {
-          "target": "thigh",
-          "contrast": "phi",
-          "targetIpa": "θaɪ",
-          "contrastIpa": "faɪ",
-          "minZipf": 3.55
         },
         {
           "target": "throws",
@@ -237,39 +223,25 @@
           "minZipf": 3.26
         },
         {
-          "target": "bathe",
-          "contrast": "bays",
-          "targetIpa": "beɪð",
-          "contrastIpa": "beɪz",
-          "minZipf": 3.22
+          "target": "teething",
+          "contrast": "teasing",
+          "targetIpa": "tiːðɪŋ",
+          "contrastIpa": "tiːzɪŋ",
+          "minZipf": 2.84
         },
         {
-          "target": "loathe",
-          "contrast": "lows",
-          "targetIpa": "ləʊð",
-          "contrastIpa": "ləʊz",
-          "minZipf": 3.11
+          "target": "writhe",
+          "contrast": "rise",
+          "targetIpa": "ɹaɪð",
+          "contrastIpa": "ɹaɪz",
+          "minZipf": 2.24
         },
         {
-          "target": "soothe",
-          "contrast": "sues",
-          "targetIpa": "suːð",
-          "contrastIpa": "suːz",
-          "minZipf": 3.05
-        },
-        {
-          "target": "withered",
-          "contrast": "wizard",
-          "targetIpa": "wɪðəd",
-          "contrastIpa": "wɪzəd",
-          "minZipf": 2.92
-        },
-        {
-          "target": "lathe",
-          "contrast": "lays",
-          "targetIpa": "leɪð",
-          "contrastIpa": "leɪz",
-          "minZipf": 2.91
+          "target": "seethe",
+          "contrast": "sees",
+          "targetIpa": "siːð",
+          "contrastIpa": "siːz",
+          "minZipf": 2.18
         }
       ]
     },
@@ -286,32 +258,11 @@
           "minZipf": 5.95
         },
         {
-          "target": "southern",
-          "contrast": "sudden",
-          "targetIpa": "sʌðən",
-          "contrastIpa": "sʌdən",
-          "minZipf": 4.4
-        },
-        {
           "target": "their",
           "contrast": "dare",
           "targetIpa": "ðeə",
           "contrastIpa": "deə",
           "minZipf": 4.31
-        },
-        {
-          "target": "there",
-          "contrast": "dare",
-          "targetIpa": "ðeə",
-          "contrastIpa": "deə",
-          "minZipf": 4.31
-        },
-        {
-          "target": "thy",
-          "contrast": "die",
-          "targetIpa": "ðaɪ",
-          "contrastIpa": "daɪ",
-          "minZipf": 4.11
         },
         {
           "target": "breathe",
@@ -340,20 +291,6 @@
           "targetIpa": "ðəʊ",
           "contrastIpa": "dəʊ",
           "minZipf": 3.86
-        },
-        {
-          "target": "though",
-          "contrast": "doe",
-          "targetIpa": "ðəʊ",
-          "contrastIpa": "dəʊ",
-          "minZipf": 3.84
-        },
-        {
-          "target": "thy",
-          "contrast": "dye",
-          "targetIpa": "ðaɪ",
-          "contrastIpa": "daɪ",
-          "minZipf": 3.82
         }
       ]
     },
@@ -382,13 +319,6 @@
           "targetIpa": "vet",
           "contrastIpa": "wet",
           "minZipf": 3.9
-        },
-        {
-          "target": "van",
-          "contrast": "wan",
-          "targetIpa": "væn",
-          "contrastIpa": "wæn",
-          "minZipf": 3.8
         },
         {
           "target": "vent",
@@ -573,13 +503,6 @@
           "minZipf": 4.72
         },
         {
-          "target": "mail",
-          "contrast": "main",
-          "targetIpa": "meɪl",
-          "contrastIpa": "meɪn",
-          "minZipf": 4.72
-        },
-        {
           "target": "willing",
           "contrast": "winning",
           "targetIpa": "wɪlɪŋ",
@@ -592,6 +515,13 @@
           "targetIpa": "ləʊn",
           "contrastIpa": "nəʊn",
           "minZipf": 4.68
+        },
+        {
+          "target": "slow",
+          "contrast": "snow",
+          "targetIpa": "sləʊ",
+          "contrastIpa": "snəʊ",
+          "minZipf": 4.66
         }
       ]
     },
@@ -627,13 +557,6 @@
           "targetIpa": "ɹed",
           "contrastIpa": "led",
           "minZipf": 5.11
-        },
-        {
-          "target": "write",
-          "contrast": "light",
-          "targetIpa": "ɹaɪt",
-          "contrastIpa": "laɪt",
-          "minZipf": 5.03
         },
         {
           "target": "rise",
@@ -734,11 +657,18 @@
           "minZipf": 4.38
         },
         {
-          "target": "writes",
-          "contrast": "lights",
-          "targetIpa": "ɹaɪts",
-          "contrastIpa": "laɪts",
-          "minZipf": 4.36
+          "target": "reader",
+          "contrast": "leader",
+          "targetIpa": "ɹiːdə",
+          "contrastIpa": "liːdə",
+          "minZipf": 4.34
+        },
+        {
+          "target": "literary",
+          "contrast": "literally",
+          "targetIpa": "lɪtəɹəɹi",
+          "contrastIpa": "lɪtəɹəli",
+          "minZipf": 4.31
         }
       ]
     },
@@ -846,13 +776,6 @@
           "minZipf": 4.5
         },
         {
-          "target": "steal",
-          "contrast": "still",
-          "targetIpa": "stiːl",
-          "contrastIpa": "stɪl",
-          "minZipf": 4.41
-        },
-        {
           "target": "meal",
           "contrast": "mill",
           "targetIpa": "miːl",
@@ -881,11 +804,18 @@
           "minZipf": 4.28
         },
         {
-          "target": "been",
-          "contrast": "bin",
-          "targetIpa": "biːn",
-          "contrastIpa": "bɪn",
-          "minZipf": 4.22
+          "target": "beta",
+          "contrast": "bitter",
+          "targetIpa": "biːtə",
+          "contrastIpa": "bɪtə",
+          "minZipf": 4.2
+        },
+        {
+          "target": "feeling",
+          "contrast": "filling",
+          "targetIpa": "fiːlɪŋ",
+          "contrastIpa": "fɪlɪŋ",
+          "minZipf": 4.19
         }
       ]
     },
@@ -894,20 +824,6 @@
       "target": "æ",
       "contrast": "e",
       "pairs": [
-        {
-          "target": "and",
-          "contrast": "end",
-          "targetIpa": "ænd",
-          "contrastIpa": "end",
-          "minZipf": 5.68
-        },
-        {
-          "target": "had",
-          "contrast": "head",
-          "targetIpa": "hæd",
-          "contrastIpa": "hed",
-          "minZipf": 5.51
-        },
         {
           "target": "man",
           "contrast": "men",
@@ -972,13 +888,6 @@
           "minZipf": 4.44
         },
         {
-          "target": "shall",
-          "contrast": "shell",
-          "targetIpa": "ʃæl",
-          "contrastIpa": "ʃel",
-          "minZipf": 4.39
-        },
-        {
           "target": "bat",
           "contrast": "bet",
           "targetIpa": "bæt",
@@ -1007,13 +916,6 @@
           "minZipf": 4.13
         },
         {
-          "target": "banned",
-          "contrast": "bend",
-          "targetIpa": "bænd",
-          "contrastIpa": "bend",
-          "minZipf": 4.13
-        },
-        {
           "target": "bag",
           "contrast": "beg",
           "targetIpa": "bæɡ",
@@ -1033,6 +935,34 @@
           "targetIpa": "mænʃən",
           "contrastIpa": "menʃən",
           "minZipf": 4.02
+        },
+        {
+          "target": "tan",
+          "contrast": "ten",
+          "targetIpa": "tæn",
+          "contrastIpa": "ten",
+          "minZipf": 4.01
+        },
+        {
+          "target": "track",
+          "contrast": "trek",
+          "targetIpa": "tɹæk",
+          "contrastIpa": "tɹek",
+          "minZipf": 3.96
+        },
+        {
+          "target": "land",
+          "contrast": "lend",
+          "targetIpa": "lænd",
+          "contrastIpa": "lend",
+          "minZipf": 3.92
+        },
+        {
+          "target": "lad",
+          "contrast": "led",
+          "targetIpa": "læd",
+          "contrastIpa": "led",
+          "minZipf": 3.9
         }
       ]
     },
@@ -1063,39 +993,25 @@
           "minZipf": 3.87
         },
         {
-          "target": "soot",
-          "contrast": "suit",
-          "targetIpa": "sʊt",
-          "contrastIpa": "suːt",
-          "minZipf": 3.02
+          "target": "would",
+          "contrast": "wooed",
+          "targetIpa": "wʊd",
+          "contrastIpa": "wuːd",
+          "minZipf": 2.52
         },
         {
-          "target": "pulled",
-          "contrast": "pooled",
-          "targetIpa": "pʊld",
-          "contrastIpa": "puːld",
-          "minZipf": 2.98
+          "target": "could",
+          "contrast": "cooed",
+          "targetIpa": "kʊd",
+          "contrastIpa": "kuːd",
+          "minZipf": 2.03
         },
         {
-          "target": "pulling",
-          "contrast": "pooling",
-          "targetIpa": "pʊlɪŋ",
-          "contrastIpa": "puːlɪŋ",
-          "minZipf": 2.97
-        },
-        {
-          "target": "cook",
-          "contrast": "kook",
-          "targetIpa": "kʊk",
-          "contrastIpa": "kuːk",
-          "minZipf": 2.66
-        },
-        {
-          "target": "cookie",
-          "contrast": "kooky",
-          "targetIpa": "kʊki",
-          "contrastIpa": "kuːki",
-          "minZipf": 2.58
+          "target": "should",
+          "contrast": "shooed",
+          "targetIpa": "ʃʊd",
+          "contrastIpa": "ʃuːd",
+          "minZipf": 2.03
         }
       ]
     },
@@ -1119,20 +1035,6 @@
           "minZipf": 5.68
         },
         {
-          "target": "sure",
-          "contrast": "saw",
-          "targetIpa": "ʃɔː",
-          "contrastIpa": "sɔː",
-          "minZipf": 5.34
-        },
-        {
-          "target": "she",
-          "contrast": "sea",
-          "targetIpa": "ʃiː",
-          "contrastIpa": "siː",
-          "minZipf": 5.06
-        },
-        {
           "target": "short",
           "contrast": "sort",
           "targetIpa": "ʃɔːt",
@@ -1154,25 +1056,11 @@
           "minZipf": 4.55
         },
         {
-          "target": "short",
-          "contrast": "sought",
-          "targetIpa": "ʃɔːt",
-          "contrastIpa": "sɔːt",
-          "minZipf": 4.49
-        },
-        {
           "target": "sheet",
           "contrast": "seat",
           "targetIpa": "ʃiːt",
           "contrastIpa": "siːt",
           "minZipf": 4.4
-        },
-        {
-          "target": "shell",
-          "contrast": "cell",
-          "targetIpa": "ʃel",
-          "contrastIpa": "sel",
-          "minZipf": 4.39
         },
         {
           "target": "shell",
@@ -1231,18 +1119,46 @@
           "minZipf": 4.02
         },
         {
-          "target": "shore",
-          "contrast": "sore",
-          "targetIpa": "ʃɔː",
-          "contrastIpa": "sɔː",
-          "minZipf": 3.99
+          "target": "shining",
+          "contrast": "signing",
+          "targetIpa": "ʃaɪnɪŋ",
+          "contrastIpa": "saɪnɪŋ",
+          "minZipf": 3.98
         },
         {
-          "target": "sure",
-          "contrast": "sore",
-          "targetIpa": "ʃɔː",
-          "contrastIpa": "sɔː",
-          "minZipf": 3.99
+          "target": "shoots",
+          "contrast": "suits",
+          "targetIpa": "ʃuːts",
+          "contrastIpa": "suːts",
+          "minZipf": 3.96
+        },
+        {
+          "target": "shy",
+          "contrast": "sigh",
+          "targetIpa": "ʃaɪ",
+          "contrastIpa": "saɪ",
+          "minZipf": 3.95
+        },
+        {
+          "target": "shells",
+          "contrast": "cells",
+          "targetIpa": "ʃelz",
+          "contrastIpa": "selz",
+          "minZipf": 3.93
+        },
+        {
+          "target": "shuttle",
+          "contrast": "subtle",
+          "targetIpa": "ʃʌtəl",
+          "contrastIpa": "sʌtəl",
+          "minZipf": 3.9
+        },
+        {
+          "target": "shave",
+          "contrast": "save",
+          "targetIpa": "ʃeɪv",
+          "contrastIpa": "seɪv",
+          "minZipf": 3.83
         }
       ]
     },
@@ -1251,13 +1167,6 @@
       "target": "t/d",
       "contrast": "∅",
       "pairs": [
-        {
-          "target": "want",
-          "contrast": "one",
-          "targetIpa": "wɒnt",
-          "contrastIpa": "wɒn",
-          "minZipf": 6.04
-        },
         {
           "target": "made",
           "contrast": "may",
@@ -1301,13 +1210,6 @@
           "minZipf": 5.35
         },
         {
-          "target": "short",
-          "contrast": "sure",
-          "targetIpa": "ʃɔːt",
-          "contrastIpa": "ʃɔː",
-          "minZipf": 5.33
-        },
-        {
           "target": "state",
           "contrast": "stay",
           "targetIpa": "steɪt",
@@ -1334,13 +1236,6 @@
           "targetIpa": "miːt",
           "contrastIpa": "miː",
           "minZipf": 5.27
-        },
-        {
-          "target": "word",
-          "contrast": "were",
-          "targetIpa": "wɜːd",
-          "contrastIpa": "wɜː",
-          "minZipf": 5.26
         },
         {
           "target": "field",
@@ -1390,6 +1285,27 @@
           "targetIpa": "tɹaɪd",
           "contrastIpa": "tɹaɪ",
           "minZipf": 5.16
+        },
+        {
+          "target": "worked",
+          "contrast": "work",
+          "targetIpa": "wɜːkt",
+          "contrastIpa": "wɜːk",
+          "minZipf": 5.16
+        },
+        {
+          "target": "paid",
+          "contrast": "pay",
+          "targetIpa": "peɪd",
+          "contrastIpa": "peɪ",
+          "minZipf": 5.12
+        },
+        {
+          "target": "hate",
+          "contrast": "hey",
+          "targetIpa": "heɪt",
+          "contrastIpa": "heɪ",
+          "minZipf": 5.11
         }
       ]
     }
