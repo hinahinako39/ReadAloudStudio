@@ -48,12 +48,10 @@ public partial class MainWindow
 
     private static string ReportTitle(Attempt take) => ReadingTitle(take.Reference, take.Sections[0].Reference);
 
-    internal static string ReadingTitle(string reference, string? firstSentence = null)
+    internal static string ReadingTitle(string reference, string? firstSentence = null, string? parentPassage = null)
     {
-        string key = SentenceKey(reference);
-        var sample = Array.FindIndex(Examples, example => SentenceKey(example.Text) == key);
-        if (sample >= 0) return Tr(Examples[sample].TitleKey);
-        // Custom passages have no stored title. Use the first line/sentence as a heading.
+        if (LibraryCatalog.Find(parentPassage ?? reference) is { } text) return text.Title.Display;
+        if (parentPassage != null && LibraryCatalog.Find(reference) is { } single) return single.Title.Display;
         string first = (firstSentence ?? reference).Split(['\r','\n'], StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()?.Trim() ?? "";
         return first.Length > 80 ? first[..79].TrimEnd() + "…" : first.Length > 0 ? first : Tr("PassageReport");

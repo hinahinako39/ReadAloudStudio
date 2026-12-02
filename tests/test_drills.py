@@ -31,8 +31,12 @@ class MinimalPairCatalogTests(unittest.TestCase):
                 self.assertEqual(len(spellings[group["id"]]), len(pairs))
                 scores = [p["minZipf"] for p in pairs]
                 self.assertEqual(scores, sorted(scores,reverse=True))
-                if min(scores) < 3.5:
-                    self.assertEqual(len(pairs), 6)
+                extras = {"th-f": {("thaw","four"), ("thrill","frill"), ("oath","oaf"), ("sheath","sheaf")},
+                          "dh-d": {("those","doze"), ("worthy","wordy"), ("breathes","breeds"), ("loathe","load")}}.get(group["id"], set())
+                self.assertLessEqual(extras, spellings[group["id"]])
+                automatic = [p for p in pairs if (p["target"], p["contrast"]) not in extras]
+                if min(p["minZipf"] for p in automatic) < 3.5:
+                    self.assertEqual(len(automatic), 6)
                 for pair in pairs:
                     left, right = (drills.units(pair[k]) for k in ("targetIpa", "contrastIpa"))
                     for key, form in (("target",left),("contrast",right)):

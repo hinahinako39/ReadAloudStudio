@@ -45,7 +45,7 @@
         <pages:HomePage x:Name="HomePage" MaxWidth="1152"/>
         <pages:ReportPage x:Name="Report" MaxWidth="1152" Visibility="Collapsed"/>
         <pages:DrillsPage x:Name="DrillsPage" Visibility="Collapsed"/>
-        <pages:LibraryPage x:Name="LibraryPage" Visibility="Collapsed" EditTextRequested="LibraryEditText"/>
+        <pages:LibraryPage x:Name="LibraryPage" MaxWidth="1152" Visibility="Collapsed"/>
         <Grid x:Name="PracticePage" MaxWidth="1152" Visibility="Collapsed">
           <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
@@ -63,6 +63,7 @@
                   <WrapPanel x:Name="ExampleChoices" Margin="0,10,0,4"/>
                   <TextBox x:Name="SentenceBox" FontFamily="{DynamicResource Font.Reading}" AutomationProperties.Name="{DynamicResource Ui.ReferenceInput}" AcceptsReturn="True" TextWrapping="Wrap" MinLines="3" MaxLines="7"
                            VerticalScrollBarVisibility="Auto" Padding="9,7" FontSize="{DynamicResource FontSize.BodyLarge}" KeyDown="SentenceKeyDown" TextChanged="DraftChanged"/>
+                  <CheckBox x:Name="SaveToLibrary" IsChecked="True" Content="{DynamicResource Ui.LibrarySaveCopy}" Margin="0,8,0,0"/>
                   <DockPanel Margin="0,9,0,0">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                       <Button Content="{DynamicResource Ui.Cancel}" Margin="0,0,7,0" Click="CancelEditClick"/>
@@ -174,6 +175,7 @@
                   </ComboBox>
                   <WrapPanel>
                     <Button x:Name="PlayExample" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.ExampleSentence}" Tag="{StaticResource IconMusic}" Click="ExampleClick"/>
+                    <Button x:Name="PlayBundled" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.LibraryRecording}" Tag="{StaticResource IconSpeaker}" Visibility="Collapsed" Click="BundledExampleClick"/>
                     <Button x:Name="PlayModelSentence" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.ExampleSentence}" Tag="{StaticResource IconSpeaker}" Visibility="Collapsed" Click="ModelSentenceClick"/>
                   </WrapPanel>
                   <Popup x:Name="MicSettings" PlacementTarget="{Binding ElementName=MoreButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
@@ -344,7 +346,7 @@
         <StackPanel x:Name="ComparePage" Visibility="Collapsed">
           <Button x:Name="BackToProgress" Content="{DynamicResource Ui.BackToProgress}" Tag="{x:Static local:StudioPage.Progress}"
                   Click="NavigateClick" HorizontalAlignment="Left" Margin="0,0,0,10"/>
-          <TextBlock Text="{DynamicResource Ui.CompareTitle}" Style="{StaticResource PageTitle}"/>
+          <TextBlock x:Name="CompareHeading" Text="{DynamicResource Ui.CompareTitle}" Style="{StaticResource PageTitle}" TextWrapping="Wrap"/>
           <TextBlock x:Name="CompareReference" FontFamily="{DynamicResource Font.Reading}" FontSize="{DynamicResource FontSize.CompareReference}" Margin="0,7,0,12" MaxHeight="104" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"/>
           <TextBlock x:Name="CompareEmpty" TextWrapping="Wrap" Margin="0,0,0,8"/>
           <StackPanel x:Name="CompareControls">

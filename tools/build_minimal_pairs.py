@@ -22,6 +22,10 @@ BLOCKED.update("ruth sri matt ben ken brad heather shaw de tho dis si rep zee wi
 BLOCKED.update("thy phi lathe wan kook kooky math".split())
 # Human review identified alternative vowels missing from all three bundled sources.
 REVIEWED_AMBIGUOUS = {"shall", "been"}
+SUPPLEMENTS = {
+    "th-f": (("thaw", "four"), ("thrill", "frill"), ("oath", "oaf"), ("sheath", "sheaf")),
+    "dh-d": (("those", "doze"), ("worthy", "wordy"), ("breathes", "breeds"), ("loathe", "load")),
+}
 REVIEWED_PAIRS = {
     "dh-z": (("seethe", "seize"), ("teething", "teasing"), ("writhe", "rise")),
     "foot-goose": (("would", "wooed"), ("should", "shooed"), ("could", "cooed")),
@@ -115,6 +119,17 @@ def choose_pairs(key, target, contrast, by_word, by_sound):
             used_right.add(pair.right)
     if len(selected) < MIN_PAIRS:
         raise ValueError(f"{key}: only {len(selected)} distinct minimal pairs")
+    # Append the author's reviewed spellings after choosing the original frequency-based set.
+    from wordfreq import zipf_frequency
+    for first, second in SUPPLEMENTS.get(key, ()):
+        if any(p.target.text == first and p.contrast.text == second for p in selected):
+            continue
+        left, right = by_word[first], by_word[second]
+        if right not in contrasts(left, target, contrast) or left in used_left or right in used_right:
+            raise ValueError(f"{key}: conflicting reviewed pair {first}–{second}")
+        selected.append(Pair(Word(first, zipf_frequency(first, "en")), Word(second, zipf_frequency(second, "en")), left, right))
+        used_left.add(left)
+        used_right.add(right)
     return [pair.export() for pair in sorted(selected, key=rank)]
 
 

@@ -193,6 +193,34 @@
           "targetIpa": "θɹəʊz",
           "contrastIpa": "fɹəʊz",
           "minZipf": 3.42
+        },
+        {
+          "target": "thaw",
+          "contrast": "four",
+          "targetIpa": "θɔː",
+          "contrastIpa": "fɔː",
+          "minZipf": 3.18
+        },
+        {
+          "target": "sheath",
+          "contrast": "sheaf",
+          "targetIpa": "ʃiːθ",
+          "contrastIpa": "ʃiːf",
+          "minZipf": 2.6
+        },
+        {
+          "target": "thrill",
+          "contrast": "frill",
+          "targetIpa": "θɹɪl",
+          "contrastIpa": "fɹɪl",
+          "minZipf": 2.31
+        },
+        {
+          "target": "oath",
+          "contrast": "oaf",
+          "targetIpa": "əʊθ",
+          "contrastIpa": "əʊf",
+          "minZipf": 2.25
         }
       ]
     },
@@ -291,6 +319,34 @@
           "targetIpa": "ðəʊ",
           "contrastIpa": "dəʊ",
           "minZipf": 3.86
+        },
+        {
+          "target": "breathes",
+          "contrast": "breeds",
+          "targetIpa": "bɹiːðz",
+          "contrastIpa": "bɹiːdz",
+          "minZipf": 3.3
+        },
+        {
+          "target": "loathe",
+          "contrast": "load",
+          "targetIpa": "ləʊð",
+          "contrastIpa": "ləʊd",
+          "minZipf": 3.11
+        },
+        {
+          "target": "those",
+          "contrast": "doze",
+          "targetIpa": "ðəʊz",
+          "contrastIpa": "dəʊz",
+          "minZipf": 2.64
+        },
+        {
+          "target": "worthy",
+          "contrast": "wordy",
+          "targetIpa": "wɜːði",
+          "contrastIpa": "wɜːdi",
+          "minZipf": 2.56
         }
       ]
     },

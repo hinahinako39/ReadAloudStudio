@@ -108,7 +108,7 @@ public partial class HomePage : UserControl
         var section = take?.Sections.ElementAtOrDefault(data.Resume.Index);
         string sentence = section?.Reference ?? data.Resume.Text;
         ReadingHeading.Text = Tr(take == null ? "HomeStartHere" : "HomeContinue");
-        ReadingTitle.Text = MainWindow.ReadingTitle(data.Resume.Text, take?.Sections.FirstOrDefault()?.Reference);
+        ReadingTitle.Text = MainWindow.ReadingTitle(data.Resume.Text, take?.Sections.FirstOrDefault()?.Reference, take?.SentencePractice?.Passage);
         ReadingTitle.Visibility = ReadingTitle.Text == sentence && section == null ? Visibility.Collapsed : Visibility.Visible;
         Reading.Text = sentence;
         Reading.Inlines.Clear();
@@ -252,7 +252,7 @@ public partial class HomePage : UserControl
 
     private sealed record RecentRow(AttemptSummary Take, string? FirstSentence)
     {
-        public string Title => MainWindow.ReadingTitle(Take.Reference, FirstSentence);
+        public string Title => MainWindow.ReadingTitle(Take.Reference, FirstSentence, Take.SentencePractice?.Passage);
         public string Time => Take.Created.ToLocalTime().ToString("g", Culture);
         public bool Scored => Take.Reliable && Take.Total is double number && double.IsFinite(number);
         public bool Low => Scored && Take.Total < 80;

@@ -192,7 +192,7 @@ internal sealed class Preferences
     }
     public string MicrophoneId { get; set; } = "";
     public string DemoVoiceId { get; set; } = DemoVoice.Default.Id;
-    public string Reference { get; set; } = "I think it’s worth it.";
+    public string Reference { get; set; } = "";
     public string? PendingId { get; set; }
     public string? PendingReference { get; set; }
     public SentenceOrigin? PendingSentence { get; set; }

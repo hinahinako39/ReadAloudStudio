@@ -58,7 +58,7 @@
           <Grid Grid.ColumnSpan="2" Background="{DynamicResource Surface.Transparent}" Cursor="Hand" MouseLeftButtonUp="EntryClicked">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="80"/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="{Binding Take.Reference}" ToolTip="{Binding Take.Reference}" TextTrimming="CharacterEllipsis"
+              <TextBlock Text="{Binding Title}" ToolTip="{Binding Take.Reference}" TextTrimming="CharacterEllipsis"
                          TextWrapping="Wrap" MaxHeight="54" FontFamily="{DynamicResource Font.Reading}" FontSize="{DynamicResource FontSize.Heading}"/>
               <TextBlock Text="{Binding Info}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
             </StackPanel>

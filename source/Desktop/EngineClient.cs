@@ -76,9 +76,23 @@ internal sealed class EngineClient : IDisposable
         }
         return JsonSerializer.Deserialize<T>(json, StorePaths.Json) ?? throw new IOException(Tr("DiagEmptyResult"));
     }
-    public Task<EngineHealth> Health() => Request<EngineHealth>("health");
-    public Task<DrillSummary> DrillSummary() => Request<DrillSummary>("drill/summary");
-    public Task<WordbookSnapshot> GetWordbook() => Request<WordbookSnapshot>("wordbook");
+    private async Task<T> Read<T>(string path)
+    {
+        try { return await Request<T>(path); }
+        catch (HttpRequestException) when (!closed)
+        {
+            // Local connections may reset during a burst of page and audio requests. GETs can be replayed.
+            return await Request<T>(path);
+        }
+    }
+    public Task<EngineHealth> Health() => Read<EngineHealth>("health");
+    public Task<DrillSummary> DrillSummary() => Read<DrillSummary>("drill/summary");
+    public Task<WordbookSnapshot> GetWordbook() => Read<WordbookSnapshot>("wordbook");
+    public Task<List<LibraryText>> Library() => Read<List<LibraryText>>("library");
+    public Task<LibraryPreview> PreviewText(string body) => Post<LibraryPreview>("library/preview", new {body});
+    public Task<LibrarySaved> SaveText(string? id, string title, string body) =>
+        Post<LibrarySaved>("library/text", new {id, title, body});
+    public Task RemoveText(string id) => Request<JsonElement>("library/text/" + Uri.EscapeDataString(id), method: HttpMethod.Delete);
     public async Task<WordbookGrade> ReviewWord(string id, string word)
     {
         var review = new { id, word };
@@ -96,10 +110,10 @@ internal sealed class EngineClient : IDisposable
     public Task<DrillGrade> AssessDrill(string id, DrillTurn turn) =>
         Post<DrillGrade>("drill/assess",new {id, setId=turn.Set.Id, word=turn.Pair.Target, contrastWord=turn.Pair.Contrast,
             turn.Set.Target, turn.Set.Contrast, turn.SessionId, turn.Slot});
-    public Task<List<AttemptSummary>> History() => Request<List<AttemptSummary>>("history");
+    public Task<List<AttemptSummary>> History() => Read<List<AttemptSummary>>("history");
     public Task<PracticeStats> GetStatsAsync(int days = 30) =>
-        Request<PracticeStats>(FormattableString.Invariant($"stats?days={days}"));
-    public Task<Attempt> Get(string id) => Request<Attempt>("attempt/" + id);
+        Read<PracticeStats>(FormattableString.Invariant($"stats?days={days}"));
+    public Task<Attempt> Get(string id) => Read<Attempt>("attempt/" + id);
     public Task<PreparedReference> Prepare(string reference,string exampleReference) =>
         Post<PreparedReference>("prepare",new {reference,exampleReference});
     public Task<DemoAudio> Demo(string voice, string reference) =>

@@ -52,7 +52,7 @@ internal static class UiText
     });
     private static readonly string[] DiagnosticFormats = ["DiffDelete","DiffInsert","DiffReplace","ReasonSkipped","ReasonReviewCount"];
     private static readonly string[] ServerErrorPrefixes = ["DiagDemoFailed","DiagPrepareFailed","DiagAssessFailed",
-        "DiagRescoreFailed","DiagTimingModel","DiagDrillAssess","DiagDrillSave"];
+        "DiagRescoreFailed","DiagTimingModel","DiagDrillAssess","DiagDrillSave","DiagLibrarySave","DiagLibraryPreview"];
 
     public static string Diagnostic(string value)
     {

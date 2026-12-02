@@ -57,6 +57,9 @@ public partial class MainWindow
 
     private void UpdateExampleControls(bool idle)
     {
+        PlayBundled.Visibility = sentenceSession == null && LibraryCatalog.Find(ExampleReference)?.Sample != null
+            ? Visibility.Visible : Visibility.Collapsed;
+        PlayBundled.IsEnabled = idle;
         var track=SelectedVoice.Track;
         bool canFindWord=SelectedWord()!=null && (track==null || ImportedExcerpt(track,false)!=null);
         bool canFindSentence=track==null || track.Sections.ElementAtOrDefault(ExampleSectionIndex)?.CanPlay==true;
@@ -77,16 +80,27 @@ public partial class MainWindow
         SourceCoverage.Visibility=track!=null ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async void ImportModelClick(object sender,RoutedEventArgs e) => await Safely(async () => {
-        if (phase!=Phase.Idle || sentenceSession!=null) return;
-        var pick=new OpenFileDialog {Title=Tr("ImportModelTitle"),Filter=Tr("WavFiles")+"|*.wav",CheckFileExists=true};
-        if (pick.ShowDialog(this)!=true) return;
-        await ImportModelFile(pick.FileName);
+    private async void BundledExampleClick(object sender, RoutedEventArgs e) => await Safely(async () => {
+        if (phase == Phase.Idle && LibraryCatalog.Find(ExampleReference)?.Sample is { } sample)
+            await Play(Path.Combine(StorePaths.Base, "samples", sample), () => Tr("LibraryRecording"));
     });
 
-    private async Task ImportModelFile(string file)
+    private async void ImportModelClick(object sender,RoutedEventArgs e) => await Safely(async () => {
+        if (phase!=Phase.Idle || sentenceSession!=null) return;
+        if (ChooseExampleFile() is { } file) await ImportModelFile(file);
+    });
+
+    private string? ChooseExampleFile()
     {
-        string owner=ExampleReference, id=Guid.NewGuid().ToString(), draft=StorePaths.ExampleDraft(id);
+        var pick = new OpenFileDialog {Title=Tr("ImportModelTitle"),Filter=Tr("WavFiles")+"|*.wav",CheckFileExists=true};
+        return pick.ShowDialog(this) == true ? pick.FileName : null;
+    }
+
+    private Task ImportModelFile(string file) => ImportExampleFor(ExampleReference, file);
+
+    private async Task ImportExampleFor(string owner, string file)
+    {
+        string id=Guid.NewGuid().ToString(), draft=StorePaths.ExampleDraft(id);
         StopAudio(); phase=Phase.AligningExample; Controls(); Message(() => Tr("AligningExample"));
         try
         {
@@ -94,11 +108,16 @@ public partial class MainWindow
             await Task.Run(()=>StudioAudio.Import(file,draft));
             var track=await engine.ImportExample(id,owner,Path.GetFileName(file));
             if (closing) return;
-            var tracks=await engine.Examples(owner);
-            ++sourceRevision;
-            if (prepared!=null) prepared.Examples=tracks;
-            SetSources(owner,tracks,"file:"+track.Id);
-            RememberSource(SelectedVoice); SavePrefs(); RenderFocus();
+            prefs.ExampleSources[SourceKey(owner)] = "file:" + track.Id;
+            if (LibraryCatalog.Key(owner) == LibraryCatalog.Key(ExampleReference))
+            {
+                var tracks=await engine.Examples(owner);
+                ++sourceRevision;
+                if (prepared!=null) prepared.Examples=tracks;
+                SetSources(owner,tracks,"file:"+track.Id);
+                RenderFocus();
+            }
+            SavePrefs();
             Message(() => Tr("ImportedExample",track.Name,track.Words.Count(w=>w.CanPlay),track.Words.Count));
         }
         finally

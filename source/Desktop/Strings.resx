@@ -780,4 +780,54 @@
   <data name="DiagWordbookNotDue" xml:space="preserve"><value>This word is not due for review.</value></data>
   <data name="DiagWordbookRemove" xml:space="preserve"><value>Could not remove this word.</value></data>
   <data name="DiagWordbookWord" xml:space="preserve"><value>Invalid wordbook word.</value></data>
+  <data name="LibraryPaste" xml:space="preserve"><value>+ Paste your own text</value></data>
+  <data name="LibraryNew" xml:space="preserve"><value>Paste your own text</value></data>
+  <data name="LibraryEdit" xml:space="preserve"><value>Edit text</value></data>
+  <data name="LibraryDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="LibraryOptionalTitle" xml:space="preserve"><value>Title (optional)</value></data>
+  <data name="LibraryBody" xml:space="preserve"><value>English text</value></data>
+  <data name="LibrarySave" xml:space="preserve"><value>Save</value></data>
+  <data name="LibraryStart" xml:space="preserve"><value>Save and start reading</value></data>
+  <data name="LibrarySaveCopy" xml:space="preserve"><value>Save to my library</value></data>
+  <data name="LibraryGrammar" xml:space="preserve"><value>Check grammar</value></data>
+  <data name="LibraryImport" xml:space="preserve"><value>Import a recording</value></data>
+  <data name="LibraryConfirm" xml:space="preserve"><value>Delete “{0}”?</value></data>
+  <data name="LibraryCounts" xml:space="preserve"><value>Sentences: {0} · Words: {1}</value></data>
+  <data name="LibrarySearch" xml:space="preserve"><value>Search title or text</value></data>
+  <data name="LibraryCategory" xml:space="preserve"><value>Category</value></data>
+  <data name="LibraryLevel" xml:space="preserve"><value>Difficulty</value></data>
+  <data name="LibrarySort" xml:space="preserve"><value>Sort by</value></data>
+  <data name="LibraryRecent" xml:space="preserve"><value>Last practised</value></data>
+  <data name="LibraryRecommended" xml:space="preserve"><value>Recommended</value></data>
+  <data name="LibraryCategory_all" xml:space="preserve"><value>All</value></data>
+  <data name="LibraryCategory_daily" xml:space="preserve"><value>Everyday</value></data>
+  <data name="LibraryCategory_work" xml:space="preserve"><value>Work</value></data>
+  <data name="LibraryCategory_exam" xml:space="preserve"><value>Exam</value></data>
+  <data name="LibraryCategory_story" xml:space="preserve"><value>Story</value></data>
+  <data name="LibraryCategory_mine" xml:space="preserve"><value>My texts</value></data>
+  <data name="LibraryLevel1" xml:space="preserve"><value>Beginner</value></data>
+  <data name="LibraryLevel2" xml:space="preserve"><value>Intermediate</value></data>
+  <data name="LibraryLevel3" xml:space="preserve"><value>Advanced</value></data>
+  <data name="LibraryLoading" xml:space="preserve"><value>Loading the library…</value></data>
+  <data name="LibraryEmpty" xml:space="preserve"><value>No texts match these filters.</value></data>
+  <data name="LibraryClear" xml:space="preserve"><value>Clear filters</value></data>
+  <data name="LibraryReason" xml:space="preserve"><value>These readings contain more {0}, sounds you’re practising.</value></data>
+  <data name="LibraryAnd" xml:space="preserve"><value> and </value></data>
+  <data name="LibraryWeakBadge" xml:space="preserve"><value>Target sounds</value></data>
+  <data name="LibrarySentences" xml:space="preserve"><value>{0} sentences</value></data>
+  <data name="LibraryRecording" xml:space="preserve"><value>Recorded example</value></data>
+  <data name="LibrarySynthetic" xml:space="preserve"><value>Synthesised example</value></data>
+  <data name="LibraryBest" xml:space="preserve"><value>Best</value></data>
+  <data name="LibraryUnplayed" xml:space="preserve"><value>Not practised</value></data>
+  <data name="LibraryActions" xml:space="preserve"><value>More actions for {0}</value></data>
+  <data name="LibraryOneSentence" xml:space="preserve"><value>1 sentence</value></data>
+  <data name="LibraryRetry" xml:space="preserve"><value>Retry</value></data>
+  <data name="DiagLibraryBody" xml:space="preserve"><value>Enter the English text.</value></data>
+  <data name="DiagLibraryTitle" xml:space="preserve"><value>The title must be text.</value></data>
+  <data name="DiagLibraryAuthor" xml:space="preserve"><value>Only the author can change bundled texts.</value></data>
+  <data name="DiagLibraryDuplicate" xml:space="preserve"><value>This text is already in the library.</value></data>
+  <data name="DiagLibraryMissing" xml:space="preserve"><value>This text is no longer in your library.</value></data>
+  <data name="DiagLibrarySave" xml:space="preserve"><value>Could not save the text.</value></data>
+  <data name="DiagLibraryPreview" xml:space="preserve"><value>Could not count the sentences and words.</value></data>
+  <data name="DiagLibraryRemove" xml:space="preserve"><value>Could not delete the text.</value></data>
 </root>

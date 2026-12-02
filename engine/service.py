@@ -24,7 +24,9 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 # The bundled interpreter runs in isolated mode and omits the script directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from passages import PUNCT, TOKEN, locate, split_reference, spoken_tokens, timed_words
+from passages import (MAX_CHARACTERS, PUNCT, TOKEN, InputError, checked_reference, example_key, locate,
+                      split_reference, spoken_tokens, timed_words)
+import library
 import practice_stats
 import reading_hints
 import transcript_evidence
@@ -40,14 +42,9 @@ ASR_MODEL = "facebook/wav2vec2-large-960h"
 ENGINE = "OpenPronounce 1.1.0 · English distilled"
 SAMPLE_RATE = 16000
 MAX_SECONDS = 300
-MAX_CHARACTERS = 6000
 QUALITY = {"silent": "录音中没有足够的人声", "too quiet": "麦克风音量太低",
            "too short": "录音太短", "clipped": "声音削波，请降低输入音量",
            "noisy": "背景噪声较大"}
-
-
-class InputError(ValueError):
-    pass
 
 
 def canonical_id(value):
@@ -59,14 +56,6 @@ def canonical_id(value):
 
 def reference_key(text):
     return " ".join(w.lower() for w in TOKEN.findall(text.translate(PUNCT)))
-
-
-def checked_reference(request, *, allow_numbers=False):
-    reference = str(request.get("reference") or "").strip()
-    pattern = "[A-Za-z0-9]" if allow_numbers else "[A-Za-z]"
-    if not re.search(pattern, reference) or len(reference) > MAX_CHARACTERS:
-        raise InputError("请输入英文句子或段落（最多 6000 个字符）。")
-    return reference
 
 
 def prepare_reference(reference):
@@ -420,6 +409,7 @@ class PracticeStore:
             db.execute("CREATE INDEX IF NOT EXISTS example_text ON example_tracks(reference,created DESC)")
             self.drills = drills.DrillStore(self, canonical_id, db)
             self.wordbook = wordbook.Wordbook(self, canonical_id, db)
+            self.library = library.Library(self, db)
 
     def warm_reader(self):
         if self.follow_warming.is_set():
@@ -590,9 +580,7 @@ class PracticeStore:
                     self.wordbook.observe(db, result)
             return self.get(attempt_id)
 
-    @staticmethod
-    def example_key(reference):
-        return reference.replace("\r\n","\n").replace("\r","\n").strip()
+    example_key = staticmethod(example_key)
 
     def examples(self, request):
         reference = self.example_key(checked_reference(request))
@@ -689,6 +677,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.store.warm_reader()
             elif target.path == "/history":
                 self.send_json(200, self.server.store.history())
+            elif target.path == "/library":
+                self.send_json(200, self.server.store.library.snapshot())
             elif target.path == "/drill/summary":
                 self.send_json(200, self.server.store.drills.summary())
             elif target.path == "/wordbook":
@@ -714,21 +704,24 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         path = urlsplit(self.path).path
-        if not path.startswith("/wordbook/"):
-            self.send_json(404, {"error": "未知操作。"})
-            return
         try:
-            self.send_json(200, self.server.store.wordbook.remove(unquote(path[len("/wordbook/"):])))
-        except wordbook.WordbookError as exc:
+            if path.startswith("/library/text/"):
+                self.send_json(200, self.server.store.library.remove(unquote(path[len("/library/text/"):])))
+            elif path.startswith("/wordbook/"):
+                self.send_json(200, self.server.store.wordbook.remove(unquote(path[len("/wordbook/"):])))
+            else:
+                self.send_json(404, {"error": "未知操作。"})
+        except (wordbook.WordbookError, InputError) as exc:
             self.send_json(400, {"error": str(exc)})
         except Exception:
-            logging.exception("Removing a wordbook entry failed")
-            self.send_json(500, {"error": "Could not remove this word."})
+            logging.exception("Removing a local entry failed")
+            message = "未能删除文本。" if path.startswith("/library/text/") else "Could not remove this word."
+            self.send_json(500, {"error": message})
 
     def do_POST(self):
         if not self.authorized():
             return
-        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing", "/follow", "/transcript-evidence", "/drill/result", "/drill/assess", "/wordbook/review"):
+        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing", "/follow", "/transcript-evidence", "/drill/result", "/drill/assess", "/wordbook/review", "/library/text", "/library/preview"):
             self.send_json(404, {"error": "未知操作。"})
             return
         try:
@@ -771,6 +764,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.store.drills.listen(request)
             elif self.path == "/wordbook/review":
                 result = self.server.store.wordbook.review(request)
+            elif self.path == "/library/text":
+                result = self.server.store.library.save(request)
+            elif self.path == "/library/preview":
+                result = library.preview(request.get("body"))
             elif self.path == "/examples":
                 result = self.server.store.examples(request)
             elif self.path == "/examples/import":
@@ -785,11 +782,17 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             logging.exception("Local request failed: %s", self.path)
             message = {"/demo": "本地示范语音未能生成。", "/prepare": "未能准备文本读音。",
+                       "/library/text": "未能保存文本。", "/library/preview": "未能统计文本。",
                        "/assess": "本地评测未完成，录音已保留。",
                        "/drill/assess": "专项评测未完成，请重新录音。", "/drill/result": "未能保存听辨结果。",
                        "/wordbook/review": "专项评测未完成，请重新录音。",
                        "/rescore": "英式重评未完成，可稍后重试。"}.get(self.path,"范读时间定位未完成，请稍后重试。")
             self.send_json(500, {"error": f"{message}{type(exc).__name__}: {str(exc)[:300]}"})
+
+
+class LocalServer(ThreadingHTTPServer):
+    # Home loads independent panels concurrently; a page switch can overlap text preparation.
+    request_queue_size = 32
 
 
 def main():
@@ -801,7 +804,7 @@ def main():
     configure_runtime(data)
     logging.basicConfig(filename=data / "engine.log", encoding="utf-8", level=logging.WARNING,
                         format="%(asctime)s %(levelname)s %(message)s")
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = LocalServer(("127.0.0.1", 0), Handler)
     server.store = PracticeStore(data)
     server.token = os.environ.pop("READALOUD_SESSION_TOKEN")
     # A blocking CRT read on Windows can hold a file-descriptor lock while a

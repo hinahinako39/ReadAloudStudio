@@ -673,7 +673,7 @@
   <data name="HomeScoreWords" xml:space="preserve"><value>该句得分 {0:0.#}，重点词为 {1}。</value></data>
   <data name="HomeScoreReason" xml:space="preserve"><value>该句得分 {0:0.#}，是近七天可靠评分最低的一句。</value></data>
   <data name="HomeContains" xml:space="preserve"><value>含 {0} 个 /{1}/。</value></data>
-  <data name="HomeUnseen" xml:space="preserve"><value>这篇示例你还没有练过。</value></data>
+  <data name="HomeUnseen" xml:space="preserve"><value>这篇文本你还没有练过。</value></data>
   <data name="HomeEstimate" xml:space="preserve"><value>预计 {0} 句</value></data>
   <data name="HomeEstimateOne" xml:space="preserve"><value>预计 {0} 句</value></data>
   <data name="HomeReadButton" xml:space="preserve"><value>跟读</value></data>
@@ -780,4 +780,54 @@
   <data name="DiagWordbookNotDue" xml:space="preserve"><value>这个词当前还没到复习时间。</value></data>
   <data name="DiagWordbookRemove" xml:space="preserve"><value>未能移除这个词。</value></data>
   <data name="DiagWordbookWord" xml:space="preserve"><value>无效的词本单词。</value></data>
+  <data name="LibraryPaste" xml:space="preserve"><value>+ 粘贴自己的文本</value></data>
+  <data name="LibraryNew" xml:space="preserve"><value>粘贴自己的文本</value></data>
+  <data name="LibraryEdit" xml:space="preserve"><value>编辑文本</value></data>
+  <data name="LibraryDelete" xml:space="preserve"><value>删除</value></data>
+  <data name="LibraryOptionalTitle" xml:space="preserve"><value>标题（可选）</value></data>
+  <data name="LibraryBody" xml:space="preserve"><value>英文正文</value></data>
+  <data name="LibrarySave" xml:space="preserve"><value>保存</value></data>
+  <data name="LibraryStart" xml:space="preserve"><value>保存并开始跟读</value></data>
+  <data name="LibrarySaveCopy" xml:space="preserve"><value>保存到文本库</value></data>
+  <data name="LibraryGrammar" xml:space="preserve"><value>检查语法</value></data>
+  <data name="LibraryImport" xml:space="preserve"><value>导入范读</value></data>
+  <data name="LibraryConfirm" xml:space="preserve"><value>删除《{0}》？</value></data>
+  <data name="LibraryCounts" xml:space="preserve"><value>{0} 句 · {1} 词</value></data>
+  <data name="LibrarySearch" xml:space="preserve"><value>搜索标题或正文</value></data>
+  <data name="LibraryCategory" xml:space="preserve"><value>分类</value></data>
+  <data name="LibraryLevel" xml:space="preserve"><value>难度</value></data>
+  <data name="LibrarySort" xml:space="preserve"><value>排序</value></data>
+  <data name="LibraryRecent" xml:space="preserve"><value>最近练习</value></data>
+  <data name="LibraryRecommended" xml:space="preserve"><value>推荐</value></data>
+  <data name="LibraryCategory_all" xml:space="preserve"><value>全部</value></data>
+  <data name="LibraryCategory_daily" xml:space="preserve"><value>日常</value></data>
+  <data name="LibraryCategory_work" xml:space="preserve"><value>职场</value></data>
+  <data name="LibraryCategory_exam" xml:space="preserve"><value>考试</value></data>
+  <data name="LibraryCategory_story" xml:space="preserve"><value>故事</value></data>
+  <data name="LibraryCategory_mine" xml:space="preserve"><value>我的文本</value></data>
+  <data name="LibraryLevel1" xml:space="preserve"><value>入门</value></data>
+  <data name="LibraryLevel2" xml:space="preserve"><value>中级</value></data>
+  <data name="LibraryLevel3" xml:space="preserve"><value>进阶</value></data>
+  <data name="LibraryLoading" xml:space="preserve"><value>正在读取文本库…</value></data>
+  <data name="LibraryEmpty" xml:space="preserve"><value>没有找到符合条件的文本。</value></data>
+  <data name="LibraryClear" xml:space="preserve"><value>清除筛选</value></data>
+  <data name="LibraryReason" xml:space="preserve"><value>含较多 {0} 的文本，正好练你的弱项。</value></data>
+  <data name="LibraryAnd" xml:space="preserve"><value> 和 </value></data>
+  <data name="LibraryWeakBadge" xml:space="preserve"><value>练弱项</value></data>
+  <data name="LibrarySentences" xml:space="preserve"><value>{0} 句</value></data>
+  <data name="LibraryRecording" xml:space="preserve"><value>真人范读</value></data>
+  <data name="LibrarySynthetic" xml:space="preserve"><value>合成示范</value></data>
+  <data name="LibraryBest" xml:space="preserve"><value>最高分</value></data>
+  <data name="LibraryUnplayed" xml:space="preserve"><value>未练习</value></data>
+  <data name="LibraryActions" xml:space="preserve"><value>《{0}》的更多操作</value></data>
+  <data name="LibraryOneSentence" xml:space="preserve"><value>1 句</value></data>
+  <data name="LibraryRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="DiagLibraryBody" xml:space="preserve"><value>请输入英文正文。</value></data>
+  <data name="DiagLibraryTitle" xml:space="preserve"><value>标题格式无效。</value></data>
+  <data name="DiagLibraryAuthor" xml:space="preserve"><value>内置文本由作者维护。</value></data>
+  <data name="DiagLibraryDuplicate" xml:space="preserve"><value>文本库中已有相同的原文。</value></data>
+  <data name="DiagLibraryMissing" xml:space="preserve"><value>找不到这篇用户文本。</value></data>
+  <data name="DiagLibrarySave" xml:space="preserve"><value>未能保存文本。</value></data>
+  <data name="DiagLibraryPreview" xml:space="preserve"><value>未能统计文本。</value></data>
+  <data name="DiagLibraryRemove" xml:space="preserve"><value>未能删除文本。</value></data>
 </root>

@@ -29,14 +29,6 @@ public partial class MainWindow : Window
     private bool IsReport => page == StudioPage.Practice && practiceView == PracticeView.Report;
     private enum Phase { Preparing, Idle, OpeningMic, Recording, Assessing, AligningExample }
     internal static readonly Regex Tokens = new(@"[A-Za-z0-9]+(?:['’‘ʼ＇][A-Za-z0-9]+)*", RegexOptions.Compiled);
-    private static readonly (string Text, string File, string TitleKey)[] Examples = [
-        ("I think it’s worth it.", "worth-it.wav", "SampleWorth"),
-        ("Please leave a message after the tone.", "message.wav", "SampleMessage"),
-        ("She bought three tickets for the show.", "tickets.wav", "SampleTickets"),
-        ("We can meet at the station.", "station.wav", "SampleStation"),
-        ("Would you like a cup of tea?", "tea.wav", "SampleTea"),
-        ("The rain stopped just before lunch. I put on my jacket and walked to the park. By the time I got there, the sun was shining.", "after-the-rain.wav", "ParkExample")
-    ];
     private readonly EngineClient engine = new();
     private readonly AudioPlayer player;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(120) };
@@ -81,18 +73,11 @@ public partial class MainWindow : Window
         Language = XmlLanguage.GetLanguage(UiText.LanguageCode);
         UpdateNavigation();
         RefreshModelLabel();
-        reference = string.IsNullOrWhiteSpace(prefs.Reference) ? Examples[0].Text : prefs.Reference;
+        reference = prefs.Reference ?? "";
         builtinVoices = WordVoice.Choices();
         SetSources(reference,[]);
         VoiceBox.SelectionChanged += VoiceChanged;
-        foreach (var phrase in Examples.OrderByDescending(p=>p.File=="after-the-rain.wav"))
-        {
-            var button = new Button { ToolTip=phrase.Text,
-                Padding=new Thickness(9,4,9,4), Margin=new Thickness(0,0,6,4) };
-            button.SetResourceReference(ContentControl.ContentProperty,"Ui." + phrase.TitleKey);
-            button.Click += (_,_) => { SentenceBox.Text=phrase.Text; SentenceBox.CaretIndex=phrase.Text.Length; };
-            ExampleChoices.Children.Add(button);
-        }
+        ConnectLibrary();
         ConnectHome();
         ConnectReport();
         ConnectProgress();
@@ -137,6 +122,8 @@ public partial class MainWindow : Window
         UpdateMicLabel();
         ConfigurePassage(word >= 0 || attempt == null ? word : null);
         if (page == StudioPage.Home) HomePage.RefreshLanguage();
+        RefreshExampleChoices();
+        LibraryPage.RefreshLanguage();
         if (page == StudioPage.Drills) DrillsPage.RefreshLanguage();
         if (IsProgressHistory) HistoryPage.RefreshLanguage();
         if (IsReport && attempt != null) Report.RefreshLanguage(ReportTitle(attempt));
@@ -159,13 +146,16 @@ public partial class MainWindow : Window
 
     private async void WindowLoaded(object sender, RoutedEventArgs e)
     {
-        RenderAttempt(null);
         timer.Start();
         await Safely(async () => {
             try
             {
                 var startupHistory = engine.History();
-                _ = RefreshHome(startupHistory);
+                var catalog = await ReadLibrary();
+                if (closing) return;
+                if (string.IsNullOrWhiteSpace(reference)) reference = catalog.FirstOrDefault()?.Body ?? "";
+                RenderAttempt(null);
+                _ = RefreshHome(startupHistory, catalog);
                 await Task.WhenAll(RefreshDevices(), startupHistory, LoadDevice());
                 history = await startupHistory;
                 if (Guid.TryParse(prefs.PendingId,out var recovered) && !string.IsNullOrWhiteSpace(prefs.PendingReference))
@@ -297,6 +287,7 @@ public partial class MainWindow : Window
         HistoryPage.Visibility = IsProgressHistory ? Visibility.Visible : Visibility.Collapsed;
         ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = page == StudioPage.Library ? Visibility.Visible : Visibility.Collapsed;
+        if (page == StudioPage.Library) _ = LoadLibraryPage();
         BodyScroll.ScrollToTop();
         ApplyPracticeScrolling();
         TrackFeedbackConnector();
@@ -326,13 +317,6 @@ public partial class MainWindow : Window
         var destination = (StudioPage)((Button)sender).Tag;
         if (ShowPage(destination) && destination != StudioPage.Progress) Message(() => Tr($"Nav{destination}"));
     }
-    private void LibraryEditText(object sender, RoutedEventArgs e)
-    {
-        if (!ShowPage(StudioPage.Practice)) return;
-        if (sentenceSession != null) ReturnToPassage();
-        OpenEditor();
-        Message(() => Tr("EditTitle"));
-    }
     private void EditSentenceClick(object s, RoutedEventArgs e)
     {
         if (Editor.Visibility == Visibility.Visible) Editor.Visibility = Visibility.Collapsed;
@@ -343,6 +327,7 @@ public partial class MainWindow : Window
         if (Editor.Visibility != Visibility.Visible)
         {
             Editor.Visibility = Visibility.Visible;
+            SaveToLibrary.IsChecked = true;
             SentenceBox.Text = reference;
             SentenceBox.CaretIndex = reference.Length;
         }
@@ -369,25 +354,36 @@ public partial class MainWindow : Window
         var dialog = new CoachSettingsWindow { Owner = this };
         dialog.ShowDialog();
         RefreshModelLabel();
+        LibraryPage.SetGrammar(coachSettings.CurrentProvider != null);
         RefreshAnalysis();
     }
 
     private void GrammarClick(object sender, RoutedEventArgs e)
     {
-        string draft = SentenceBox.Text;
-        if (phase != Phase.Idle || !ValidPracticeText(draft)) return;
-        var coach = new CoachWindow(draft) { Owner = this };
-        if (coach.ShowDialog() == true && coach.EditedDraft is { } edited)
+        if (CheckDraftGrammar(SentenceBox.Text) is { } edited)
         {
             SentenceBox.Text = edited;
             SentenceBox.Focus();
         }
     }
 
-    private void ApplySentence()
+    private async void ApplySentence()
     {
+        if (phase != Phase.Idle) return;
         var text = SentenceBox.Text.Trim();
         if (!ValidPracticeText(text)) { Message(() => Tr("InvalidText")); return; }
+        if (SaveToLibrary.IsChecked == true && LibraryCatalog.Find(text) == null)
+        {
+            phase = Phase.Preparing; Controls();
+            try
+            {
+                await engine.SaveText(null, "", text);
+                await ReadLibrary();
+                if (closing) return;
+            }
+            catch (Exception error) { if (!closing) Message(() => Diagnostic(error.Message)); return; }
+            finally { phase = Phase.Idle; if (!closing) Controls(); }
+        }
         StopAudio();
         if (reference != text)
         {
@@ -449,7 +445,7 @@ public partial class MainWindow : Window
         sectionIndex = position;
         FullDetails.IsExpanded = false;
         ConfigurePassage(selectedWord);
-        if (load) _ = LoadPrepared(reference,owner,++prepareRevision,position,selectedWord);
+        if (load && reference.Length > 0) _ = LoadPrepared(reference,owner,++prepareRevision,position,selectedWord);
     }
     private async Task LoadPrepared(string text,string owner,int revision,int position,int? selected)
     {
@@ -1051,6 +1047,8 @@ public partial class MainWindow : Window
     }
     private void UpdateCompareNotice()
     {
+        var title = LibraryCatalog.Find(ExampleReference)?.Title.Display;
+        CompareHeading.Text = title == null ? Tr("CompareTitle") : Tr("CompareTitle") + " · " + title;
         if (CompareControls.Visibility != Visibility.Visible)
         {
             var key = SentenceKey(reference);

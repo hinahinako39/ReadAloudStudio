@@ -8,7 +8,7 @@ RP_PHONES = tuple("""iː ɪ e æ ɑː ɒ ɔː ʊ uː ʌ ɜː ə
                      eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə
                      p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l ɹ j w""".split())
 # Equivalent transcriptions used in the scoring dictionary and in older saved reports.
-_PHONE_KEYS = {phone: phone for phone in RP_PHONES} | {
+PHONE_KEYS = {phone: phone for phone in RP_PHONES} | {
     "ɛ": "e", "g": "ɡ", "r": "ɹ", "iə": "ɪə", "ɛə": "eə"}
 MIN_OCCURRENCES = 10
 DAY = timedelta(days=1)
@@ -102,7 +102,7 @@ def calculate_stats(results, days, now, local_date, *, earlier_days=()):
                 seen[text] += 1
             for phone in word.get("phones", ()):
                 expected = phone.get("expected", "")
-                key = _PHONE_KEYS.get(expected, "other")
+                key = PHONE_KEYS.get(expected, "other")
                 counts[key] += 1
                 if (phone.get("risk") or 0) < 0.5:
                     continue

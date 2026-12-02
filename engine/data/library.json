@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "texts": [
+    {
+      "id": "worth-it",
+      "title": {
+        "zh": "值得",
+        "en": "Worth it"
+      },
+      "category": "daily",
+      "level": 1,
+      "sample": "worth-it.wav",
+      "focus": [],
+      "source": null,
+      "text": "I think it’s worth it."
+    },
+    {
+      "id": "message",
+      "title": {
+        "zh": "请留言",
+        "en": "Leave a message"
+      },
+      "category": "daily",
+      "level": 1,
+      "sample": "message.wav",
+      "focus": [],
+      "source": null,
+      "text": "Please leave a message after the tone."
+    },
+    {
+      "id": "tickets",
+      "title": {
+        "zh": "三张票",
+        "en": "Three tickets"
+      },
+      "category": "daily",
+      "level": 1,
+      "sample": "tickets.wav",
+      "focus": [],
+      "source": null,
+      "text": "She bought three tickets for the show."
+    },
+    {
+      "id": "station",
+      "title": {
+        "zh": "在车站",
+        "en": "The station"
+      },
+      "category": "daily",
+      "level": 1,
+      "sample": "station.wav",
+      "focus": [],
+      "source": null,
+      "text": "We can meet at the station."
+    },
+    {
+      "id": "tea",
+      "title": {
+        "zh": "一杯茶",
+        "en": "A cup of tea"
+      },
+      "category": "daily",
+      "level": 1,
+      "sample": "tea.wav",
+      "focus": [],
+      "source": null,
+      "text": "Would you like a cup of tea?"
+    },
+    {
+      "id": "after-the-rain",
+      "title": {
+        "zh": "雨后的公园",
+        "en": "After the rain"
+      },
+      "category": "story",
+      "level": 1,
+      "sample": "after-the-rain.wav",
+      "focus": [],
+      "source": null,
+      "text": "The rain stopped just before lunch. I put on my jacket and walked to the park. By the time I got there, the sun was shining."
+    },
+    {
+      "id": "morning-walk",
+      "title": {
+        "zh": "清晨散步",
+        "en": "A Morning Walk"
+      },
+      "category": "daily",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "w",
+        "l",
+        "ɔː"
+      ],
+      "text": "I walk along the wall each morning. I watch the water and listen to the birds. I feel calm when I walk home.",
+      "source": null
+    },
+    {
+      "id": "fresh-sheets",
+      "title": {
+        "zh": "整理房间",
+        "en": "Fresh Sheets"
+      },
+      "category": "daily",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "θ",
+        "ð",
+        "ʃ"
+      ],
+      "text": "I think the flat looks lovely today. There are three fresh sheets on the bed. I shut the door and thank my brother.",
+      "source": null
+    },
+    {
+      "id": "quiet-hour",
+      "title": {
+        "zh": "独处一小时",
+        "en": "A Quiet Hour"
+      },
+      "category": "daily",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "ɜː",
+        "əʊ",
+        "n"
+      ],
+      "text": "I turn off my mobile and leave it on the shelf before I read. I know that the world can wait, and I enjoy being alone with my thoughts. A quiet hour at home helps me learn what I really need.",
+      "source": {
+        "zh": "受马可·奥勒留《沉思录》启发",
+        "en": "Inspired by Marcus Aurelius, Meditations"
+      }
+    },
+    {
+      "id": "reading-for-pleasure",
+      "title": {
+        "zh": "阅读的乐趣",
+        "en": "Reading for Pleasure"
+      },
+      "category": "daily",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "iː",
+        "ɪ",
+        "e"
+      ],
+      "text": "I keep a little book beside my bed and read it every evening. Some lines make me think, while others help me see familiar things differently. When a sentence stays with me, I write it in a little red notebook.",
+      "source": {
+        "zh": "受《论读书》启发",
+        "en": "Inspired by Of Studies"
+      }
+    },
+    {
+      "id": "living-with-less",
+      "title": {
+        "zh": "简朴生活",
+        "en": "Living with Less"
+      },
+      "category": "daily",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "æ",
+        "aɪ",
+        "ð"
+      ],
+      "text": "When I look at the things I have bought, I often find that the ones I value most cost very little. Rather than fill my flat with objects that demand my time and attention, I try to keep only what I need. I think a simpler life can make room for the habits and friendships that actually matter to me.",
+      "source": {
+        "zh": "受《瓦尔登湖》启发",
+        "en": "Inspired by Walden"
+      }
+    },
+    {
+      "id": "garden-wisdom",
+      "title": {
+        "zh": "花园里的智慧",
+        "en": "Time in the Garden"
+      },
+      "category": "daily",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "ɜː",
+        "eɪ",
+        "s"
+      ],
+      "text": "When I spend a quiet morning in the garden, I notice small changes that I usually miss on my way to work. The same birds return to the same tree, yet the light and the shape of the leaves are never quite the same. I used to search for a sense of wonder in distant places, but I am learning to pay attention to the world outside my door.",
+      "source": {
+        "zh": "受诗歌启发",
+        "en": "Inspired by poetry"
+      }
+    },
+    {
+      "id": "first-day-at-work",
+      "title": {
+        "zh": "第一天上班",
+        "en": "First Day at Work"
+      },
+      "category": "work",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "v",
+        "w",
+        "ɪ"
+      ],
+      "text": "I work in a small office. We have five desks by the window. I give visitors a warm welcome.",
+      "source": null
+    },
+    {
+      "id": "meeting-at-three",
+      "title": {
+        "zh": "三点开会",
+        "en": "Meeting at Three"
+      },
+      "category": "work",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "θ",
+        "ɹ",
+        "iː"
+      ],
+      "text": "We meet in room three this week. Please bring three things for the meeting. Thank you for reading the report.",
+      "source": null
+    },
+    {
+      "id": "making-a-plan",
+      "title": {
+        "zh": "制定工作计划",
+        "en": "Making a Clear Plan"
+      },
+      "category": "work",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "l",
+        "eɪ",
+        "æ"
+      ],
+      "text": "We laid out a clear plan before the team started work that morning. Each person had a task, and we agreed to flag any changes straight away. If the plan fails, we can take a little time to work out why.",
+      "source": null
+    },
+    {
+      "id": "helping-a-customer",
+      "title": {
+        "zh": "帮助顾客",
+        "en": "Helping a Customer"
+      },
+      "category": "work",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "ʃ",
+        "ʊ",
+        "uː"
+      ],
+      "text": "A customer showed me a shoe that looked good but felt too loose. I took a new pair from the shelf and checked that the size was right. She was pleased that we could find a suitable pair before the shop closed.",
+      "source": null
+    },
+    {
+      "id": "independent-thinking",
+      "title": {
+        "zh": "独立判断",
+        "en": "Thinking for Yourself"
+      },
+      "category": "work",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "e",
+        "ɹ",
+        "ð"
+      ],
+      "text": "When everyone in the meeting seemed to agree, I still felt that we needed to examine the evidence before making a decision. Rather than repeat what my colleagues had said, I explained that several of our estimates rested on figures we had not checked. We reviewed the method together, and the team agreed that a different approach would give us a better chance of getting the right results.",
+      "source": {
+        "zh": "受《论自立》启发",
+        "en": "Inspired by Self-Reliance"
+      }
+    },
+    {
+      "id": "making-room-for-rest",
+      "title": {
+        "zh": "休息的价值",
+        "en": "Making Room for Rest"
+      },
+      "category": "work",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "ɔː",
+        "ɪ",
+        "əʊ"
+      ],
+      "text": "Although we had been working late for most of the week, very little of our extra effort had improved the quality of the work. I spoke to my colleagues about taking short breaks so that we could return to the office feeling more alert and less worried. We agreed to focus on important tasks rather than fill our days with long calls that left no room for thought.",
+      "source": {
+        "zh": "受《为闲人辩护》启发",
+        "en": "Inspired by An Apology for Idlers"
+      }
+    },
+    {
+      "id": "favourite-park",
+      "title": {
+        "zh": "最喜欢的公园",
+        "en": "My Favourite Park"
+      },
+      "category": "exam",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "æ",
+        "ɒ",
+        "l"
+      ],
+      "text": "My favourite place is a little park. I walk along the path with my family. I often relax on a flat rock.",
+      "source": null
+    },
+    {
+      "id": "a-good-friend",
+      "title": {
+        "zh": "我欣赏的朋友",
+        "en": "A Friend I Admire"
+      },
+      "category": "exam",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "v",
+        "iː",
+        "n"
+      ],
+      "text": "My friend lives near me. We meet every week for tea. She never leaves when I need help. I feel lucky to have her.",
+      "source": null
+    },
+    {
+      "id": "coastal-journey",
+      "title": {
+        "zh": "难忘的海边之旅",
+        "en": "A Memorable Journey"
+      },
+      "category": "exam",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "ɹ",
+        "eɪ",
+        "ɔː"
+      ],
+      "text": "I remember a train journey along the coast that I took with my brother. It rained all morning, but the weather changed as we reached the shore. We spent the day walking by the sea, and I felt remarkably calm.",
+      "source": null
+    },
+    {
+      "id": "learning-to-cook",
+      "title": {
+        "zh": "学会做饭",
+        "en": "A Skill I Learnt"
+      },
+      "category": "exam",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "θ",
+        "ʊ",
+        "ɪ"
+      ],
+      "text": "I learnt to cook when I moved into a small flat on my own. At first, I thought everything looked difficult, and I threw away a few burnt things. After three weeks, I could cook simple dishes and felt much more confident.",
+      "source": null
+    },
+    {
+      "id": "meaningful-book",
+      "title": {
+        "zh": "一本改变我的书",
+        "en": "A Book That Mattered"
+      },
+      "category": "exam",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "aɪ",
+        "e",
+        "ɜː"
+      ],
+      "text": "I would like to describe a book that made me question the way I spent my time when I was younger. Before reading it, I believed that working harder and buying more things would eventually make me feel satisfied with my life. What I learnt from the book was that I could decide for myself which activities were worth my time and energy.",
+      "source": null
+    },
+    {
+      "id": "difficult-project",
+      "title": {
+        "zh": "面对逆境",
+        "en": "A Difficult Experience"
+      },
+      "category": "exam",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "ð",
+        "s",
+        "əʊ"
+      ],
+      "text": "One experience that changed my view of success was a project that I had to finish on my own after several things went wrong. At first, I was so focused on what I could not control that I almost stopped trying to solve the problems I still had. By the end of the week, I understood that although I could not choose what happened, I could choose how to respond and what to do next.",
+      "source": {
+        "zh": "受《不可征服》启发",
+        "en": "Inspired by Invictus"
+      }
+    },
+    {
+      "id": "bird-and-rose",
+      "title": {
+        "zh": "夜莺与玫瑰：心愿",
+        "en": "The Rose and the Wish"
+      },
+      "category": "story",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "ɹ",
+        "e",
+        "æ"
+      ],
+      "text": "A sad boy wanted a red rose. A little bird heard him crying. She sang and sang to help him.",
+      "source": {
+        "zh": "改写自《夜莺与玫瑰》",
+        "en": "Adapted from The Nightingale and the Rose"
+      }
+    },
+    {
+      "id": "two-gifts",
+      "title": {
+        "zh": "麦琪的礼物",
+        "en": "The Two Gifts"
+      },
+      "category": "story",
+      "level": 1,
+      "sample": null,
+      "focus": [
+        "ɪ",
+        "l",
+        "s"
+      ],
+      "text": "She sold her long hair for a gift. He sold his watch to buy her a comb. Her gift was a chain for his watch. They smiled at their simple gifts.",
+      "source": {
+        "zh": "改写自《麦琪的礼物》",
+        "en": "Adapted from The Gift of the Magi"
+      }
+    },
+    {
+      "id": "fallen-king",
+      "title": {
+        "zh": "奥西曼提斯",
+        "en": "The Fallen King"
+      },
+      "category": "story",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "æ",
+        "ɒ",
+        "ɹ"
+      ],
+      "text": "A traveller crossed a dry land and found a statue in the sand. The proud face of a king stared out from a block of rock. His grand palace was gone, and no one lived near the broken stone.",
+      "source": {
+        "zh": "改写自《奥西曼提斯》",
+        "en": "Adapted from Ozymandias"
+      }
+    },
+    {
+      "id": "quiet-traveller",
+      "title": {
+        "zh": "寻觅宁静",
+        "en": "The Quiet Traveller"
+      },
+      "category": "story",
+      "level": 2,
+      "sample": null,
+      "focus": [
+        "ɜː",
+        "ʊ",
+        "əʊ"
+      ],
+      "text": "A traveller left home to look for a place where he could rest. He searched the woods and walked along the coast, but his worries followed him. When he returned home, he learnt to sit quietly and let his thoughts go.",
+      "source": {
+        "zh": "受《沉思录》启发",
+        "en": "Inspired by Meditations"
+      }
+    },
+    {
+      "id": "price-of-a-rose",
+      "title": {
+        "zh": "夜莺与玫瑰：代价",
+        "en": "The Price of a Rose"
+      },
+      "category": "story",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "v",
+        "ð",
+        "uː"
+      ],
+      "text": "The bird had given everything to make the rose bloom, because she believed that the boy’s love was deeper than any song. When he offered the flower to the girl, she turned it down because she valued her new jewels more than his gift. He threw the rose into the road and went home, never knowing what the little bird had done for him.",
+      "source": {
+        "zh": "改写自《夜莺与玫瑰》",
+        "en": "Adapted from The Nightingale and the Rose"
+      }
+    },
+    {
+      "id": "lesson-in-the-woods",
+      "title": {
+        "zh": "自然的教诲",
+        "en": "A Lesson in the Woods"
+      },
+      "category": "story",
+      "level": 3,
+      "sample": null,
+      "focus": [
+        "iː",
+        "ɜː",
+        "w"
+      ],
+      "text": "A student had spent every day of the summer reading books, because he believed that hard work was the only way to become wise. One morning a friend invited him to walk through the woods, where they watched birds building a nest and learnt how a stream changed after rain. When he came home that evening, he realised that the world outside his room could teach him things he had never read in a book.",
+      "source": {
+        "zh": "受诗歌启发",
+        "en": "Inspired by poetry"
+      }
+    }
+  ]
+}

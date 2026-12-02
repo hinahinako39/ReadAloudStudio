@@ -8,6 +8,24 @@ PUNCT = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "＇": "'", "–": "-"
 BOUNDARY = re.compile(r"""[.!?…。！？]+["'”’»)\]]*(?=\s|$)|\r\n|[\r\n]""")
 TITLES = {"mr", "mrs", "ms", "dr", "prof", "st", "sr", "jr", "vs", "e.g", "i.e"}
 
+MAX_CHARACTERS = 6000
+
+
+class InputError(ValueError):
+    pass
+
+
+def checked_reference(request, *, allow_numbers=False):
+    reference = str(request.get("reference") or "").strip()
+    pattern = "[A-Za-z0-9]" if allow_numbers else "[A-Za-z]"
+    if not re.search(pattern, reference) or len(reference) > MAX_CHARACTERS:
+        raise InputError("请输入英文句子或段落（最多 6000 个字符）。")
+    return reference
+
+
+def example_key(reference):
+    return reference.replace("\r\n", "\n").replace("\r", "\n").strip()
+
 
 def split_reference(reference):
     """Keep the user's punctuation. Bound very long sentences by clause or word."""

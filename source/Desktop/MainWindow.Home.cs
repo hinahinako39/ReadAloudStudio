@@ -7,7 +7,6 @@ public partial class MainWindow
 {
     private int homeRequest;
     private DateTime homeClock;
-    private readonly Dictionary<string, Task<HomeReading>> homeSamples = [];
 
     private void ConnectHome()
     {
@@ -27,16 +26,7 @@ public partial class MainWindow
         {
             if (page != StudioPage.Home || phase != Phase.Idle) return;
             if (target.AttemptId is { } id) await OpenSavedTake(id, report, target.Index, retake);
-            else if (ShowPage(StudioPage.Practice))
-            {
-                if (sentenceSession != null) ReturnToPassage();
-                reference = prefs.Reference = target.Text;
-                RestorePendingForView();
-                Editor.Visibility = Visibility.Collapsed;
-                RenderAttempt(null, 0, -1);
-                SavePrefs();
-                Message(() => Tr("TextReady"));
-            }
+            else OpenLibraryReading(target.Text);
         });
         HomePage.MapRequested += phone =>
         {
@@ -58,7 +48,7 @@ public partial class MainWindow
         if (now.Hour != homeClock.Hour) { homeClock = now; HomePage.SetClock(now); }
     }
 
-    private async Task RefreshHome(Task<List<AttemptSummary>>? existingHistory = null)
+    private async Task RefreshHome(Task<List<AttemptSummary>>? existingHistory = null, List<LibraryText>? startupLibrary = null)
     {
         if (page != StudioPage.Home || closing) return;
         int request = ++homeRequest;
@@ -72,13 +62,15 @@ public partial class MainWindow
             var rowsTask = existingHistory ?? engine.History();
             var drillTask = engine.DrillSummary();
             var bookTask = engine.GetWordbook();
-            await Task.WhenAll(statsTask, rowsTask, drillTask, bookTask);
+            var catalogTask = startupLibrary == null ? ReadLibrary() : Task.FromResult(startupLibrary);
+            await Task.WhenAll(statsTask, rowsTask, drillTask, bookTask, catalogTask);
             if (!Current()) return;
             var stats = await statsTask;
             var drills = await drillTask;
             var rows = await rowsTask;
             var day = DateOnly.FromDateTime(stats.Generated.LocalDateTime);
             var plan = prefs.DailyPlan;
+            var catalog = await catalogTask;
             bool generate = plan?.Date != day || plan.Items == null;
             var recent = rows.Take(3).ToArray();
             var latest = recent.FirstOrDefault();
@@ -97,47 +89,38 @@ public partial class MainWindow
                 if (!Current()) return;
                 foreach (var take in takes) details[take.Id] = take;
             }
+            IEnumerable<LibraryText> Unseen()
+            {
+                var seen = rows.Select(r => LibraryCatalog.Key(r.Reference)).ToHashSet();
+                foreach (var row in rows)
+                    if (row.SentencePractice is { } origin) seen.Add(LibraryCatalog.Key(origin.Passage));
+                return catalog.Where(t => !seen.Contains(LibraryCatalog.Key(t.Body)));
+            }
             if (generate)
             {
-                var seen = rows.Select(r => HomePractice.Key(r.Reference)).ToHashSet();
-                foreach (var row in rows)
-                    if (row.SentencePractice is { } origin) seen.Add(HomePractice.Key(origin.Passage));
-                var unseen = Examples.Where(s => !seen.Contains(HomePractice.Key(s.Text)));
-                if (stats.Weakest.Count == 0) unseen = unseen.Take(1);
-                var samples = new List<HomeReading>();
-                foreach (var sample in unseen)
-                {
-                    samples.Add(await GetHomeSample(sample.Text));
-                    if (!Current()) return;
-                }
                 var recentPassage = whole == null ? null : details[whole.Id];
-                plan = HomePractice.BuildPlan(day, recentPassage, details.Values, samples, stats, drills);
-                prefs.DailyPlan = plan;
-                SavePrefs();
+                plan = HomePractice.BuildPlan(day, recentPassage, details.Values, Unseen(), stats, drills);
             }
-            else if(!plan!.IncludesDrillCatalog)
+            else if (plan?.Items is { } existingItems)
             {
-                prefs.DailyPlan=plan=HomePractice.WithDrill(plan,stats,drills);SavePrefs();
+                var assigned = existingItems.FirstOrDefault(t => t.Kind == HomeTaskKind.NewText);
+                if (!plan.IncludesLibrary || (assigned == null ? Unseen().Any() : LibraryCatalog.Find(assigned.Target.Text) == null))
+                {
+                    bool keep = assigned != null && LibraryCatalog.Find(assigned.Target.Text) != null &&
+                        HomePractice.Completed(plan, rows, details.Values, drills).Contains(assigned);
+                    plan = keep ? plan with { IncludesLibrary = true } : HomePractice.WithLibrary(plan, Unseen(), stats.Weakest);
+                }
+                if (!plan.IncludesDrillCatalog) plan = HomePractice.WithDrill(plan, stats, drills);
             }
+            if (!ReferenceEquals(prefs.DailyPlan, plan)) { prefs.DailyPlan = plan; SavePrefs(); }
             history = rows;
             var last = latest == null ? null : details[latest.Id];
             plan = HomePractice.WithWordbook(plan!, await bookTask);
             var completed = HomePractice.Completed(plan, rows, details.Values,drills);
             var reviews = recent.Select(r => new HomeReview(r, details.GetValueOrDefault(r.Id)?.Sections.FirstOrDefault()?.Reference)).ToArray();
-            HomePage.ShowDashboard(new(day, stats, last, HomePractice.Resume(last, Examples[0].Text), plan!, completed, reviews));
+            HomePage.ShowDashboard(new(day, stats, last, HomePractice.Resume(last, catalog.FirstOrDefault()?.Body ?? reference), plan!, completed, reviews));
         }
         catch (Exception error) { if (Current()) HomePage.FailLoading(Diagnostic(error.Message)); }
     }
 
-    private async Task<HomeReading> GetHomeSample(string text)
-    {
-        async Task<HomeReading> Read() => HomeReading.From(text, await engine.Prepare(text, text));
-        if (!homeSamples.TryGetValue(text, out var pending)) homeSamples[text] = pending = Read();
-        try { return await pending; }
-        catch
-        {
-            if (homeSamples.GetValueOrDefault(text) == pending) homeSamples.Remove(text);
-            throw;
-        }
-    }
 }

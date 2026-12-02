@@ -295,12 +295,13 @@ public partial class ProgressPage : UserControl
 
     private sealed record HistoryEntry(AttemptSummary Take)
     {
+        public string Title => MainWindow.ReadingTitle(Take.Reference, parentPassage: Take.SentencePractice?.Passage);
         public bool HasScore => Take.Reliable && Take.Total is double value && double.IsFinite(value);
         public bool LowScore => HasScore && Take.Total < 80;
         public bool Whole => PassageReport.IsWhole(Take);
         public string Number => HasScore ? Take.Total!.Value.ToString("0.#", CultureInfo.CurrentUICulture) : "?";
         public string ScoreLabel => HasScore ? Tr(Take.SentenceCount > 0 ? "ReferenceScoreValue" : "OverallValue", Number) : Tr("NeedsReview");
-        public string OpenName => Tr("ProgressOpenNamed", Take.Reference + " · " + Take.Label);
+        public string OpenName => Tr("ProgressOpenNamed", Title + " · " + Take.Label);
         public string ReportName => Tr("PassageReport") + " · " + Take.Label;
         public string Info
         {
