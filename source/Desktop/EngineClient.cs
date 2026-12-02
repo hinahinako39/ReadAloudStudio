@@ -77,6 +77,13 @@ internal sealed class EngineClient : IDisposable
         return JsonSerializer.Deserialize<T>(json, StorePaths.Json) ?? throw new IOException(Tr("DiagEmptyResult"));
     }
     public Task<EngineHealth> Health() => Request<EngineHealth>("health");
+    public Task<DrillSummary> DrillSummary() => Request<DrillSummary>("drill/summary");
+    public Task SaveDrillListen(string id, DrillTurn turn, string playedWord, bool correct) =>
+        Post<JsonElement>("drill/result", new { id, setId = turn.Set.Id, word = playedWord, pairWord = turn.Pair.Target,
+            contrastWord = turn.Pair.Contrast, turn.SessionId, turn.Slot, correct });
+    public Task<DrillGrade> AssessDrill(string id, DrillTurn turn) =>
+        Post<DrillGrade>("drill/assess",new {id, setId=turn.Set.Id, word=turn.Pair.Target, contrastWord=turn.Pair.Contrast,
+            turn.Set.Target, turn.Set.Contrast, turn.SessionId, turn.Slot});
     public Task<List<AttemptSummary>> History() => Request<List<AttemptSummary>>("history");
     public Task<PracticeStats> GetStatsAsync(int days = 30) =>
         Request<PracticeStats>(FormattableString.Invariant($"stats?days={days}"));

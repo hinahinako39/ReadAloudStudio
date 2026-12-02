@@ -172,7 +172,7 @@
                   <TextBlock x:Name="Words" FontFamily="{DynamicResource Font.Reading}" FontSize="{DynamicResource FontSize.BodyLarge}"
                              TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
-                <Button x:Name="GoDrills" Content="{DynamicResource Ui.ProgressGoDrill}" ToolTip="{DynamicResource Ui.ReportDrillSoon}"
+                <Button x:Name="GoDrills" Content="{DynamicResource Ui.ProgressGoDrill}" ToolTip="{DynamicResource Ui.DrillPairs}"
                         MinHeight="40" HorizontalAlignment="Left" Margin="0,16,0,0" Click="DrillClick"/>
               </StackPanel>
             </StackPanel>

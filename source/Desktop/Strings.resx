@@ -543,7 +543,6 @@
   <data name="ReportRetakeSentence" xml:space="preserve"><value>Practise sentence {0} again</value></data>
   <data name="ReportReviewSentence" xml:space="preserve"><value>Review sentence {0}</value></data>
   <data name="ReportDrill" xml:space="preserve"><value>Practise /{0}/ in Drills</value></data>
-  <data name="ReportDrillSoon" xml:space="preserve"><value>Opens Drills. Sound-specific practice is coming soon.</value></data>
   <data name="ReportPhone_iː" xml:space="preserve"><value>Long vowel in fleece</value></data>
   <data name="ReportPhone_ɪ" xml:space="preserve"><value>Short vowel in kit</value></data>
   <data name="ReportPhone_e" xml:space="preserve"><value>Short vowel in dress</value></data>
@@ -693,4 +692,62 @@
   <data name="HintWeak" xml:space="preserve"><value>Weak form</value></data>
   <data name="HintConsonantLink" xml:space="preserve"><value>{0}‿{1} · Carry /{2}/ into the opening vowel of {1}.</value></data>
   <data name="HintRLink" xml:space="preserve"><value>{0}‿{1} · Link to the opening vowel of {1} with /r/.</value></data>
+  <data name="DrillPairs" xml:space="preserve"><value>Contrast practice</value></data>
+  <data name="DrillSingle" xml:space="preserve"><value>Single sounds</value></data>
+  <data name="DrillYourSounds" xml:space="preserve"><value>Your sound contrasts</value></data>
+  <data name="DrillListenQuestion" xml:space="preserve"><value>Which word did you hear?</value></data>
+  <data name="DrillPlay" xml:space="preserve"><value>Play the word</value></data>
+  <data name="DrillReadQuestion" xml:space="preserve"><value>Read the word on the left</value></data>
+  <data name="DrillHearModel" xml:space="preserve"><value>Hear example</value></data>
+  <data name="DrillMySound" xml:space="preserve"><value>Your recording</value></data>
+  <data name="DrillStandard" xml:space="preserve"><value>Model reading</value></data>
+  <data name="DrillAgain" xml:space="preserve"><value>Another set of six</value></data>
+  <data name="DrillChange" xml:space="preserve"><value>Choose another sound</value></data>
+  <data name="DrillTechnique" xml:space="preserve"><value>Pronunciation tip</value></data>
+  <data name="DrillAudio" xml:space="preserve"><value>Voice and microphone</value></data>
+  <data name="DrillVoice" xml:space="preserve"><value>Model voice</value></data>
+  <data name="DrillFinal" xml:space="preserve"><value>Final /t/ or /d/ ↔ omission</value></data>
+  <data name="DrillLoading" xml:space="preserve"><value>Loading your contrasts…</value></data>
+  <data name="DrillEmpty" xml:space="preserve"><value>No contrast sets are available.</value></data>
+  <data name="DrillErrors" xml:space="preserve"><value>{0} confusions</value></data>
+  <data name="DrillRates" xml:space="preserve"><value>Listening {0} · Reading {1}</value></data>
+  <data name="DrillSelected" xml:space="preserve"><value>Selected</value></data>
+  <data name="DrillLast" xml:space="preserve"><value>Last practised {0}</value></data>
+  <data name="DrillListenStep" xml:space="preserve"><value>Step 1 of 2 · Listening · {0}/6</value></data>
+  <data name="DrillReadStep" xml:space="preserve"><value>Step 2 of 2 · Reading · {0}/6</value></data>
+  <data name="DrillFinished" xml:space="preserve"><value>Round complete</value></data>
+  <data name="DrillCorrect" xml:space="preserve"><value>Correct</value></data>
+  <data name="DrillWrong" xml:space="preserve"><value>Try this contrast again</value></data>
+  <data name="DrillWas" xml:space="preserve"><value>You heard “{0}”.</value></data>
+  <data name="DrillUncertain" xml:space="preserve"><value>Please record this word again.</value></data>
+  <data name="DrillListenScore" xml:space="preserve"><value>Listening {0}/6 ({1})</value></data>
+  <data name="DrillScores" xml:space="preserve"><value>Listening {0}/6 · Reading {1}/6</value></data>
+  <data name="DrillSoundsLike" xml:space="preserve"><value>Possibly closer to</value></data>
+  <data name="DrillNext" xml:space="preserve"><value>Next pair</value></data>
+  <data name="DrillStartRead" xml:space="preserve"><value>Start reading</value></data>
+  <data name="DrillSummary" xml:space="preserve"><value>View results</value></data>
+  <data name="DrillModelAudio" xml:space="preserve"><value>Model audio</value></data>
+  <data name="DrillGraded" xml:space="preserve"><value>Word assessed</value></data>
+  <data name="DrillSixPairs" xml:space="preserve"><value>6 word pairs</value></data>
+  <data name="DiagDrillTarget" xml:space="preserve"><value>Target sound could not be aligned.</value></data>
+  <data name="DrillTip_th-s" xml:space="preserve"><value>For /θ/, let air pass over the tongue tip between your teeth. For /s/, keep the tip behind your upper teeth.</value></data>
+  <data name="DrillTip_th-f" xml:space="preserve"><value>For /θ/, use your tongue tip between your teeth. For /f/, touch your lower lip lightly with your upper teeth.</value></data>
+  <data name="DrillTip_dh-z" xml:space="preserve"><value>Keep your voice on for both sounds. Use the tongue tip between your teeth for /ð/ and behind your teeth for /z/.</value></data>
+  <data name="DrillTip_dh-d" xml:space="preserve"><value>Let air flow continuously for /ð/. For /d/, briefly close the passage with your tongue just behind your upper teeth, then release.</value></data>
+  <data name="DrillTip_v-w" xml:space="preserve"><value>For /v/, let your upper teeth touch your lower lip. For /w/, round both lips and glide into the vowel.</value></data>
+  <data name="DrillTip_l-n" xml:space="preserve"><value>Touch the ridge behind your upper teeth for both. Let air pass around the tongue for /l/ and through the nose for /n/.</value></data>
+  <data name="DrillTip_r-l" xml:space="preserve"><value>For /ɹ/, draw the tongue slightly back without touching the roof of the mouth. For /l/, touch the ridge behind your upper teeth.</value></data>
+  <data name="DrillTip_long-i" xml:space="preserve"><value>For /iː/, keep the tongue high and forward. For /ɪ/, relax it slightly lower and make the sound shorter.</value></data>
+  <data name="DrillTip_trap-dress" xml:space="preserve"><value>Open your jaw wider for /æ/. For /e/, raise the tongue a little and use a smaller opening.</value></data>
+  <data name="DrillTip_foot-goose" xml:space="preserve"><value>For /ʊ/, round the lips loosely and use a short vowel. Hold /uː/ longer with closer lip rounding.</value></data>
+  <data name="DrillTip_sh-s" xml:space="preserve"><value>For /ʃ/, draw the tongue back slightly and round the lips. For /s/, move the tongue forward near the upper teeth.</value></data>
+  <data name="DrillTip_final-td" xml:space="preserve"><value>End the target word with a brief tongue closure behind your upper teeth for /t/ or /d/. Avoid adding a vowel after it.</value></data>
+  <data name="DiagDrillAssess" xml:space="preserve"><value>Could not assess this word. Record it again.</value></data>
+  <data name="DiagDrillSave" xml:space="preserve"><value>Could not save the listening result.</value></data>
+  <data name="DiagDrillNoRecording" xml:space="preserve"><value>Recording not found.</value></data>
+  <data name="DiagDrillPosition" xml:space="preserve"><value>Invalid exercise position.</value></data>
+  <data name="DiagDrillUnknown" xml:space="preserve"><value>Unknown minimal pair.</value></data>
+  <data name="DiagDrillId" xml:space="preserve"><value>Exercise identifier already used.</value></data>
+  <data name="DiagDrillAnswered" xml:space="preserve"><value>Exercise already answered.</value></data>
+  <data name="DiagDrillInvalid" xml:space="preserve"><value>Invalid listening result.</value></data>
 </root>

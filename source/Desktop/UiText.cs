@@ -51,7 +51,8 @@ internal static class UiText
         return keys;
     });
     private static readonly string[] DiagnosticFormats = ["DiffDelete","DiffInsert","DiffReplace","ReasonSkipped","ReasonReviewCount"];
-    private static readonly string[] ServerErrorPrefixes = ["DiagDemoFailed","DiagPrepareFailed","DiagAssessFailed","DiagRescoreFailed","DiagTimingModel"];
+    private static readonly string[] ServerErrorPrefixes = ["DiagDemoFailed","DiagPrepareFailed","DiagAssessFailed",
+        "DiagRescoreFailed","DiagTimingModel","DiagDrillAssess","DiagDrillSave"];
 
     public static string Diagnostic(string value)
     {

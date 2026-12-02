@@ -13,7 +13,8 @@ public partial class HomePage : UserControl
     internal event Action? RefreshRequested;
     internal event Action<int>? GoalRequested;
     internal event Action<HomeTarget, bool, bool>? OpenRequested;
-    internal event Action<string?>? MapRequested, DrillRequested;
+    internal event Action<string?>? MapRequested;
+    internal event Action<string?,string?>? DrillRequested;
     private HomeDashboard? dashboard;
     private int goal = 20;
     private string? error;
@@ -224,8 +225,8 @@ public partial class HomePage : UserControl
             HomeTaskKind.PhoneDrill => Tr("HomeDrillReason"),
             _ => Item.Issue
         };
-        public string Estimate => Tr(Item.Sentences == 1 ? "HomeEstimateOne" : "HomeEstimate", Item.Sentences);
-        public string Action => Tr(Item.Kind == HomeTaskKind.Retake ? "HomeRetakeButton" : "HomeReadButton");
+        public string Estimate => Item.Kind==HomeTaskKind.PhoneDrill ? Tr("DrillSixPairs") : Tr(Item.Sentences == 1 ? "HomeEstimateOne" : "HomeEstimate", Item.Sentences);
+        public string Action => Tr(Item.Kind==HomeTaskKind.PhoneDrill?"DrillPairs":Item.Kind == HomeTaskKind.Retake ? "HomeRetakeButton" : "HomeReadButton");
         public string Status => Tr(Done ? "HomeChecked" : "HomeUnchecked");
     }
 
@@ -275,7 +276,7 @@ public partial class HomePage : UserControl
     private void ExerciseClick(object sender, RoutedEventArgs e)
     {
         if (((FrameworkElement)sender).DataContext is not ExerciseRow row) return;
-        if (row.Item.Kind is HomeTaskKind.PhoneDrill or HomeTaskKind.ReviewWords) DrillRequested?.Invoke(row.Item.Phone);
+        if (row.Item.Kind==HomeTaskKind.PhoneDrill) DrillRequested?.Invoke(row.Item.Phone,row.Item.SetId);
         else OpenRequested?.Invoke(row.Item.Target, row.Item.Kind == HomeTaskKind.Retake, false);
     }
     private void RecentClick(object sender, RoutedEventArgs e)

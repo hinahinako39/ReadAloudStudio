@@ -44,10 +44,7 @@ public partial class MainWindow
             HistoryPage.RequestMap(phone);
             ShowPage(StudioPage.Progress);
         };
-        HomePage.DrillRequested += phone =>
-        {
-            if (ShowPage(StudioPage.Drills)) DrillsPage.TargetPhone = phone;
-        };
+        HomePage.DrillRequested += OpenDrills;
         HomePage.SetGoal(prefs.DailySentenceGoal);
         HomePage.SetClock(DateTime.Now);
     }
@@ -72,9 +69,11 @@ public partial class MainWindow
         {
             var statsTask = engine.GetStatsAsync(7);
             var rowsTask = existingHistory ?? engine.History();
-            await Task.WhenAll(statsTask, rowsTask);
+            var drillTask = engine.DrillSummary();
+            await Task.WhenAll(statsTask, rowsTask, drillTask);
             if (!Current()) return;
             var stats = await statsTask;
+            var drills = await drillTask;
             var rows = await rowsTask;
             var day = DateOnly.FromDateTime(stats.Generated.LocalDateTime);
             var plan = prefs.DailyPlan;
@@ -110,13 +109,17 @@ public partial class MainWindow
                     if (!Current()) return;
                 }
                 var recentPassage = whole == null ? null : details[whole.Id];
-                plan = HomePractice.BuildPlan(day, recentPassage, details.Values, samples, stats);
+                plan = HomePractice.BuildPlan(day, recentPassage, details.Values, samples, stats, drills);
                 prefs.DailyPlan = plan;
                 SavePrefs();
             }
+            else if(!plan!.IncludesDrillCatalog)
+            {
+                prefs.DailyPlan=plan=HomePractice.WithDrill(plan,stats,drills);SavePrefs();
+            }
             history = rows;
             var last = latest == null ? null : details[latest.Id];
-            var completed = HomePractice.Completed(plan!, rows, details.Values);
+            var completed = HomePractice.Completed(plan!, rows, details.Values,drills);
             var reviews = recent.Select(r => new HomeReview(r, details.GetValueOrDefault(r.Id)?.Sections.FirstOrDefault()?.Reference)).ToArray();
             HomePage.ShowDashboard(new(day, stats, last, HomePractice.Resume(last, Examples[0].Text), plan!, completed, reviews));
         }

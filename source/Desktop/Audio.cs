@@ -53,9 +53,18 @@ internal static class StudioAudio
     }
 }
 
-internal sealed class CaptureSession : IDisposable
+internal interface IRecording : IDisposable
 {
-    public readonly FollowBuffer FollowAudio = new();
+    FollowBuffer FollowAudio { get; }
+    float Level { get; }
+    double Seconds { get; }
+    bool Finished { get; }
+    Task StopAsync();
+}
+
+internal sealed class CaptureSession : IRecording
+{
+    public FollowBuffer FollowAudio { get; } = new();
     private readonly MMDevice device;
     private readonly WasapiCapture capture;
     private readonly WaveFileWriter file;

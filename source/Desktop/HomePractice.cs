@@ -7,8 +7,8 @@ internal enum HomeTaskKind { Finish, Retake, NewText, PhoneDrill, ReviewWords }
 internal sealed record HomeTarget(string Text, string? AttemptId = null, int Index = 0, string? FirstSentence = null);
 internal sealed record HomeExercise(HomeTaskKind Kind, HomeTarget Target, int Sentences, int TotalSections = 1,
     int Low = 0, int Pending = 0, double? Score = null, string Issue = "", string Phone = "", int Hits = 0,
-    string Sentence = "");
-internal sealed record HomePlan(DateOnly Date, List<HomeExercise> Items);
+    string Sentence = "", string SetId = "");
+internal sealed record HomePlan(DateOnly Date, List<HomeExercise> Items, bool IncludesDrillCatalog=false);
 internal sealed record HomeReading(string Text, int Sentences, Dictionary<string, int> Phones)
 {
     // /prepare supplies each word's joined British scoring IPA. Match whole inventory units before single letters.
@@ -34,7 +34,7 @@ internal sealed record HomeDashboard(DateOnly Date, PracticeStats Stats, Attempt
 
 internal static class HomePractice
 {
-    internal const bool DrillsAvailable = false;
+    internal const bool DrillsAvailable = true;
     internal static DateOnly LocalDay(AttemptSummary row) => DateOnly.FromDateTime(row.Created.LocalDateTime);
     internal static string Key(string text) => MainWindow.SentenceKey(text);
     private static int LowestSection(Attempt take) => take.Sections.Select((s, i) => (Section: s, Index: i))
@@ -45,7 +45,7 @@ internal static class HomePractice
         take == null ? new(firstSample) : new(take.Reference, take.Id, LowestSection(take));
 
     internal static HomePlan BuildPlan(DateOnly day, Attempt? latestPassage, IEnumerable<Attempt> week,
-        IReadOnlyList<HomeReading> samples, PracticeStats stats, bool includeDrills = DrillsAvailable)
+        IReadOnlyList<HomeReading> samples, PracticeStats stats, DrillSummary drills)
     {
         var items = new List<HomeExercise>();
         if (latestPassage != null)
@@ -74,11 +74,17 @@ internal static class HomePractice
             items.Add(new(HomeTaskKind.NewText, new(best.Text), best.Sentences, best.Sentences,
                 Phone: phone ?? "", Hits: phone == null ? 0 : best.Phones[phone]));
         }
-        if (includeDrills && weak.Length > 0 && items.Count < 4)
-            items.Add(new(HomeTaskKind.PhoneDrill, new(""), 1, Phone: weak[0]));
-        if (includeDrills && stats.Words.Count > 0 && items.Count < 4)
-            items.Add(new(HomeTaskKind.ReviewWords, new(""), 1, Issue: stats.Words[0].Word));
-        return new(day, items);
+        return WithDrill(new(day,items),stats,drills);
+    }
+
+    internal static HomePlan WithDrill(HomePlan plan, PracticeStats stats, DrillSummary drills)
+    {
+        var items=plan.Items.Where(t=>t.Kind is not (HomeTaskKind.PhoneDrill or HomeTaskKind.ReviewWords)).ToList();
+        var ranked=drills.Ranked(stats);
+        var phone=stats.Weakest.FirstOrDefault(p=>ranked.Any(r=>r.Set.Contains(p)));
+        if(DrillsAvailable && phone!=null && items.Count<4)
+            items.Add(new(HomeTaskKind.PhoneDrill,new(""),0,Phone:phone,SetId:ranked.First(r=>r.Set.Contains(phone)).Set.Id));
+        return new(plan.Date,items,true);
     }
 
     private static IEnumerable<HomeExercise> RetakeCandidates(Attempt take)
@@ -108,7 +114,8 @@ internal static class HomePractice
         return new(HomeTaskKind.Retake, target, 1, Score: score, Issue: string.Join(", ", issues), Sentence: sentence);
     }
 
-    internal static HashSet<HomeExercise> Completed(HomePlan plan, IEnumerable<AttemptSummary> history, IEnumerable<Attempt> passages)
+    internal static HashSet<HomeExercise> Completed(HomePlan plan, IEnumerable<AttemptSummary> history, IEnumerable<Attempt> passages,
+        DrillSummary drills)
     {
         var texts = new HashSet<string>();
         var standalone = new HashSet<string>();
@@ -136,6 +143,7 @@ internal static class HomePractice
             var key = Key(task.Target.Text);
             return task.Kind switch
             {
+                HomeTaskKind.PhoneDrill => drills.Sets.Any(s=>s.Id==task.SetId && s.CompletedToday),
                 HomeTaskKind.Retake => sections.Contains((key, task.Target.Index)) || standalone.Contains(Key(task.Sentence)),
                 HomeTaskKind.NewText or HomeTaskKind.Finish => texts.Contains(key) ||
                     Enumerable.Range(0, task.TotalSections).All(i => sections.Contains((key, i))),

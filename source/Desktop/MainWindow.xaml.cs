@@ -53,7 +53,8 @@ public partial class MainWindow : Window
     private bool IsComparing => page == StudioPage.Progress && progressView == ProgressView.Compare;
     private Phase phase = Phase.Preparing;
     private string? pendingId;
-    private CaptureSession? capture;
+    private IRecording? capture;
+    private readonly Func<string,string,IRecording> openInput;
     private bool selectingMic, settingComparison, closing;
     private List<ReadingSection> practiceSections = [], comparisonSections = [];
     private readonly Dictionary<int, Word> markedPreviewWords = [];
@@ -65,9 +66,11 @@ public partial class MainWindow : Window
     private readonly ScaleTransform workspaceScale = new();
 
     public MainWindow() : this(new AudioPlayer()) { }
-    internal MainWindow(AudioPlayer player)
+    internal MainWindow(AudioPlayer player) : this(player,CaptureSession.Start) { }
+    internal MainWindow(AudioPlayer player,Func<string,string,IRecording> openInput)
     {
         this.player=player;
+        this.openInput=openInput;
         Directory.CreateDirectory(StorePaths.Root);
         Directory.CreateDirectory(System.IO.Path.Combine(StorePaths.Root, "drafts"));
         prefs = Preferences.Current;
@@ -93,6 +96,7 @@ public partial class MainWindow : Window
         ConnectHome();
         ConnectReport();
         ConnectProgress();
+        ConnectDrills();
         CompareNavigator.Step += MoveCompareSection;
         timer.Tick += TimerTick;
     }
@@ -133,6 +137,7 @@ public partial class MainWindow : Window
         UpdateMicLabel();
         ConfigurePassage(word >= 0 || attempt == null ? word : null);
         if (page == StudioPage.Home) HomePage.RefreshLanguage();
+        if (page == StudioPage.Drills) DrillsPage.RefreshLanguage();
         if (IsProgressHistory) HistoryPage.RefreshLanguage();
         if (IsReport && attempt != null) Report.RefreshLanguage(ReportTitle(attempt));
         if (IsComparing)
@@ -191,6 +196,7 @@ public partial class MainWindow : Window
     private void Controls()
     {
         bool idle = phase == Phase.Idle;
+        DrillsPage.AudioState(idle,phase==Phase.Recording && drillDraft!=null,MicBox.SelectedItem!=null);
         RecordButton.IsEnabled = phase == Phase.Recording || (idle && MicBox.SelectedItem != null);
         RecordButton.Content = phase switch { Phase.Recording => Tr("StopAndScore"), Phase.OpeningMic => Tr("OpeningMic"),
             Phase.Assessing => Tr("Assessing"), _ => sentenceSession!=null ? Tr("RecordThisSentence") :
@@ -270,10 +276,11 @@ public partial class MainWindow : Window
     private bool ShowPage(StudioPage destination, ProgressView view = ProgressView.History) =>
         SwitchPage(destination, view, PracticeView.Textbook);
 
-    private bool SwitchPage(StudioPage destination, ProgressView view, PracticeView practice)
+    private bool SwitchPage(StudioPage destination, ProgressView view, PracticeView practice,string? drillPhone=null,string? drillSet=null)
     {
         if (phase != Phase.Idle) return false;
         StopAudio();
+        if(page==StudioPage.Drills){DrillsPage.Leave();drillReplay=null;}
         pageRevision++; compareRevision++;
         page = destination;
         progressView = view;
@@ -285,7 +292,7 @@ public partial class MainWindow : Window
         Report.Visibility = IsReport ? Visibility.Visible : Visibility.Collapsed;
         if (!IsReport) Report.ClearAttempt();
         DrillsPage.Visibility = page == StudioPage.Drills ? Visibility.Visible : Visibility.Collapsed;
-        if (page == StudioPage.Drills) DrillsPage.TargetPhone = null;
+        if (page == StudioPage.Drills) _ = LoadDrills(drillPhone,drillSet);
         HistoryPage.Visibility = IsProgressHistory ? Visibility.Visible : Visibility.Collapsed;
         ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = page == StudioPage.Library ? Visibility.Visible : Visibility.Collapsed;
@@ -811,6 +818,8 @@ public partial class MainWindow : Window
         }
     }
 
+    private Task<IRecording> OpenInput(InputDevice mic, string path) => Task.Run(() => openInput(mic.Id, path));
+
     private async void RecordClick(object s, RoutedEventArgs e) => await Safely(async () => {
         if (phase==Phase.Recording) { await FinishRecording(); return; }
         if (phase!=Phase.Idle || MicBox.SelectedItem is not InputDevice mic) return;
@@ -819,7 +828,7 @@ public partial class MainWindow : Window
         phase=Phase.OpeningMic; Controls();
         try
         {
-            capture=await Task.Run(()=>CaptureSession.Start(mic.Id,StorePaths.Draft(id)));
+            capture=await OpenInput(mic,StorePaths.Draft(id));
             pendingFocus=sentenceSession!=null && word>=0 ? word : null;
             pendingId=id; phase=Phase.Recording; activity.Restart(); BeginFollowing(); RenderAttempt(null,0,0);
             Message(() => Tr("RecordingStarted"));
@@ -836,6 +845,13 @@ public partial class MainWindow : Window
         CheckHomeClock();
         if (phase==Phase.Recording && capture!=null)
         {
+            if(drillDraft!=null)
+            {
+                DrillsPage.SetLevel(Math.Sqrt(capture.Level));
+                if((capture.Finished || activity.Elapsed.TotalSeconds>=StudioAudio.MaxSeconds) && DrillsPage.ReadingTurn is { } turn)
+                    await FinishDrillRecording(turn);
+                return;
+            }
             MicMeter.Value=Math.Sqrt(capture.Level);
             PollFollower(capture.FollowAudio);
             Message(() => Tr("RecordingClock",activity.Elapsed.TotalSeconds));
@@ -1109,15 +1125,22 @@ public partial class MainWindow : Window
     });
     private void WindowClosing(object? s, CancelEventArgs e)
     {
-        if (phase==Phase.OpeningMic) {e.Cancel=true;return;}
+        if (closeAfterDrill || phase==Phase.OpeningMic || drillDraft!=null && phase==Phase.Preparing) {e.Cancel=true;return;}
         if ((phase==Phase.Recording || phase==Phase.Assessing) && MessageBox.Show(this,
             Tr("ExitConfirm"),Tr("AppName"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)
         {e.Cancel=true;return;}
+        if (drillDraft!=null && phase is Phase.Preparing or Phase.Assessing)
+        {
+            closeAfterDrill=true;
+            e.Cancel=true;
+            return;
+        }
         closing=true;timer.Stop();EndFollowing();CancelAnalysis();StopAudio();
         if(capture!=null)
         {
             try {capture.StopAsync().GetAwaiter().GetResult();} catch (Exception) { }
             capture.Dispose();
+            if(drillDraft!=null)File.Delete(StorePaths.Draft(drillDraft));
         }
         engine.Dispose();
     }

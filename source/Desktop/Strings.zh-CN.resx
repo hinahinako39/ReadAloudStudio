@@ -543,7 +543,6 @@
   <data name="ReportRetakeSentence" xml:space="preserve"><value>重练第 {0} 句</value></data>
   <data name="ReportReviewSentence" xml:space="preserve"><value>查看待核对的第 {0} 句</value></data>
   <data name="ReportDrill" xml:space="preserve"><value>/{0}/ 专项练习</value></data>
-  <data name="ReportDrillSoon" xml:space="preserve"><value>前往专项页。针对这个音的练习即将推出。</value></data>
   <data name="ReportPhone_iː" xml:space="preserve"><value>长元音（如 fleece）</value></data>
   <data name="ReportPhone_ɪ" xml:space="preserve"><value>短元音（如 kit）</value></data>
   <data name="ReportPhone_e" xml:space="preserve"><value>短元音（如 dress）</value></data>
@@ -693,4 +692,62 @@
   <data name="HintWeak" xml:space="preserve"><value>弱读</value></data>
   <data name="HintConsonantLink" xml:space="preserve"><value>{0}‿{1} · 把 /{2}/ 连到 {1} 开头的元音。</value></data>
   <data name="HintRLink" xml:space="preserve"><value>{0}‿{1} · 用连读 /r/ 接到 {1} 开头的元音。</value></data>
+  <data name="DrillPairs" xml:space="preserve"><value>对比练习</value></data>
+  <data name="DrillSingle" xml:space="preserve"><value>单音练习</value></data>
+  <data name="DrillYourSounds" xml:space="preserve"><value>你的问题音</value></data>
+  <data name="DrillListenQuestion" xml:space="preserve"><value>你听到了哪个词？</value></data>
+  <data name="DrillPlay" xml:space="preserve"><value>播放单词</value></data>
+  <data name="DrillReadQuestion" xml:space="preserve"><value>读出左侧目标词</value></data>
+  <data name="DrillHearModel" xml:space="preserve"><value>听示范</value></data>
+  <data name="DrillMySound" xml:space="preserve"><value>你的读法</value></data>
+  <data name="DrillStandard" xml:space="preserve"><value>标准读法</value></data>
+  <data name="DrillAgain" xml:space="preserve"><value>再来一组</value></data>
+  <data name="DrillChange" xml:space="preserve"><value>换一个音</value></data>
+  <data name="DrillTechnique" xml:space="preserve"><value>发音要点</value></data>
+  <data name="DrillAudio" xml:space="preserve"><value>示范声音与麦克风</value></data>
+  <data name="DrillVoice" xml:space="preserve"><value>示范声音</value></data>
+  <data name="DrillFinal" xml:space="preserve"><value>词尾 /t/ 或 /d/ ↔ 省略</value></data>
+  <data name="DrillLoading" xml:space="preserve"><value>正在读取对比练习…</value></data>
+  <data name="DrillEmpty" xml:space="preserve"><value>没有可用的词对组。</value></data>
+  <data name="DrillErrors" xml:space="preserve"><value>{0} 次</value></data>
+  <data name="DrillRates" xml:space="preserve"><value>听辨 {0} · 跟读 {1}</value></data>
+  <data name="DrillSelected" xml:space="preserve"><value>已选中</value></data>
+  <data name="DrillLast" xml:space="preserve"><value>最近练习 {0}</value></data>
+  <data name="DrillListenStep" xml:space="preserve"><value>第 1 步，听辨 · {0}/6</value></data>
+  <data name="DrillReadStep" xml:space="preserve"><value>第 2 步，跟读 · {0}/6</value></data>
+  <data name="DrillFinished" xml:space="preserve"><value>本组已完成</value></data>
+  <data name="DrillCorrect" xml:space="preserve"><value>正确</value></data>
+  <data name="DrillWrong" xml:space="preserve"><value>留意这两个音的区别</value></data>
+  <data name="DrillWas" xml:space="preserve"><value>刚才播放的是 {0}。</value></data>
+  <data name="DrillUncertain" xml:space="preserve"><value>请再录一次这个词。</value></data>
+  <data name="DrillListenScore" xml:space="preserve"><value>听辨 {0}/6（{1}）</value></data>
+  <data name="DrillScores" xml:space="preserve"><value>听辨 {0}/6 · 跟读 {1}/6</value></data>
+  <data name="DrillSoundsLike" xml:space="preserve"><value>可能更像</value></data>
+  <data name="DrillNext" xml:space="preserve"><value>下一对</value></data>
+  <data name="DrillStartRead" xml:space="preserve"><value>进入跟读</value></data>
+  <data name="DrillSummary" xml:space="preserve"><value>查看本组小结</value></data>
+  <data name="DrillModelAudio" xml:space="preserve"><value>示范发音</value></data>
+  <data name="DrillGraded" xml:space="preserve"><value>已评测这个词</value></data>
+  <data name="DrillSixPairs" xml:space="preserve"><value>6 对词</value></data>
+  <data name="DiagDrillTarget" xml:space="preserve"><value>目标音未能可靠对齐。</value></data>
+  <data name="DrillTip_th-s" xml:space="preserve"><value>发 /θ/ 时舌尖轻放在上下齿之间送气。发 /s/ 时舌尖留在上齿后面。</value></data>
+  <data name="DrillTip_th-f" xml:space="preserve"><value>/θ/ 用上下齿之间的舌尖送气。/f/ 用上齿轻触下唇送气。</value></data>
+  <data name="DrillTip_dh-z" xml:space="preserve"><value>两个音都让声带振动。/ð/ 的舌尖轻放在上下齿之间，/z/ 的舌尖留在齿后。</value></data>
+  <data name="DrillTip_dh-d" xml:space="preserve"><value>/ð/ 让气流持续通过齿间。/d/ 用舌尖在上齿后齿龈处短暂阻住气流，再放开。</value></data>
+  <data name="DrillTip_v-w" xml:space="preserve"><value>/v/ 用上齿轻触下唇并振动声带。/w/ 先收圆双唇，再滑入元音。</value></data>
+  <data name="DrillTip_l-n" xml:space="preserve"><value>两个音的舌尖都抵上齿后齿龈。/l/ 让气流从舌侧流出，/n/ 让气流通过鼻腔。</value></data>
+  <data name="DrillTip_r-l" xml:space="preserve"><value>/ɹ/ 的舌头略向后收，与上腭留出空隙。/l/ 的舌尖抵住上齿后的齿龈。</value></data>
+  <data name="DrillTip_long-i" xml:space="preserve"><value>/iː/ 的舌位高而靠前。/ɪ/ 稍微降低舌位、放松一些，发音通常更短。</value></data>
+  <data name="DrillTip_trap-dress" xml:space="preserve"><value>/æ/ 张口较大，舌位较低。/e/ 把舌头稍微抬高，口形收小。</value></data>
+  <data name="DrillTip_foot-goose" xml:space="preserve"><value>/ʊ/ 的双唇轻轻收圆，发音短。/uː/ 唇形更收拢，通常持续更久。</value></data>
+  <data name="DrillTip_sh-s" xml:space="preserve"><value>/ʃ/ 的舌位略靠后，双唇微收圆。/s/ 将舌头前移，靠近上齿后方送气。</value></data>
+  <data name="DrillTip_final-td" xml:space="preserve"><value>读目标词时，用舌尖在上齿后短暂闭住气流，保留词尾 /t/ 或 /d/，结尾无需另加元音。</value></data>
+  <data name="DiagDrillAssess" xml:space="preserve"><value>专项评测未完成，请重新录音。</value></data>
+  <data name="DiagDrillSave" xml:space="preserve"><value>未能保存听辨结果。</value></data>
+  <data name="DiagDrillNoRecording" xml:space="preserve"><value>未找到这次录音。</value></data>
+  <data name="DiagDrillPosition" xml:space="preserve"><value>该题的位置无效。</value></data>
+  <data name="DiagDrillUnknown" xml:space="preserve"><value>未找到这组对比词。</value></data>
+  <data name="DiagDrillId" xml:space="preserve"><value>这次练习的标识已被使用。</value></data>
+  <data name="DiagDrillAnswered" xml:space="preserve"><value>这道题已有答案。</value></data>
+  <data name="DiagDrillInvalid" xml:space="preserve"><value>听辨结果无效。</value></data>
 </root>

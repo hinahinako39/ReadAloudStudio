@@ -21,9 +21,9 @@ public partial class MainWindow
             if (ReturnFromReport(index)) await StartSentenceRetake();
         });
         Report.RereadRequested += RereadReportPassage;
-        Report.DrillsRequested += () =>
+        Report.DrillsRequested += phone =>
         {
-            if (CanUseReport && ShowPage(StudioPage.Drills)) Message(() => Tr("ReportDrillSoon"));
+            if (CanUseReport) OpenDrills(phone);
         };
         Report.RecordingRequested += async index => await Safely(async () =>
         {

@@ -10,7 +10,8 @@ namespace ReadAloudStudio.Pages;
 
 public partial class ReportPage : UserControl
 {
-    internal event Action? BackRequested, RereadRequested, DrillsRequested;
+    internal event Action? BackRequested, RereadRequested;
+    internal event Action<string>? DrillsRequested;
     internal event Action<int, int?>? SentenceRequested;
     internal event Action<int>? RetakeRequested, RecordingRequested, ExampleRequested;
 
@@ -291,7 +292,10 @@ public partial class ReportPage : UserControl
     }
     private void BackClick(object sender, RoutedEventArgs e) => BackRequested?.Invoke();
     private void AgainClick(object sender, RoutedEventArgs e) => RereadRequested?.Invoke();
-    private void DrillClick(object sender, RoutedEventArgs e) => DrillsRequested?.Invoke();
+    private void DrillClick(object sender, RoutedEventArgs e)
+    {
+        if(report?.Problems.FirstOrDefault() is { } problem)DrillsRequested?.Invoke(problem.Phone);
+    }
 
     private void LayoutSizeChanged(object sender, SizeChangedEventArgs e)
     {

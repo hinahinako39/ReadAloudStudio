@@ -86,7 +86,7 @@
             <Button x:Name="FocusSentence" HorizontalAlignment="Left" Style="{StaticResource TintButton}" MinHeight="40" Margin="0,12,0,0" Click="FocusSentenceClick"/>
             <Button x:Name="AgainAction" HorizontalAlignment="Left" Content="{DynamicResource Ui.ReportReread}" MinHeight="40" Margin="0,8,0,0" Click="AgainClick"/>
             <Button x:Name="DrillAction" HorizontalAlignment="Left" MinHeight="40" Margin="0,8,0,0"
-                    ToolTip="{DynamicResource Ui.ReportDrillSoon}" Click="DrillClick"/>
+                    ToolTip="{DynamicResource Ui.DrillPairs}" Click="DrillClick"/>
           </StackPanel>
         </Border>
       </StackPanel>

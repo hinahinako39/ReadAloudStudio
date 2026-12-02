@@ -1,11 +1,77 @@
 <UserControl x:Class="ReadAloudStudio.Pages.DrillsPage"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:ReadAloudStudio" MaxWidth="1152" SizeChanged="PageResized">
+ <UserControl.Resources>
+  <Style x:Key="DrillWord" TargetType="TextBlock"><Setter Property="FontFamily" Value="{DynamicResource Font.Reading}"/><Setter Property="FontSize" Value="26"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
+  <Style x:Key="Phonetic" TargetType="TextBlock"><Setter Property="FontFamily" Value="{DynamicResource Font.IPA}"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="FontSize" Value="18"/></Style>
+ </UserControl.Resources>
+ <StackPanel>
+  <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource Ui.NavDrills}"/>
+  <WrapPanel x:Name="Tabs" Margin="0,8,0,14">
+   <Button x:Name="PairTab" Content="{DynamicResource Ui.DrillPairs}" Click="PairsClick" MinHeight="40" Margin="0,0,6,0"/>
+   <Button x:Name="SingleTab" Content="{DynamicResource Ui.DrillSingle}" Click="SingleClick" MinHeight="40"/>
+  </WrapPanel>
+  <Border x:Name="Soon" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+   <TextBlock Style="{StaticResource PanelTitle}" Text="{DynamicResource Ui.DrillSingle}"/>
+   <TextBlock Text="{DynamicResource Ui.ComingSoon}" Margin="0,8,0,0"/>
+  </StackPanel></Border>
+  <StackPanel x:Name="Notice" Visibility="Collapsed"><TextBlock x:Name="NoticeText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+   <Button x:Name="Reload" Content="{DynamicResource Ui.ProgressRetry}" Click="ReloadClick" HorizontalAlignment="Left" MinHeight="40"/></StackPanel>
+  <Grid x:Name="Spread"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="7*"/></Grid.ColumnDefinitions>
+   <Border x:Name="ListCard" Style="{StaticResource Card}" VerticalAlignment="Top"><StackPanel>
+    <TextBlock Text="{DynamicResource Ui.DrillYourSounds}" Style="{StaticResource PanelTitle}"/>
+    <ScrollViewer x:Name="GroupScroll" MaxHeight="580" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0"><StackPanel x:Name="Groups"/></ScrollViewer>
+   </StackPanel></Border>
+   <ContentControl x:Name="Paper" Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource PaperCard}">
     <StackPanel>
-      <TextBlock Text="{DynamicResource Ui.NavDrills}" Style="{StaticResource PageTitle}"/>
-      <TextBlock Text="{DynamicResource Ui.DrillsDescription}" TextWrapping="Wrap" Margin="0,6,0,0"/>
-      <TextBlock Text="{DynamicResource Ui.ComingSoon}" Style="{StaticResource Caption}" Margin="0,12,0,0"/>
+     <TextBlock x:Name="PairHeading" Style="{StaticResource PageTitle}" TextWrapping="Wrap"/>
+     <TextBlock x:Name="Step" Margin="0,6,0,8" AutomationProperties.LiveSetting="Polite"/>
+     <ProgressBar x:Name="RoundMeter" Minimum="0" Maximum="12" Height="5" Foreground="{DynamicResource Brand.Primary}" Background="{DynamicResource Surface.Soft}"/>
+     <StackPanel x:Name="ListenPanel" Margin="0,18,0,0">
+      <TextBlock Text="{DynamicResource Ui.DrillListenQuestion}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+      <Button x:Name="ListenPlay" Content="{DynamicResource Ui.DrillPlay}" Click="ListenPlayClick" Style="{StaticResource Primary}" HorizontalAlignment="Left" MinHeight="44" Margin="0,8"/>
+      <UniformGrid Columns="2" x:Name="Choices"><Button x:Name="LeftChoice" FontFamily="{DynamicResource Font.Reading}" FontSize="25" MinHeight="60" Margin="0,0,5,0" Click="ChooseClick"><TextBlock x:Name="LeftWord"/></Button>
+       <Button x:Name="RightChoice" FontFamily="{DynamicResource Font.Reading}" FontSize="25" MinHeight="60" Margin="5,0,0,0" Click="ChooseClick"><TextBlock x:Name="RightWord"/></Button></UniformGrid>
+     </StackPanel>
+     <StackPanel x:Name="ReadPanel" Margin="0,18,0,0">
+      <TextBlock Text="{DynamicResource Ui.DrillReadQuestion}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <Border Style="{StaticResource Card}" Padding="8"><StackPanel>
+        <TextBlock x:Name="TargetWord" Style="{StaticResource DrillWord}" FontWeight="Bold"/>
+        <TextBlock x:Name="TargetIpa" Style="{StaticResource Phonetic}"/>
+        <Button x:Name="HearTarget" Content="{DynamicResource Ui.DrillHearModel}" Click="HearModelClick" Margin="0,8,0,0" MinHeight="40"/>
+       </StackPanel></Border>
+       <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0"><Button x:Name="Mic" Style="{StaticResource Record}" Tag="{StaticResource IconMic}" Click="MicClick" AutomationProperties.AcceleratorKey="Space"/>
+        <ProgressBar x:Name="Level" Maximum="1" Minimum="0" Style="{StaticResource Meter}" Margin="4,4" Visibility="Collapsed"/></StackPanel>
+       <Border Grid.Column="2" Style="{StaticResource Card}" BorderBrush="{DynamicResource Border.Default}" Background="{DynamicResource Surface.Soft}" Padding="8"><StackPanel>
+        <TextBlock x:Name="OtherWord" Style="{StaticResource DrillWord}" Foreground="{DynamicResource Text.Secondary}"/>
+        <TextBlock x:Name="OtherIpa" Style="{StaticResource Phonetic}" Foreground="{DynamicResource Text.Secondary}"/>
+        <Button x:Name="HearOther" Content="{DynamicResource Ui.DrillHearModel}" Click="HearModelClick" Margin="0,8,0,0" MinHeight="40"/>
+       </StackPanel></Border>
+      </Grid>
+     </StackPanel>
+     <StackPanel x:Name="Outcome" Margin="0,12,0,0" AutomationProperties.LiveSetting="Polite">
+      <WrapPanel VerticalAlignment="Center"><Path x:Name="GoodMark" Data="{StaticResource PaperScoreCheck}" Stroke="{DynamicResource Feedback.Good}" StrokeThickness="2.2" Width="19" Height="19" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
+       <TextBlock x:Name="Feedback" VerticalAlignment="Center" TextWrapping="Wrap"/>
+       <TextBlock x:Name="HandNote" FontFamily="{DynamicResource Font.Hand}" FontWeight="SemiBold" FontSize="22" Margin="6,0,0,0" Foreground="{DynamicResource Feedback.Error}"><TextBlock.RenderTransform><RotateTransform Angle="-8"/></TextBlock.RenderTransform></TextBlock>
+      </WrapPanel>
+      <WrapPanel x:Name="Playback" Margin="0,6,0,0"><Button x:Name="HearMine" Content="{DynamicResource Ui.DrillMySound}" Click="HearMineClick" MinHeight="40" Margin="0,0,6,0"/>
+       <Button Content="{DynamicResource Ui.DrillStandard}" Click="HearModelClick" MinHeight="40"/></WrapPanel>
+     </StackPanel>
+     <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Feedback.Review}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+     <Button x:Name="Next" Style="{StaticResource Primary}" HorizontalAlignment="Left" MinHeight="44" Margin="0,12,0,0" Click="NextClick"/>
+     <WrapPanel x:Name="FinishActions" Margin="0,12,0,0"><Button Style="{StaticResource Primary}" Content="{DynamicResource Ui.DrillAgain}" MinHeight="44" Click="AgainClick"/>
+      <Button Content="{DynamicResource Ui.DrillChange}" MinHeight="44" Margin="6,0" Click="ChangeClick"/></WrapPanel>
+     <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Border.Default}" Margin="0,18,0,0" Padding="0,12,0,0">
+      <StackPanel><TextBlock Text="{DynamicResource Ui.DrillTechnique}" FontWeight="SemiBold"/><TextBlock x:Name="Tip" TextWrapping="Wrap" Margin="0,3,0,0"/></StackPanel>
+     </Border>
+     <Expander x:Name="AudioSettings" Header="{DynamicResource Ui.DrillAudio}" Margin="0,12,0,0"><StackPanel Margin="0,6,0,0">
+       <TextBlock Text="{DynamicResource Ui.DrillVoice}"/><ComboBox x:Name="DrillVoice" MinHeight="40" DisplayMemberPath="Label" AutomationProperties.Name="{DynamicResource Ui.DrillVoice}"/>
+       <TextBlock Text="{DynamicResource Ui.Microphone}" Margin="0,8,0,0"/><DockPanel><Button DockPanel.Dock="Right" Content="{DynamicResource Ui.Refresh}" Click="RefreshMicClick" MinHeight="40" Margin="6,0,0,0"/><ComboBox x:Name="DrillMic" MinHeight="40" DisplayMemberPath="Name" AutomationProperties.Name="{DynamicResource Ui.Microphone}"/></DockPanel>
+     </StackPanel></Expander>
     </StackPanel>
-  </Border>
+   </ContentControl>
+  </Grid>
+ </StackPanel>
 </UserControl>

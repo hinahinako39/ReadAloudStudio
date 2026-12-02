@@ -29,6 +29,7 @@ import practice_stats
 import reading_hints
 import transcript_evidence
 import demo_voices
+import drills
 import gb_reference
 import reference_audio
 
@@ -416,6 +417,7 @@ class PracticeStore:
             db.execute("""CREATE TABLE IF NOT EXISTS example_tracks (
                 id TEXT PRIMARY KEY, reference TEXT NOT NULL, created TEXT NOT NULL, track_json TEXT NOT NULL)""")
             db.execute("CREATE INDEX IF NOT EXISTS example_text ON example_tracks(reference,created DESC)")
+            self.drills = drills.DrillStore(self, canonical_id, db)
 
     def warm_reader(self):
         if self.follow_warming.is_set():
@@ -682,6 +684,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.store.warm_reader()
             elif target.path == "/history":
                 self.send_json(200, self.server.store.history())
+            elif target.path == "/drill/summary":
+                self.send_json(200, self.server.store.drills.summary())
             elif target.path == "/stats":
                 values = parse_qs(target.query, keep_blank_values=True).get("days", ["30"])
                 digits = values[0].lstrip("0")
@@ -702,7 +706,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.authorized():
             return
-        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing", "/follow", "/transcript-evidence"):
+        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing", "/follow", "/transcript-evidence", "/drill/result", "/drill/assess"):
             self.send_json(404, {"error": "未知操作。"})
             return
         try:
@@ -739,6 +743,10 @@ class Handler(BaseHTTPRequestHandler):
                 result["examples"] = self.server.store.examples({"reference":request.get("exampleReference") or text})
             elif self.path == "/rescore":
                 result = self.server.store.rescore(request)
+            elif self.path == "/drill/assess":
+                result = self.server.store.drills.assess(request)
+            elif self.path == "/drill/result":
+                result = self.server.store.drills.listen(request)
             elif self.path == "/examples":
                 result = self.server.store.examples(request)
             elif self.path == "/examples/import":
@@ -748,12 +756,13 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 result = self.server.store.assess(request)
             self.send_json(200, result)
-        except (InputError, json.JSONDecodeError) as exc:
+        except (InputError, drills.DrillError, json.JSONDecodeError) as exc:
             self.send_json(400, {"error": str(exc)})
         except Exception as exc:
             logging.exception("Local request failed: %s", self.path)
             message = {"/demo": "本地示范语音未能生成。", "/prepare": "未能准备文本读音。",
                        "/assess": "本地评测未完成，录音已保留。",
+                       "/drill/assess": "专项评测未完成，请重新录音。", "/drill/result": "未能保存听辨结果。",
                        "/rescore": "英式重评未完成，可稍后重试。"}.get(self.path,"范读时间定位未完成，请稍后重试。")
             self.send_json(500, {"error": f"{message}{type(exc).__name__}: {str(exc)[:300]}"})
 

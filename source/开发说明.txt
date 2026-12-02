@@ -43,7 +43,7 @@ PronunciationFill        Feedback.ErrorSoft
 白色按用途使用 Surface.Card、Brand.OnPrimary 或 Feedback.OnMark。透明表面使用 Surface.Transparent。标志框内的浅纸色使用 Brand.LogoFill，语言按钮使用普通按钮样式。
 上一版的 Brand.ToolFill 归入普通按钮的 Surface.Card，Brand.StopRecording 归入录音键的 Brand.Primary。原 Feedback.ScoreStrong、Feedback.ScoreText 由 ScoreText 根据数值选用 Feedback.Good、Feedback.Error 或 Feedback.Review。
 
-顶部模块按首页、跟读、专项、进步、文本库排列，启动时进入首页。首页、专项和文本库的页面控件位于 Desktop\Pages，专项和文本库目前为占位。文本库的按钮会打开跟读页的换句 / 换段编辑区，保留已打开的草稿。从单句重练进入时会先恢复原段，避免把新原文关联到旧重练。进步页显示练习记录，从“两次对比”进入同一文本的 A/B 视图，返回按钮回到记录列表。两个视图共用“进步”的选中状态。
+顶部模块按首页、跟读、专项、进步、文本库排列，启动时进入首页。首页、专项和文本库的页面控件位于 Desktop\Pages，专项目前开放对比练习，文本库保留占位。文本库的按钮会打开跟读页的换句 / 换段编辑区，保留已打开的草稿。从单句重练进入时会先恢复原段，避免把新原文关联到旧重练。进步页显示练习记录，从“两次对比”进入同一文本的 A/B 视图，返回按钮回到记录列表。两个视图共用“进步”的选中状态。
 
 MainWindow 用 StudioPage 表示模块，ProgressView 区分记录与对比。仅空闲时允许切换，打开麦克风、录音与实时跟读、停止录音、评测和范读对齐期间会锁定导航。切页会停止播放、递增页面和对比请求的版本号并滚动到顶部。离开跟读时取消分析，返回时刷新。顶栏宽度不足时五个模块独占第二行。设备标签显示“本机处理”，悬停可查看设备名称与诊断说明。
 
@@ -111,7 +111,7 @@ practice.daily 从早到晚逐日返回 date、attempts、sentences、seconds，
 报告使用 BodyScroll。宽度达到 872 个布局单位时，左栏放总分和逐句回顾，右栏放问题音与下一步，两栏约为 3:2，最大总宽 1152。窄窗口顺序堆叠。总分区是本页唯一的 PaperCard。自带范例使用范例名称，其他文本用首句的首行作标题。日期按本机时区及当前界面语言显示。
 本次整段的总分、准确度、流利度和韵律直接取可靠评测的 scores.total、accuracy、fluency、prosodic。通过 /history 的 sentenceKey、原录音时间和整段标记查找更早的同文本可靠记录，排除本次录音及单句重练。上一条记录的详细分项来自 /attempt/{id}。变化保留到十分位。缺少有效对照值时隐藏该项变化。折线按时间先后画最近至多六个可靠总分，80 分处为虚线，有两个数据点才显示。查看旧报告时只使用截至该次练习的数据。
 逐句回顾与课本页共用问题词波浪线、漏读删除线、Caveat 页边分数与手绘对勾。待核对的分句显示问号，悬停可读原因。耳机播放这次录音的分句区间，扬声器按该篇当前范读来源播放对应分句。返回原文保留句、词位置，点句子可定位到该句，再读本段清除旧评分与选词，已保存的历史仍可打开。
-问题音只取可靠分句范围内 NeedsReview 的词，每个词按其 Candidate.Expected 计一次，按次数降序取前五，例词去重。44 个 RP 音素的双语名称保存在两个 Strings 资源文件的 ReportPhone_* 项中。仅有漏读或其他标记而无可识别候选音时显示标记词列表。下一步进入最低分可靠句的现有重练流程，所有句子待核对时改为查看首个待核对句。音素专项按钮目前打开专项占位页。报告本身只读现有评测与历史，不请求讲解模型。
+问题音只取可靠分句范围内 NeedsReview 的词，每个词按其 Candidate.Expected 计一次，按次数降序取前五，例词去重。44 个 RP 音素的双语名称保存在两个 Strings 资源文件的 ReportPhone_* 项中。仅有漏读或其他标记而无可识别候选音时显示标记词列表。下一步进入最低分可靠句的现有重练流程，所有句子待核对时改为查看首个待核对句。音素专项按钮打开对应的对比组。报告本身只读现有评测与历史，不请求讲解模型。
 
 报告数字按引擎保存的十分位显示，整数省略小数。80 分阈值和颜色直接使用未取整的分数。折线纵轴标出上下限，随这组历史分数调整，同时保留 80 分参照。
 
@@ -124,7 +124,7 @@ source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名�
 启动后进入“今日练习单”。首页每次打开读取 GET /stats?days=7 与 GET /history，本地跨日重新读取。早上为 05:00 至 11:59，下午为 12:00 至 17:59，其余时间显示晚上。问候、日期和目标使用本机日历。今日目标取 practice.today.sentences，重复可靠练习同一句也会计数；暂未得到可靠评分的录音计入 attempts 与连续天数。目标面板可按 5 句一步选择 5–100，preferences.json 的 dailySentenceGoal 缺省为 20。保存后同步更新剩余句数、进度条和本周一至周日的日历。圈线代表录过音，蓝笔勾代表达到当前目标，今天以黄色标出。
 继续练习取最近一次录音。整段定位到其中可靠总分最低的句子，没有可靠分数时定位第一句。按钮与首页的空格快捷键打开同一练习，调整目标时保留设置控件的键盘操作。新安装直接提供第一个内置示例。
 每天首次成功生成的练习单按本地日期保存为 preferences.json 的 dailyPlan，包含操作对应的原文、练习 ID 和分句位置。回到首页或重启时复用当日顺序，依据今天的可靠练习刷新复选框。整段读完项取最近整段，分别列出低于 80 分和待核对句数；重练项取最近七个本地日期中低于 70 的最低可靠句，附有依据的问题词。单句重练保留原段与分句位置。文本任务由今天可靠的同一文本或覆盖该段所有分句位置的可靠练习完成；单句任务也接受同一句独立朗读。达到目标和完成任务均用 Path 对勾。
-新文本只推荐一篇，在未练的内置示例中按前三个薄弱音的出现总次数选择，平局沿用示例顺序。词的英式目标来自 /prepare，按完整音素切分，每个示例的准备结果在进程内复用。没有薄弱音时选第一篇未练示例。缺少历史证据时练习单可以少于三项；所有示例已练且没有复练项时显示空状态。HomePractice.DrillsAvailable 控制以后开放的音素对比与易错词练习。
+新文本只推荐一篇，在未练的内置示例中按前三个薄弱音的出现总次数选择，平局沿用示例顺序。词的英式目标来自 /prepare，按完整音素切分，每个示例的准备结果在进程内复用。没有薄弱音时选第一篇未练示例。缺少历史证据时练习单可以少于三项；所有示例已练且没有复练项时显示空状态。HomePractice.DrillsAvailable 启用音素对比项，易错词复习项暂缓。
 首页只给继续练习卡片加错位阴影。宽屏采用 3:2 双栏，小于 880 个布局单位时依次显示问候、继续练习、今日目标、练习单、最需要练的音和最近批改。可从薄弱音进入进步页的七天地图并直接选中该音素；最近三条整段记录打开本段报告，单句记录打开原练习。
 本节改动文件包括 engine/practice_stats.py、tests/test_practice_stats.py、source/开发说明.txt，以及 source/Desktop 下的 HomePractice.cs、MainWindow.Home.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、Models.cs、StatsModels.cs、Pages/HomePage.xaml、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml.cs、Strings.resx、Strings.zh-CN.resx、Theme.Light.xaml 和 Theme.Dark.xaml。
 
@@ -132,9 +132,35 @@ source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名�
 进步模块的记录视图由 Pages/ProgressPage 承载，使用 BodyScroll 滚动。宽度达到 880 个布局单位时，四张数字卡排成一行，音素地图与详情按 3:2 并排。窄窗口依次显示数字卡、地图、详情、趋势和记录。地图是此页唯一带错位阴影的纸面。
 每次打开记录视图，包括从“两次对比”返回时，都独立读取 /stats 与 /history。统计默认近 30 天，可以切换近 7 天和近一年（365 天）。范围切换只刷新统计，练习记录保留原顺序和已展开的条数。加载状态与重试按钮分别作用于对应请求。切换页面或快速改动范围时，过期响应不能覆盖当前页面。完成新练习或英式重评后，下次进入就读取生效版本。
 平均分与前期平均分直接取 practice，只有两者都有值时才显示分差。练习次数含已保存的待核对录音。录音分钟数是当前窗口 daily.seconds 总和除以 60。掌握数只计 44 个 RP 音素中 reliable 为真且 accuracy ≥ 85% 的项目。连续天数使用引擎返回的 streak。
-地图与本段报告共用 RP 清单和 ReportPhone_* 双语音名，按辅音 24 个、元音 20 个分组，每行八格。四档的下界依次为 85%、75%、60%、0%，使用蓝底、浅蓝底、浅红底和红底。数据不足的格子用白底、虚线与文字提示。每格可用 Tab 到达，按 Enter 选中，朗读名称含音素、音名与准确率或数据不足。详情默认选中 weakest 首项，若为空则按地图顺序取首个有记录的音素。样本少于 10 次时显示还差的有效发音次数。混淆占比以该音全部 problems 为分母，前期变化用百分点，例词来自本窗口的 words。“去专项练习”将所选 RP 音素传给 DrillsPage.TargetPhone，当前目的地为专项占位页。
+地图与本段报告共用 RP 清单和 ReportPhone_* 双语音名，按辅音 24 个、元音 20 个分组，每行八格。四档的下界依次为 85%、75%、60%、0%，使用蓝底、浅蓝底、浅红底和红底。数据不足的格子用白底、虚线与文字提示。每格可用 Tab 到达，按 Enter 选中，朗读名称含音素、音名与准确率或数据不足。详情默认选中 weakest 首项，若为空则按地图顺序取首个有记录的音素。样本少于 10 次时显示还差的有效发音次数。混淆占比以该音全部 problems 为分母，前期变化用百分点，例词来自本窗口的 words。“去专项练习”将所选 RP 音素传给 DrillsPage.TargetPhone，进入相应的对比练习组。
 趋势的时间轴使用 /stats 的逐日本地日期。折线取 /history 中可靠且有总分的记录，按原录音的本地日期求算术平均。缺少有效分数的日子保留日历间隔。柱形使用同一天的录音分钟数，包含待核对录音。至少两个不同日期有可靠分数才绘制折线、80 分虚线和分钟柱，悬停可读当日数值。记录列表每批显示 35 条，保留打开原文、整段报告和两次对比。
 本节改动文件包括 source/Desktop/Pages/ProgressPage.xaml、ProgressPage.xaml.cs、ProgressTrend.xaml、ProgressTrend.xaml.cs、DrillsPage.xaml.cs，以及 source/Desktop/MainWindow.Progress.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Report.cs、PassageReport.cs、Strings.resx、Strings.zh-CN.resx 和 source/开发说明.txt。
+
+专项练习
+对比练习每轮抽六对词。听辨时随机播放其中之一，答错后依次播放目标词和对比词。听完六题后跟读同一批目标词。录音键和空格都可控制录音，麦克风与课本页共用。评分后可以对照自己的录音和示范。只有判为指定对比音时才批注对比词。不可靠的录音给出原因，重读本题后继续。小结分别显示两步的正确题数，可以再来一组或换一个音。“单音练习”显示“即将推出”，易错词本留待后续实现。
+开发环境安装 wordfreq==3.1.1 后，从仓库根目录运行 python tools/build_minimal_pairs.py。生成器读取 engine/lexicons/en_UK.txt，沿用 gb_reference._tokens 切分，忽略重音，将 DRESS 的 /ɛ/ 统一写作 /e/。普通组只允许一个音素替换；词尾组的目标词只比对比词多最后一个 /t/ 或 /d/。生成器过滤大写词条、缩写和屏蔽词，按两词较低的 Zipf 值降序排列，同频时按拼写排序。每组最多二十对，达到 3.5 的词对不足八对时才按词频补到八对。发布使用 engine/data/minimal_pairs.json，minZipf 标明每对的较低词频。音标取自项目英式词典，部分词另有地区变体。
+首页按本地日期固定练习单。有可匹配的薄弱音时加入对比练习，今天做完该组后显示对勾。进步页、报告页也会带入所选音素。列表按 /stats 的双向混淆次数排序，新用户从预置常见组开始，没有对应组时打开第一组。
+POST /drill/result 保存听辨判断。POST /drill/assess 接受 id、word、target、contrast，使用草稿录音和普通练习的评分器。桌面同时传 setId、contrastWord、sessionId 和从零开始的 slot。跟读按词对中真正不同的位置判断，risk < 0.5 为对，其他可靠结果为错。heard 命中对比音时 soundsLike 返回对比词。无法可靠对齐时 correct 为 null，reasons 说明原因。评测完成或失败都清理草稿 WAV，会话内回听使用内存。
+GET /drill/summary 返回词对组、每组最近六个有效听辨和跟读结果各自的正确率、最近练习的本地日期，以及今天是否完成过完整一轮。两次半轮不能拼成一次完成。专项记录只写入 SQLite 的 drill_results，重复请求按标识去重，同一轮同一步的同一题只认一次有效答案。普通练习历史、报告、/stats、连续天数与每日句数沿用原数据来源。
+练习区只有练习卡有错位阴影。音标用打包的 Charis SIL，手写批注只包含对比词的拉丁字母和问号，对勾用 Path。示范按声音和单词缓存，录音与播放共用 Audio.cs。两种语言的发音要点在 DrillTip_* 资源中。
+
+词对核对清单（共 12 组、187 对，† 表示按词频补入，括号内为两个词中较低的 Zipf 值）
+/θ/ ↔ /s/（20 对）　thought–sort、worth–worse、fourth–force、faith–face、theme–seem、thing–sing、thought–sought、thick–sick、growth–gross、math–mass、forth–force、think–sink、thoughts–sorts、themes–seems、myth–miss、thumb–some、thumb–sum、themed–seemed、tenth–tense、things–sings
+/θ/ ↔ /f/（8 对）　three–free、thought–fought、thought–fort、death–deaf、thin–fin、thirst–first、thigh–phi、throws–froze†(3.42)
+/ð/ ↔ /z/（8 对）　clothing–closing、breathe–breeze、clothed–closed†(3.26)、bathe–bays†(3.22)、loathe–lows†(3.11)、soothe–sues†(3.05)、withered–wizard†(2.92)、lathe–lays†(2.91)
+/ð/ ↔ /d/（11 对）　they–day、southern–sudden、their–dare、there–dare、thy–die、breathe–breed、breathing–breeding、then–den、though–dough、though–doe、thy–dye
+/v/ ↔ /w/（12 对）　via–wire、verse–worse、vet–wet、van–wan、vent–went、vest–west、vine–wine、veil–whale、vile–while、vary–wary、vines–wines、vow–wow
+/l/ ↔ /n/（20 对）　well–when、lot–not、will–win、light–night、low–know、model–modern、tell–ten、ball–born、male–main、line–nine、law–nor、collection–connection、let–net、old–owned、evil–even、while–wine、ill–in、mail–main、willing–winning、loan–known
+/ɹ/ ↔ /l/（20 对）　wrong–long、right–light、rate–late、red–led、write–light、rise–lies、ray–lay、rights–lights、road–load、rain–lane、raw–law、rock–lock、surprise–supplies、mirror–miller、crowd–cloud、readers–leaders、pray–play、arrive–alive、grass–glass、writes–lights
+/iː/ ↔ /ɪ/（20 对）　least–list、eat–it、beat–bit、leaving–living、feet–fit、reach–rich、heat–hit、seat–sit、steel–still、field–filled、feel–fill、seek–sick、peak–pick、wheel–will、steal–still、meal–mill、ease–is、cheap–chip、sleep–slip、been–bin
+/æ/ ↔ /e/（20 对）　and–end、had–head、man–men、bad–bed、gas–guess、dad–dead、sad–said、sat–set、mass–mess、latter–letter、sand–send、shall–shell、bat–bet、pat–pet、flash–flesh、band–bend、banned–bend、bag–beg、hack–heck、mansion–mention
+/ʊ/ ↔ /uː/（8 对）　pull–pool、full–fool、pulls–pools、soot–suit†(3.02)、pulled–pooled†(2.98)、pulling–pooling†(2.97)、cook–kook†(2.66)、cookie–kooky†(2.58)
+/ʃ/ ↔ /s/（20 对）　she–see、show–so、sure–saw、she–sea、short–sort、shoot–suit、shame–same、short–sought、sheet–seat、shell–cell、shell–sell、shore–saw、shed–said、shine–sign、sheets–seats、shield–sealed、shorts–sorts、shelf–self、shore–sore、sure–sore
+词尾 /t/、/d/（20 对）　want–one、made–may、might–my、called–call、white–why、went–when、wait–way、short–sure、state–stay、asked–ask、heard–her、meet–me、word–were、field–feel、played–play、date–day、happened–happen、hold–whole、start–star、tried–try
+
+本节改动文件
+engine/drills.py、engine/service.py、engine/data/minimal_pairs.json、tools/build_minimal_pairs.py、tests/test_drills.py。
+source/Desktop 下的 Audio.cs、DrillModels.cs、EngineClient.cs、HomePractice.cs、MainWindow.Drills.cs、MainWindow.Home.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、MainWindow.xaml.cs、Pages/DrillsPage.xaml、Pages/DrillsPage.xaml.cs、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml、Pages/ReportPage.xaml、Pages/ReportPage.xaml.cs、Strings.resx、Strings.zh-CN.resx 和 UiText.cs。另有 source/开发说明.txt。
 
 单句重练与范读
 单句重练复用 POST /assess。请求可包含 sentencePractice，其中 passage 是全文，sectionIndex 是从零开始的句子位置，parentId 是可选的整段练习 ID。服务校验句子与位置，再将这次独立录音和评分写入 attempts。历史、按英式重评和中断重试均保留这一关联。

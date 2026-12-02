@@ -87,6 +87,11 @@ public partial class MainWindow
 
     private void PracticeKeyDown(object sender, KeyEventArgs e)
     {
+        if(page==StudioPage.Drills && Keyboard.Modifiers==ModifierKeys.None && e.Key==Key.Space &&
+            DrillsPage.CanUseSpace && !DrillsPage.DrillVoice.IsKeyboardFocusWithin && !DrillsPage.DrillMic.IsKeyboardFocusWithin)
+        {
+            e.Handled=true;if(!e.IsRepeat)_=ToggleDrillRecording();return;
+        }
         if (page == StudioPage.Home && Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Space &&
             phase == Phase.Idle && HomePage.CanUseShortcut)
         {

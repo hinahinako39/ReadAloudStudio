@@ -16,12 +16,7 @@ public partial class MainWindow
         {
             if (ShowPage(StudioPage.Practice)) Message(() => Tr("NavPractice"));
         };
-        HistoryPage.DrillRequested += phone =>
-        {
-            if (!ShowPage(StudioPage.Drills)) return;
-            DrillsPage.TargetPhone = phone;
-            Message(() => Tr("ReportDrillSoon"));
-        };
+        HistoryPage.DrillRequested += phone => OpenDrills(phone);
         HistoryPage.TakeRequested += async (row, report) => await Safely(() => OpenSavedTake(row.Id, report));
     }
 
