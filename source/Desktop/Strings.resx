@@ -14,7 +14,6 @@
   <data name="NavDrills" xml:space="preserve"><value>Drills</value></data>
   <data name="NavProgress" xml:space="preserve"><value>Progress</value></data>
   <data name="NavLibrary" xml:space="preserve"><value>Library</value></data>
-  <data name="HomeDescription" xml:space="preserve"><value>An overview of your reading practice.</value></data>
   <data name="DrillsDescription" xml:space="preserve"><value>Practise individual pronunciation skills here.</value></data>
   <data name="LibraryDescription" xml:space="preserve"><value>Find texts for your next reading session here.</value></data>
   <data name="ComingSoon" xml:space="preserve"><value>Coming soon</value></data>
@@ -589,4 +588,102 @@
   <data name="ReportPhone_ɹ" xml:space="preserve"><value>British r as in red</value></data>
   <data name="ReportPhone_j" xml:space="preserve"><value>Y sound as in yes</value></data>
   <data name="ReportPhone_w" xml:space="preserve"><value>W sound as in wet</value></data>
+  <data name="ProgressWeek" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="ProgressMonth" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="ProgressYear" xml:space="preserve"><value>Last year</value></data>
+  <data name="ProgressAverage" xml:space="preserve"><value>Average score</value></data>
+  <data name="ProgressAttempts" xml:space="preserve"><value>Practice attempts</value></data>
+  <data name="ProgressRecordedMinutes" xml:space="preserve"><value>Recorded audio · {0:0.#} min</value></data>
+  <data name="ProgressMastered" xml:space="preserve"><value>Sounds mastered</value></data>
+  <data name="ProgressStreak" xml:space="preserve"><value>Practice streak</value></data>
+  <data name="ProgressOneDay" xml:space="preserve"><value>{0} day</value></data>
+  <data name="ProgressDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="ProgressScoreChange" xml:space="preserve"><value>{0} points vs the previous period</value></data>
+  <data name="ProgressAccuracyChange" xml:space="preserve"><value>{0} percentage points vs the previous period</value></data>
+  <data name="ProgressMap" xml:space="preserve"><value>Sound mastery map</value></data>
+  <data name="ProgressConsonants" xml:space="preserve"><value>Consonants · 24</value></data>
+  <data name="ProgressVowels" xml:space="preserve"><value>Vowels · 20</value></data>
+  <data name="ProgressBandMastered" xml:space="preserve"><value>Mastered · 85% and up</value></data>
+  <data name="ProgressBandGood" xml:space="preserve"><value>Good · 75–84%</value></data>
+  <data name="ProgressBandPractice" xml:space="preserve"><value>Needs practice · 60–74%</value></data>
+  <data name="ProgressBandWeak" xml:space="preserve"><value>Weak · below 60%</value></data>
+  <data name="ProgressBandInsufficient" xml:space="preserve"><value>Insufficient data</value></data>
+  <data name="ProgressPhoneAccuracy" xml:space="preserve"><value>{0}, {1}, accuracy {2}</value></data>
+  <data name="ProgressPhoneInsufficient" xml:space="preserve"><value>{0}, {1}, insufficient data</value></data>
+  <data name="ProgressNeedMoreHelp" xml:space="preserve"><value>More readings will give this sound enough data.</value></data>
+  <data name="ProgressSelected" xml:space="preserve"><value>Selected</value></data>
+  <data name="ProgressDetail" xml:space="preserve"><value>Sound detail</value></data>
+  <data name="ProgressChoose" xml:space="preserve"><value>Select a sound on the map to see its details.</value></data>
+  <data name="ProgressAccuracy" xml:space="preserve"><value>Accuracy · {0}</value></data>
+  <data name="ProgressSampleAccuracy" xml:space="preserve"><value>Accuracy so far · {0}</value></data>
+  <data name="ProgressNeedOccurrences" xml:space="preserve"><value>{0} more to reach 10 scored occurrences of this sound.</value></data>
+  <data name="ProgressHeard" xml:space="preserve"><value>Often heard as</value></data>
+  <data name="ProgressWords" xml:space="preserve"><value>Recent problem words</value></data>
+  <data name="ProgressGoDrill" xml:space="preserve"><value>Go to Drills</value></data>
+  <data name="ProgressTrend" xml:space="preserve"><value>Average score trend</value></data>
+  <data name="ProgressDailyScore" xml:space="preserve"><value>Daily average score</value></data>
+  <data name="ProgressDailyMinutes" xml:space="preserve"><value>Recorded minutes per day</value></data>
+  <data name="ProgressTrendTooFew" xml:space="preserve"><value>The trend appears once two days in this period have reliable scores.</value></data>
+  <data name="ProgressTrendNeedsHistory" xml:space="preserve"><value>Load the practice records below to see the trend.</value></data>
+  <data name="ProgressTrendSummary" xml:space="preserve"><value>{0} to {1} · {2} days with reliable scores</value></data>
+  <data name="ProgressTrendDay" xml:space="preserve"><value>{0:d} · Average {1} · {2:0.#} recorded min</value></data>
+  <data name="ProgressRecords" xml:space="preserve"><value>Practice records</value></data>
+  <data name="ProgressOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="ProgressOpenNamed" xml:space="preserve"><value>Open recording · {0}</value></data>
+  <data name="ProgressLoading" xml:space="preserve"><value>Loading practice statistics…</value></data>
+  <data name="ProgressLoadingHistory" xml:space="preserve"><value>Loading practice records…</value></data>
+  <data name="ProgressStatsFailed" xml:space="preserve"><value>Practice statistics could not be loaded from the local engine.</value></data>
+  <data name="ProgressHistoryFailed" xml:space="preserve"><value>Practice records could not be loaded from the local engine.</value></data>
+  <data name="ProgressRetry" xml:space="preserve"><value>Retry</value></data>
+  <data name="ProgressEmpty" xml:space="preserve"><value>No recordings in this period yet. Read a passage to start tracking your progress.</value></data>
+  <data name="ProgressGoRead" xml:space="preserve"><value>Go to Read Aloud</value></data>
+  <data name="HomeMorning" xml:space="preserve"><value>Good morning</value></data>
+  <data name="HomeAfternoon" xml:space="preserve"><value>Good afternoon</value></data>
+  <data name="HomeEvening" xml:space="preserve"><value>Good evening</value></data>
+  <data name="HomeRemaining" xml:space="preserve"><value>You have {0} to go to reach today’s goal.</value></data>
+  <data name="HomeOneSentence" xml:space="preserve"><value>{0} sentence</value></data>
+  <data name="HomeSentences" xml:space="preserve"><value>{0} sentences</value></data>
+  <data name="HomeGoalDone" xml:space="preserve"><value>You’ve reached today’s goal.</value></data>
+  <data name="HomeStartHere" xml:space="preserve"><value>Start here</value></data>
+  <data name="HomeContinue" xml:space="preserve"><value>Continue practising</value></data>
+  <data name="HomePosition" xml:space="preserve"><value>Sentence {0} of {1}</value></data>
+  <data name="HomeStartAction" xml:space="preserve"><value>Start reading · Space</value></data>
+  <data name="HomeContinueAction" xml:space="preserve"><value>Continue reading · Space</value></data>
+  <data name="HomePlan" xml:space="preserve"><value>Today’s practice list</value></data>
+  <data name="HomeGoal" xml:space="preserve"><value>Today’s goal</value></data>
+  <data name="HomeGoalLabel" xml:space="preserve"><value>/ {0} sentences · Today’s goal</value></data>
+  <data name="HomeAdjustGoal" xml:space="preserve"><value>Adjust goal</value></data>
+  <data name="HomeChooseGoal" xml:space="preserve"><value>Reliably scored sentences per day</value></data>
+  <data name="HomeSaveGoal" xml:space="preserve"><value>Save</value></data>
+  <data name="HomeDaySummary" xml:space="preserve"><value>{0:D} · {1} of {2} sentences · Recordings {3}</value></data>
+  <data name="HomeStreakOne" xml:space="preserve"><value>You’ve practised for {0} day.</value></data>
+  <data name="HomeStreak" xml:space="preserve"><value>You’ve practised for {0} consecutive days.</value></data>
+  <data name="HomeWeak" xml:space="preserve"><value>Sounds to practise</value></data>
+  <data name="HomeMap" xml:space="preserve"><value>Sound map ›</value></data>
+  <data name="HomeWeakEmpty" xml:space="preserve"><value>Read a few more passages to discover which sounds need practice.</value></data>
+  <data name="HomeRecent" xml:space="preserve"><value>Recently marked</value></data>
+  <data name="HomeRecentEmpty" xml:space="preserve"><value>Your scored recordings will appear here.</value></data>
+  <data name="HomePlanEmpty" xml:space="preserve"><value>Your current readings are covered. You can revisit a text above.</value></data>
+  <data name="HomeFinishTitle" xml:space="preserve"><value>Finish reading “{0}”</value></data>
+  <data name="HomeRetakeTitle" xml:space="preserve"><value>Retry sentence {1} of “{0}”</value></data>
+  <data name="HomeNewTitle" xml:space="preserve"><value>Read a new text · {0}</value></data>
+  <data name="HomeLowPending" xml:space="preserve"><value>Still below 80 · {0}. Awaiting a reliable score · {1}.</value></data>
+  <data name="HomeLow" xml:space="preserve"><value>Sentences still below 80 · {0}.</value></data>
+  <data name="HomePending" xml:space="preserve"><value>Sentences awaiting a reliable score · {0}.</value></data>
+  <data name="HomeScoreWords" xml:space="preserve"><value>Scored {0:0.#}. Take another look at {1}.</value></data>
+  <data name="HomeScoreReason" xml:space="preserve"><value>Scored {0:0.#}, the lowest reliable sentence score this week.</value></data>
+  <data name="HomeContains" xml:space="preserve"><value>Contains /{1}/ × {0}.</value></data>
+  <data name="HomeUnseen" xml:space="preserve"><value>You haven’t practised this text yet.</value></data>
+  <data name="HomeEstimate" xml:space="preserve"><value>About {0} sentences</value></data>
+  <data name="HomeEstimateOne" xml:space="preserve"><value>About {0} sentence</value></data>
+  <data name="HomeReadButton" xml:space="preserve"><value>Read</value></data>
+  <data name="HomeRetakeButton" xml:space="preserve"><value>Retry sentence</value></data>
+  <data name="HomeChecked" xml:space="preserve"><value>Completed today</value></data>
+  <data name="HomeUnchecked" xml:space="preserve"><value>To practise</value></data>
+  <data name="HomeDelta" xml:space="preserve"><value>{0} pp</value></data>
+  <data name="HomeDrillTitle" xml:space="preserve"><value>/{0}/ contrast practice</value></data>
+  <data name="HomeDrillReason" xml:space="preserve"><value>This is one of your weakest sounds this week.</value></data>
+  <data name="HomeWordsTitle" xml:space="preserve"><value>Review tricky words</value></data>
+  <data name="HomeLoading" xml:space="preserve"><value>Loading today’s practice…</value></data>
+  <data name="HomeFailed" xml:space="preserve"><value>Today’s practice could not be loaded from the local engine.</value></data>
 </root>

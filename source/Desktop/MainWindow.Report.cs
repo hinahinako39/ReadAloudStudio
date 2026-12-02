@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using static ReadAloudStudio.UiText;
@@ -47,13 +46,15 @@ public partial class MainWindow
             prefs.ExampleSources.GetValueOrDefault(SourceKey(reference))?.StartsWith("file:", StringComparison.Ordinal) != true;
     }
 
-    private static string ReportTitle(Attempt take)
+    private static string ReportTitle(Attempt take) => ReadingTitle(take.Reference, take.Sections[0].Reference);
+
+    internal static string ReadingTitle(string reference, string? firstSentence = null)
     {
-        string key = SentenceKey(take.Reference);
+        string key = SentenceKey(reference);
         var sample = Array.FindIndex(Examples, example => SentenceKey(example.Text) == key);
         if (sample >= 0) return Tr(Examples[sample].TitleKey);
         // Custom passages have no stored title. Use the first line/sentence as a heading.
-        string first = take.Sections[0].Reference.Split(['\r','\n'], StringSplitOptions.RemoveEmptyEntries)
+        string first = (firstSentence ?? reference).Split(['\r','\n'], StringSplitOptions.RemoveEmptyEntries)
             .FirstOrDefault()?.Trim() ?? "";
         return first.Length > 80 ? first[..79].TrimEnd() + "…" : first.Length > 0 ? first : Tr("PassageReport");
     }
@@ -80,22 +81,6 @@ public partial class MainWindow
         if (IsTextbook && phase == Phase.Idle && PassageReport.Available(attempt))
             await OpenPassageReport(attempt!);
     });
-
-    private FrameworkElement HistoryReportRow(AttemptSummary row, Button open)
-    {
-        var reportButton = new Button { Content = Tr("ReportShort"), Margin = new(8,0,0,7), MinHeight = 40,
-            VerticalAlignment = VerticalAlignment.Center };
-        AutomationProperties.SetName(reportButton, Tr("PassageReport") + " · " + row.Label);
-        reportButton.Click += async (_,_) => await Safely(async () =>
-        {
-            if (phase != Phase.Idle || page != StudioPage.Progress || IsComparing) return;
-            int revision = ++pageRevision;
-            var take = await engine.Get(row.Id);
-            if (revision == pageRevision && !closing && phase == Phase.Idle) await OpenPassageReport(take);
-        });
-        DockPanel.SetDock(reportButton, Dock.Right);
-        return new DockPanel { Children = { reportButton, open } };
-    }
 
     private async Task OpenPassageReport(Attempt take)
     {

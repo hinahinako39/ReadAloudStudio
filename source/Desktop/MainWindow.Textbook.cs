@@ -72,6 +72,13 @@ public partial class MainWindow
 
     private void PracticeKeyDown(object sender, KeyEventArgs e)
     {
+        if (page == StudioPage.Home && Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Space &&
+            phase == Phase.Idle && HomePage.CanUseShortcut)
+        {
+            e.Handled = true;
+            if (!e.IsRepeat) HomePage.ContinueReading();
+            return;
+        }
         if (!IsTextbook || Keyboard.Modifiers != ModifierKeys.None || Editor.IsKeyboardFocusWithin ||
             VoiceBox.IsKeyboardFocusWithin || MicSettings.IsOpen || MoreButton.ContextMenu.IsOpen ||
             Keyboard.FocusedElement is TextBoxBase or ComboBox) return;

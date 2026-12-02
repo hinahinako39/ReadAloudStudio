@@ -43,7 +43,7 @@ PronunciationFill        Feedback.ErrorSoft
 白色按用途使用 Surface.Card、Brand.OnPrimary 或 Feedback.OnMark。透明表面使用 Surface.Transparent。标志框内的浅纸色使用 Brand.LogoFill，语言按钮使用普通按钮样式。
 上一版的 Brand.ToolFill 归入普通按钮的 Surface.Card，Brand.StopRecording 归入录音键的 Brand.Primary。原 Feedback.ScoreStrong、Feedback.ScoreText 由 ScoreText 根据数值选用 Feedback.Good、Feedback.Error 或 Feedback.Review。
 
-顶部模块按首页、跟读、专项、进步、文本库排列，启动时进入跟读。首页、专项和文本库的占位控件位于 Desktop\Pages。文本库的按钮会打开跟读页的换句 / 换段编辑区，保留已打开的草稿。从单句重练进入时会先恢复原段，避免把新原文关联到旧重练。进步页显示练习记录，从“两次对比”进入同一文本的 A/B 视图，返回按钮回到记录列表。两个视图共用“进步”的选中状态。
+顶部模块按首页、跟读、专项、进步、文本库排列，启动时进入首页。首页、专项和文本库的页面控件位于 Desktop\Pages，专项和文本库目前为占位。文本库的按钮会打开跟读页的换句 / 换段编辑区，保留已打开的草稿。从单句重练进入时会先恢复原段，避免把新原文关联到旧重练。进步页显示练习记录，从“两次对比”进入同一文本的 A/B 视图，返回按钮回到记录列表。两个视图共用“进步”的选中状态。
 
 MainWindow 用 StudioPage 表示模块，ProgressView 区分记录与对比。仅空闲时允许切换，打开麦克风、录音与实时跟读、停止录音、评测和范读对齐期间会锁定导航。切页会停止播放、递增页面和对比请求的版本号并滚动到顶部。离开跟读时取消分析，返回时刷新。顶栏宽度不足时五个模块独占第二行。设备标签显示“本机处理”，悬停可查看设备名称与诊断说明。
 
@@ -89,7 +89,7 @@ engine\gb_reference.py 加载 engine\lexicons 中的英式词典，按单词组�
 练习统计
 GET /stats?days=30 返回本机练习统计，沿用 X-Session 会话验证。days 为 7 至 365 的整数，省略时取 30，空值、重复值或越界值返回 HTTP 400。桌面端可调用 EngineClient.GetStatsAsync(days)。
 窗口按本机日历划分。以今天为最后一天向前取 days 天，再向前取相同天数作对照。日期取自录音原始 UTC created，转换时使用该时刻的本地时区规则。每次已保存的录音计一次练习，时长取 duration 秒，包含待核对的录音。单句重练也是一次独立练习。英式重评覆盖同一条录音的评分证据，仍使用原练习日期和次数。
-practice.daily 从早到晚逐日返回 date、attempts、seconds，空白日补零。practice.attempts 为当前窗口的录音总数。streak 从今天向前数，今天尚未练习时从昨天向前数，可以超过统计窗口。averageTotal 和 previousAverageTotal 分别取各窗口内可靠整次评测的 scores.total 的算术平均，保留一位小数，至少需一个有效总分。仅部分分句可靠的整段仍有练习量，其可靠分句提供音素和单词证据。
+practice.daily 从早到晚逐日返回 date、attempts、sentences、seconds，空白日补零。sentences 按原录音的本地日期累计可靠句数，单句及单句重练各计一句，整段按可靠分句逐句计数。practice.today 单独返回本地今天的 attempts 和 sentences。practice.attempts 为当前窗口的录音总数。streak 从今天向前数，今天尚未练习时从昨天向前数，可以超过统计窗口。averageTotal 和 previousAverageTotal 分别取各窗口内可靠整次评测的 scores.total 的算术平均，保留一位小数，至少需一个有效总分。仅部分分句可靠的整段仍有练习量，其可靠分句提供音素和单词证据。
 音素统计只取可靠单句或可靠分句 [firstWord, firstWord + wordCount) 内的词，忽略 guessed 和 missing。每个 phones 条目计一次 occurrence，risk ≥ 0.5 计一次 problem。只有 heard 非空且不同于原 expected 时，才对该 heard 的混淆次数加一。44 个 RP 音素固定在 practice_stats.py，同音素的记号 ɛ/e、g/ɡ、r/ɹ、iə/ɪə、ɛə/eə 分别归为 e、ɡ、ɹ、ɪə、eə。其余 expected 合并为 other。
 返回对象含 generated（UTC ISO 时间）、days、practice、phonemes、weakest、words。phonemes 每项含 phone、occurrences、problems、accuracy、previousAccuracy、delta、reliable、confusions、words。accuracy 为正确次数除以总次数，零次时为 null。当前至少出现 10 次才标为可靠。前窗少于 10 次时 previousAccuracy 和 delta 为 null，当前零次也无 delta。音素按准确度升序排列，同分优先出现较多者，再按音素排序。未出现的音素放在有数据者之后，有其他符号时 other 单列在末尾。weakest 取可靠 RP 音素中准确度最低的五项。
 每个音素的 confusions（heard、count）和 words（word、count）各列前五，分别按混淆次数和该词中该音素的问题次数排序，同次数按文字排序。顶层 words 列出当前窗口内所有被标记过的小写原词。seen 包括读对的次数。flagged 按词出现计数，一次出现即使有多个问题音也只计一次。词自身有 flagged 标记，或有达到阈值且 heard 不同的候选音时计入。lastFlagged 是最近标记的本地日期，phone 为最常出问题的目标音，缺少音素证据时为 null。词表按标记次数、最近日期、拼写排序。
@@ -108,6 +108,22 @@ practice.daily 从早到晚逐日返回 date、attempts、seconds，空白日补
 source/Desktop/Pages/ReportPage.xaml、ReportPage.xaml.cs 定义报告版面、渲染与交互。source/Desktop/PassageReport.cs 汇总本段数据及同文本历史。source/Desktop/MainWindow.Report.cs 对接报告入口、返回、播放和重练。
 source/Desktop/MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Textbook.cs、MainWindow.Analysis.cs 负责页脚入口、进步页记录、跟读子视图、滚动及页面切换。source/Desktop/App.xaml、MainWindow.Annotations.cs 共享手绘圈与页边分数。MainWindow.Examples.cs、MainWindow.SentencePractice.cs 提供共用的分句范读和重练入口。
 source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名称。source/开发说明.txt 记录上述口径与操作。
+
+首页
+启动后进入“今日练习单”。首页每次打开读取 GET /stats?days=7 与 GET /history，本地跨日重新读取。早上为 05:00 至 11:59，下午为 12:00 至 17:59，其余时间显示晚上。问候、日期和目标使用本机日历。今日目标取 practice.today.sentences，重复可靠练习同一句也会计数；暂未得到可靠评分的录音计入 attempts 与连续天数。目标面板可按 5 句一步选择 5–100，preferences.json 的 dailySentenceGoal 缺省为 20。保存后同步更新剩余句数、进度条和本周一至周日的日历。圈线代表录过音，蓝笔勾代表达到当前目标，今天以黄色标出。
+继续练习取最近一次录音。整段定位到其中可靠总分最低的句子，没有可靠分数时定位第一句。按钮与首页的空格快捷键打开同一练习，调整目标时保留设置控件的键盘操作。新安装直接提供第一个内置示例。
+每天首次成功生成的练习单按本地日期保存为 preferences.json 的 dailyPlan，包含操作对应的原文、练习 ID 和分句位置。回到首页或重启时复用当日顺序，依据今天的可靠练习刷新复选框。整段读完项取最近整段，分别列出低于 80 分和待核对句数；重练项取最近七个本地日期中低于 70 的最低可靠句，附有依据的问题词。单句重练保留原段与分句位置。文本任务由今天可靠的同一文本或覆盖该段所有分句位置的可靠练习完成；单句任务也接受同一句独立朗读。达到目标和完成任务均用 Path 对勾。
+新文本只推荐一篇，在未练的内置示例中按前三个薄弱音的出现总次数选择，平局沿用示例顺序。词的英式目标来自 /prepare，按完整音素切分，每个示例的准备结果在进程内复用。没有薄弱音时选第一篇未练示例。缺少历史证据时练习单可以少于三项；所有示例已练且没有复练项时显示空状态。HomePractice.DrillsAvailable 控制以后开放的音素对比与易错词练习。
+首页只给继续练习卡片加错位阴影。宽屏采用 3:2 双栏，小于 880 个布局单位时依次显示问候、继续练习、今日目标、练习单、最需要练的音和最近批改。可从薄弱音进入进步页的七天地图并直接选中该音素；最近三条整段记录打开本段报告，单句记录打开原练习。
+本节改动文件包括 engine/practice_stats.py、tests/test_practice_stats.py、source/开发说明.txt，以及 source/Desktop 下的 HomePractice.cs、MainWindow.Home.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、Models.cs、StatsModels.cs、Pages/HomePage.xaml、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml.cs、Strings.resx、Strings.zh-CN.resx、Theme.Light.xaml 和 Theme.Dark.xaml。
+
+进步页
+进步模块的记录视图由 Pages/ProgressPage 承载，使用 BodyScroll 滚动。宽度达到 880 个布局单位时，四张数字卡排成一行，音素地图与详情按 3:2 并排。窄窗口依次显示数字卡、地图、详情、趋势和记录。地图是此页唯一带错位阴影的纸面。
+每次打开记录视图，包括从“两次对比”返回时，都独立读取 /stats 与 /history。统计默认近 30 天，可以切换近 7 天和近一年（365 天）。范围切换只刷新统计，练习记录保留原顺序和已展开的条数。加载状态与重试按钮分别作用于对应请求。切换页面或快速改动范围时，过期响应不能覆盖当前页面。完成新练习或英式重评后，下次进入就读取生效版本。
+平均分与前期平均分直接取 practice，只有两者都有值时才显示分差。练习次数含已保存的待核对录音。录音分钟数是当前窗口 daily.seconds 总和除以 60。掌握数只计 44 个 RP 音素中 reliable 为真且 accuracy ≥ 85% 的项目。连续天数使用引擎返回的 streak。
+地图与本段报告共用 RP 清单和 ReportPhone_* 双语音名，按辅音 24 个、元音 20 个分组，每行八格。四档的下界依次为 85%、75%、60%、0%，使用蓝底、浅蓝底、浅红底和红底。数据不足的格子用白底、虚线与文字提示。每格可用 Tab 到达，按 Enter 选中，朗读名称含音素、音名与准确率或数据不足。详情默认选中 weakest 首项，若为空则按地图顺序取首个有记录的音素。样本少于 10 次时显示还差的有效发音次数。混淆占比以该音全部 problems 为分母，前期变化用百分点，例词来自本窗口的 words。“去专项练习”将所选 RP 音素传给 DrillsPage.TargetPhone，当前目的地为专项占位页。
+趋势的时间轴使用 /stats 的逐日本地日期。折线取 /history 中可靠且有总分的记录，按原录音的本地日期求算术平均。缺少有效分数的日子保留日历间隔。柱形使用同一天的录音分钟数，包含待核对录音。至少两个不同日期有可靠分数才绘制折线、80 分虚线和分钟柱，悬停可读当日数值。记录列表每批显示 35 条，保留打开原文、整段报告和两次对比。
+本节改动文件包括 source/Desktop/Pages/ProgressPage.xaml、ProgressPage.xaml.cs、ProgressTrend.xaml、ProgressTrend.xaml.cs、DrillsPage.xaml.cs，以及 source/Desktop/MainWindow.Progress.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Report.cs、PassageReport.cs、Strings.resx、Strings.zh-CN.resx 和 source/开发说明.txt。
 
 单句重练与范读
 单句重练复用 POST /assess。请求可包含 sentencePractice，其中 passage 是全文，sectionIndex 是从零开始的句子位置，parentId 是可选的整段练习 ID。服务校验句子与位置，再将这次独立录音和评分写入 attempts。历史、按英式重评和中断重试均保留这一关联。

@@ -62,6 +62,8 @@
   <sys:Double x:Key="FontSize.PassageReading">24</sys:Double>
   <sys:Double x:Key="FontSize.HandNote">21</sys:Double>
   <sys:Double x:Key="FontSize.MarginScore">24</sys:Double>
+  <sys:Double x:Key="FontSize.HomeGreeting">30</sys:Double>
+  <sys:Double x:Key="FontSize.HomeReading">32</sys:Double>
   <sys:Double x:Key="FontSize.ReaderWord">34</sys:Double>
   <sys:Double x:Key="FontSize.Total">38</sys:Double>
   <sys:Double x:Key="FontSize.FocusWord">36</sys:Double>

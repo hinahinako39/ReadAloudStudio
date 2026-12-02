@@ -13,13 +13,15 @@ internal sealed class PracticeStats
 internal sealed class PracticeVolume
 {
     public List<PracticeDay> Daily { get; set; } = [];
+    public TodayPractice Today { get; set; } = new(0, 0);
     public int Streak { get; set; }
     public int Attempts { get; set; }
     public double? AverageTotal { get; set; }
     public double? PreviousAverageTotal { get; set; }
 }
 
-internal sealed record PracticeDay(DateOnly Date, int Attempts, double Seconds);
+internal sealed record PracticeDay(DateOnly Date, int Attempts, double Seconds, int Sentences = 0);
+internal sealed record TodayPractice(int Attempts, int Sentences);
 internal sealed record PhonemeConfusion(string Heard, int Count);
 internal sealed record PhonemeWord(string Word, int Count);
 

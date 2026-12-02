@@ -42,11 +42,11 @@
     </Border>
     <local:PracticeScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <Grid x:Name="PageFrame" Margin="20,16" SizeChanged="PageFrameSizeChanged">
-        <pages:HomePage x:Name="HomePage" Visibility="Collapsed"/>
+        <pages:HomePage x:Name="HomePage" MaxWidth="1152"/>
         <pages:ReportPage x:Name="Report" MaxWidth="1152" Visibility="Collapsed"/>
         <pages:DrillsPage x:Name="DrillsPage" Visibility="Collapsed"/>
         <pages:LibraryPage x:Name="LibraryPage" Visibility="Collapsed" EditTextRequested="LibraryEditText"/>
-        <Grid x:Name="PracticePage" MaxWidth="1152">
+        <Grid x:Name="PracticePage" MaxWidth="1152" Visibility="Collapsed">
           <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
           <Grid x:Name="ReaderColumn" VerticalAlignment="Top">
@@ -355,14 +355,7 @@
             <Button x:Name="PlayPair" Content="{DynamicResource Ui.PlayPair}" HorizontalAlignment="Left" Style="{StaticResource Primary}" Margin="0,13,0,0" Click="PairClick"/>
           </StackPanel>
         </StackPanel>
-        <StackPanel x:Name="HistoryPage" Visibility="Collapsed">
-          <DockPanel>
-            <Button x:Name="OpenCompare" DockPanel.Dock="Right" Content="{DynamicResource Ui.NavCompare}" Style="{StaticResource TintButton}" Click="CompareClick"/>
-            <TextBlock Text="{DynamicResource Ui.NavHistory}" Style="{StaticResource PageTitle}"/>
-          </DockPanel>
-          <TextBlock x:Name="HistoryCaption" Style="{StaticResource Caption}" Margin="0,5,0,14"/>
-          <StackPanel x:Name="HistoryRows"/>
-        </StackPanel>
+        <pages:ProgressPage x:Name="HistoryPage" MaxWidth="1152" Visibility="Collapsed"/>
       </Grid>
     </local:PracticeScrollViewer>
     <Border Grid.Row="2" x:Name="StatusBar" Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,1,0,0" Padding="20,6">

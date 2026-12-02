@@ -13,7 +13,8 @@ internal sealed class PassageReport
     internal static bool Available(Attempt? take) => take is { SentencePractice: null, Sections.Count: >= 2 };
     internal static bool IsWhole(AttemptSummary take) => take.SentencePractice == null && take.SentenceCount >= 2;
 
-    private static readonly HashSet<string> RpPhones = new(
+    internal const int RpVowelCount = 20;
+    internal static IReadOnlyList<string> RpPhones { get; } = Array.AsReadOnly(
         "iː ɪ e æ ɑː ɒ ɔː ʊ uː ʌ ɜː ə eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l ɹ j w".Split(' '));
 
     private static string? ExpectedPhone(Word word)

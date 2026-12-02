@@ -20,7 +20,9 @@ def window_starts(today, days):
 
 
 def _reliable_words(result):
-    words = result.get("words", ())
+    words = result.get("words") or ()
+    if not words:
+        return
     sections = result.get("sections")
     if not sections:
         if result.get("reliable"):
@@ -28,7 +30,7 @@ def _reliable_words(result):
         return
     indices = set()
     for section in sections:
-        if section.get("reliable"):
+        if section.get("reliable") and "firstWord" in section and "wordCount" in section:
             first = section["firstWord"]
             indices.update(range(first, first + section["wordCount"]))
     yield from (word for word in words if word.get("index") in indices)
@@ -62,7 +64,7 @@ def calculate_stats(results, days, now, local_date, *, earlier_days=()):
     today = local_date(now)
     current_start, previous_start = window_starts(today, days)
     dates = (current_start + i * DAY for i in range(days))
-    daily = {day: {"date": day.isoformat(), "attempts": 0, "seconds": 0.0} for day in dates}
+    daily = {day: {"date": day.isoformat(), "attempts": 0, "sentences": 0, "seconds": 0.0} for day in dates}
     active = set()
     current_totals, previous_totals = [], []
     occurrences, problems = Counter(), Counter()
@@ -83,6 +85,9 @@ def calculate_stats(results, days, now, local_date, *, earlier_days=()):
         if current:
             daily[day]["attempts"] += 1
             daily[day]["seconds"] += result.get("duration", 0)
+            sections = result.get("sections")
+            daily[day]["sentences"] += (sum(1 for section in sections if section.get("reliable"))
+                                         if sections else int(bool(result.get("reliable"))))
         total = (result.get("scores") or {}).get("total")
         if result.get("reliable") and total is not None and isfinite(total):
             (current_totals if current else previous_totals).append(total)
@@ -137,7 +142,8 @@ def calculate_stats(results, days, now, local_date, *, earlier_days=()):
                       "lastFlagged": last_flagged[text].isoformat(), "phone": common})
     for entry in daily.values():
         entry["seconds"] = round(entry["seconds"], 4)
-    practice = {"daily": list(daily.values()), "streak": _streak(active, today, previous_start, earlier_days),
+    practice = {"daily": list(daily.values()), "today": {key: daily[today][key] for key in ("attempts", "sentences")},
+                "streak": _streak(active, today, previous_start, earlier_days),
                 "attempts": sum(entry["attempts"] for entry in daily.values()),
                 "averageTotal": _average(current_totals), "previousAverageTotal": _average(previous_totals)}
     return {"generated": now.astimezone(timezone.utc).isoformat(), "days": days, "practice": practice,

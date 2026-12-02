@@ -14,7 +14,6 @@
   <data name="NavDrills" xml:space="preserve"><value>专项</value></data>
   <data name="NavProgress" xml:space="preserve"><value>进步</value></data>
   <data name="NavLibrary" xml:space="preserve"><value>文本库</value></data>
-  <data name="HomeDescription" xml:space="preserve"><value>在这里查看你的跟读练习概况。</value></data>
   <data name="DrillsDescription" xml:space="preserve"><value>在这里集中练习某项发音技巧。</value></data>
   <data name="LibraryDescription" xml:space="preserve"><value>在这里查找下一次跟读的文本。</value></data>
   <data name="ComingSoon" xml:space="preserve"><value>即将推出</value></data>
@@ -589,4 +588,102 @@
   <data name="ReportPhone_ɹ" xml:space="preserve"><value>英式 r 近音</value></data>
   <data name="ReportPhone_j" xml:space="preserve"><value>硬腭近音</value></data>
   <data name="ReportPhone_w" xml:space="preserve"><value>圆唇软腭近音</value></data>
+  <data name="ProgressWeek" xml:space="preserve"><value>近 7 天</value></data>
+  <data name="ProgressMonth" xml:space="preserve"><value>近 30 天</value></data>
+  <data name="ProgressYear" xml:space="preserve"><value>近一年</value></data>
+  <data name="ProgressAverage" xml:space="preserve"><value>平均分</value></data>
+  <data name="ProgressAttempts" xml:space="preserve"><value>练习次数</value></data>
+  <data name="ProgressRecordedMinutes" xml:space="preserve"><value>录音 {0:0.#} 分钟</value></data>
+  <data name="ProgressMastered" xml:space="preserve"><value>已掌握的音</value></data>
+  <data name="ProgressStreak" xml:space="preserve"><value>连续练习</value></data>
+  <data name="ProgressOneDay" xml:space="preserve"><value>{0} 天</value></data>
+  <data name="ProgressDays" xml:space="preserve"><value>{0} 天</value></data>
+  <data name="ProgressScoreChange" xml:space="preserve"><value>比前一时段 {0} 分</value></data>
+  <data name="ProgressAccuracyChange" xml:space="preserve"><value>比前一时段 {0} 个百分点</value></data>
+  <data name="ProgressMap" xml:space="preserve"><value>音素掌握地图</value></data>
+  <data name="ProgressConsonants" xml:space="preserve"><value>辅音 · 24 个</value></data>
+  <data name="ProgressVowels" xml:space="preserve"><value>元音 · 20 个</value></data>
+  <data name="ProgressBandMastered" xml:space="preserve"><value>已掌握 · 85% 及以上</value></data>
+  <data name="ProgressBandGood" xml:space="preserve"><value>良好 · 75–84%</value></data>
+  <data name="ProgressBandPractice" xml:space="preserve"><value>需练习 · 60–74%</value></data>
+  <data name="ProgressBandWeak" xml:space="preserve"><value>薄弱 · 低于 60%</value></data>
+  <data name="ProgressBandInsufficient" xml:space="preserve"><value>数据不足</value></data>
+  <data name="ProgressPhoneAccuracy" xml:space="preserve"><value>{0}，{1}，准确率 {2}</value></data>
+  <data name="ProgressPhoneInsufficient" xml:space="preserve"><value>{0}，{1}，数据不足</value></data>
+  <data name="ProgressNeedMoreHelp" xml:space="preserve"><value>数据不足，再练几次就能看到。</value></data>
+  <data name="ProgressSelected" xml:space="preserve"><value>已选中</value></data>
+  <data name="ProgressDetail" xml:space="preserve"><value>音素详情</value></data>
+  <data name="ProgressChoose" xml:space="preserve"><value>选中地图上的一个音素，查看它的详情。</value></data>
+  <data name="ProgressAccuracy" xml:space="preserve"><value>准确率 {0}</value></data>
+  <data name="ProgressSampleAccuracy" xml:space="preserve"><value>当前样本准确率 {0}</value></data>
+  <data name="ProgressNeedOccurrences" xml:space="preserve"><value>还需 {0} 次这个音的有效发音记录。</value></data>
+  <data name="ProgressHeard" xml:space="preserve"><value>常被读成</value></data>
+  <data name="ProgressWords" xml:space="preserve"><value>最近出错的词</value></data>
+  <data name="ProgressGoDrill" xml:space="preserve"><value>去专项练习</value></data>
+  <data name="ProgressTrend" xml:space="preserve"><value>平均分趋势</value></data>
+  <data name="ProgressDailyScore" xml:space="preserve"><value>每日平均分</value></data>
+  <data name="ProgressDailyMinutes" xml:space="preserve"><value>每日录音分钟数</value></data>
+  <data name="ProgressTrendTooFew" xml:space="preserve"><value>本时段有两天取得可靠评分后，就能看到趋势。</value></data>
+  <data name="ProgressTrendNeedsHistory" xml:space="preserve"><value>重新载入下方的练习记录即可查看趋势。</value></data>
+  <data name="ProgressTrendSummary" xml:space="preserve"><value>{0} 至 {1} · 有可靠评分的天数为 {2} 天</value></data>
+  <data name="ProgressTrendDay" xml:space="preserve"><value>{0:d} · 平均分 {1} · 录音 {2:0.#} 分钟</value></data>
+  <data name="ProgressRecords" xml:space="preserve"><value>练习记录</value></data>
+  <data name="ProgressOpen" xml:space="preserve"><value>打开</value></data>
+  <data name="ProgressOpenNamed" xml:space="preserve"><value>打开练习记录 · {0}</value></data>
+  <data name="ProgressLoading" xml:space="preserve"><value>正在读取练习统计…</value></data>
+  <data name="ProgressLoadingHistory" xml:space="preserve"><value>正在读取练习记录…</value></data>
+  <data name="ProgressStatsFailed" xml:space="preserve"><value>未能从本机引擎读取练习统计。</value></data>
+  <data name="ProgressHistoryFailed" xml:space="preserve"><value>未能从本机引擎读取练习记录。</value></data>
+  <data name="ProgressRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="ProgressEmpty" xml:space="preserve"><value>这段时间还没有录音。读一段原文，就能在这里查看进步。</value></data>
+  <data name="ProgressGoRead" xml:space="preserve"><value>去跟读</value></data>
+  <data name="HomeMorning" xml:space="preserve"><value>早上好</value></data>
+  <data name="HomeAfternoon" xml:space="preserve"><value>下午好</value></data>
+  <data name="HomeEvening" xml:space="preserve"><value>晚上好</value></data>
+  <data name="HomeRemaining" xml:space="preserve"><value>今天还差 {0} 完成目标。</value></data>
+  <data name="HomeOneSentence" xml:space="preserve"><value>{0} 句</value></data>
+  <data name="HomeSentences" xml:space="preserve"><value>{0} 句</value></data>
+  <data name="HomeGoalDone" xml:space="preserve"><value>今天的目标完成了。</value></data>
+  <data name="HomeStartHere" xml:space="preserve"><value>从这里开始</value></data>
+  <data name="HomeContinue" xml:space="preserve"><value>继续练习</value></data>
+  <data name="HomePosition" xml:space="preserve"><value>第 {0} / {1} 句</value></data>
+  <data name="HomeStartAction" xml:space="preserve"><value>开始跟读 · 空格</value></data>
+  <data name="HomeContinueAction" xml:space="preserve"><value>继续跟读 · 空格</value></data>
+  <data name="HomePlan" xml:space="preserve"><value>今日练习单</value></data>
+  <data name="HomeGoal" xml:space="preserve"><value>今日目标</value></data>
+  <data name="HomeGoalLabel" xml:space="preserve"><value>/ {0} 句 · 今日目标</value></data>
+  <data name="HomeAdjustGoal" xml:space="preserve"><value>调整目标</value></data>
+  <data name="HomeChooseGoal" xml:space="preserve"><value>每天要完成的可靠评分句数</value></data>
+  <data name="HomeSaveGoal" xml:space="preserve"><value>保存</value></data>
+  <data name="HomeDaySummary" xml:space="preserve"><value>{0:D} · 已完成 {1} / {2} 句 · 录音 {3} 次</value></data>
+  <data name="HomeStreakOne" xml:space="preserve"><value>已连续练习 {0} 天</value></data>
+  <data name="HomeStreak" xml:space="preserve"><value>已连续练习 {0} 天</value></data>
+  <data name="HomeWeak" xml:space="preserve"><value>最需要练的音</value></data>
+  <data name="HomeMap" xml:space="preserve"><value>音素地图 ›</value></data>
+  <data name="HomeWeakEmpty" xml:space="preserve"><value>再练几段就能看到你的弱项。</value></data>
+  <data name="HomeRecent" xml:space="preserve"><value>最近批改</value></data>
+  <data name="HomeRecentEmpty" xml:space="preserve"><value>完成第一次跟读后，就能在这里查看批改。</value></data>
+  <data name="HomePlanEmpty" xml:space="preserve"><value>今天没有新的推荐，可以从上方继续跟读。</value></data>
+  <data name="HomeFinishTitle" xml:space="preserve"><value>读完《{0}》</value></data>
+  <data name="HomeRetakeTitle" xml:space="preserve"><value>重练《{0}》第 {1} 句</value></data>
+  <data name="HomeNewTitle" xml:space="preserve"><value>读一段新文本 · {0}</value></data>
+  <data name="HomeLowPending" xml:space="preserve"><value>还有 {0} 句低于 80 分，另有 {1} 句待核对。</value></data>
+  <data name="HomeLow" xml:space="preserve"><value>还有 {0} 句低于 80 分。</value></data>
+  <data name="HomePending" xml:space="preserve"><value>还有 {0} 句待核对。</value></data>
+  <data name="HomeScoreWords" xml:space="preserve"><value>该句得分 {0:0.#}，重点词为 {1}。</value></data>
+  <data name="HomeScoreReason" xml:space="preserve"><value>该句得分 {0:0.#}，是近七天可靠评分最低的一句。</value></data>
+  <data name="HomeContains" xml:space="preserve"><value>含 {0} 个 /{1}/。</value></data>
+  <data name="HomeUnseen" xml:space="preserve"><value>这篇示例你还没有练过。</value></data>
+  <data name="HomeEstimate" xml:space="preserve"><value>预计 {0} 句</value></data>
+  <data name="HomeEstimateOne" xml:space="preserve"><value>预计 {0} 句</value></data>
+  <data name="HomeReadButton" xml:space="preserve"><value>跟读</value></data>
+  <data name="HomeRetakeButton" xml:space="preserve"><value>重练</value></data>
+  <data name="HomeChecked" xml:space="preserve"><value>今天已完成</value></data>
+  <data name="HomeUnchecked" xml:space="preserve"><value>待练习</value></data>
+  <data name="HomeDelta" xml:space="preserve"><value>{0} 个百分点</value></data>
+  <data name="HomeDrillTitle" xml:space="preserve"><value>/{0}/ 对比练习</value></data>
+  <data name="HomeDrillReason" xml:space="preserve"><value>这是近七天最需要练的音之一。</value></data>
+  <data name="HomeWordsTitle" xml:space="preserve"><value>复习易错词</value></data>
+  <data name="HomeLoading" xml:space="preserve"><value>正在读取今天的练习…</value></data>
+  <data name="HomeFailed" xml:space="preserve"><value>未能从本机引擎读取今日练习。</value></data>
 </root>

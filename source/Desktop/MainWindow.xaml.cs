@@ -43,13 +43,12 @@ public partial class MainWindow : Window
     private readonly Stopwatch activity = new();
     private readonly Preferences prefs;
     private List<AttemptSummary> history = [];
-    private int historyVisibleCount;
     private InferenceDevice? currentDevice;
     private Func<string>? statusMessage;
     private string reference;
     private Attempt? attempt, left, right;
     private int word = -1, compareWord = -1, pageRevision, compareRevision, playbackRevision;
-    private StudioPage page = StudioPage.Practice;
+    private StudioPage page = StudioPage.Home;
     private ProgressView progressView = ProgressView.History;
     private bool IsComparing => page == StudioPage.Progress && progressView == ProgressView.Compare;
     private Phase phase = Phase.Preparing;
@@ -91,7 +90,9 @@ public partial class MainWindow : Window
             button.Click += (_,_) => { SentenceBox.Text=phrase.Text; SentenceBox.CaretIndex=phrase.Text.Length; };
             ExampleChoices.Children.Add(button);
         }
+        ConnectHome();
         ConnectReport();
+        ConnectProgress();
         CompareNavigator.Step += MoveCompareSection;
         timer.Tick += TimerTick;
     }
@@ -131,7 +132,8 @@ public partial class MainWindow : Window
         ShowDevice(currentDevice);
         UpdateMicLabel();
         ConfigurePassage(word >= 0 || attempt == null ? word : null);
-        if (page == StudioPage.Progress && progressView == ProgressView.History) RenderHistory(Math.Max(35,historyVisibleCount));
+        if (page == StudioPage.Home) HomePage.RefreshLanguage();
+        if (IsProgressHistory) HistoryPage.RefreshLanguage();
         if (IsReport && attempt != null) Report.RefreshLanguage(ReportTitle(attempt));
         if (IsComparing)
         {
@@ -157,7 +159,10 @@ public partial class MainWindow : Window
         await Safely(async () => {
             try
             {
-                await Task.WhenAll(RefreshDevices(), LoadHistory(), LoadDevice());
+                var startupHistory = engine.History();
+                _ = RefreshHome(startupHistory);
+                await Task.WhenAll(RefreshDevices(), startupHistory, LoadDevice());
+                history = await startupHistory;
                 if (Guid.TryParse(prefs.PendingId,out var recovered) && !string.IsNullOrWhiteSpace(prefs.PendingReference))
                 {
                     string id=recovered.ToString();
@@ -199,7 +204,7 @@ public partial class MainWindow : Window
         VoiceBox.IsEnabled = idle;
         PlayExample.Content = practiceSections.Count>1 ? Tr("ExamplePassage") : Tr("ExampleSentence");
         ImportButton.IsEnabled = ChangeSentence.IsEnabled = MicrophoneMenu.IsEnabled = MicBox.IsEnabled = RefreshMic.IsEnabled = idle;
-        Navigation.IsEnabled = HistoryPage.IsEnabled = ComparePage.IsEnabled = LibraryPage.IsEnabled = Editor.IsEnabled = idle;
+        Navigation.IsEnabled = HomePage.IsEnabled = HistoryPage.IsEnabled = ComparePage.IsEnabled = LibraryPage.IsEnabled = Editor.IsEnabled = idle;
         CoachSettingsButton.IsEnabled = idle;
         UpdateAnalysisControls();
         PlayWord.IsEnabled = idle && SelectedWord()?.CanPlay == true;
@@ -278,13 +283,21 @@ public partial class MainWindow : Window
         Report.Visibility = IsReport ? Visibility.Visible : Visibility.Collapsed;
         if (!IsReport) Report.ClearAttempt();
         DrillsPage.Visibility = page == StudioPage.Drills ? Visibility.Visible : Visibility.Collapsed;
-        HistoryPage.Visibility = page == StudioPage.Progress && view == ProgressView.History ? Visibility.Visible : Visibility.Collapsed;
+        if (page == StudioPage.Drills) DrillsPage.TargetPhone = null;
+        HistoryPage.Visibility = IsProgressHistory ? Visibility.Visible : Visibility.Collapsed;
         ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = page == StudioPage.Library ? Visibility.Visible : Visibility.Collapsed;
         BodyScroll.ScrollToTop();
         ApplyPracticeScrolling();
         TrackFeedbackConnector();
         UpdateNavigation();
+        if (page == StudioPage.Home) _ = RefreshHome();
+        if (!IsProgressHistory) HistoryPage.ClearMapRequest();
+        if (IsProgressHistory)
+        {
+            _ = RefreshProgressHistory();
+            _ = RefreshProgressStats();
+        }
         return true;
     }
     private void UpdateNavigation()
@@ -298,17 +311,11 @@ public partial class MainWindow : Window
             AutomationProperties.SetItemStatus(button, active ? Tr("ActivePage") : "");
         }
     }
-    private async void NavigateClick(object sender, RoutedEventArgs e) => await Safely(async () => {
+    private void NavigateClick(object sender, RoutedEventArgs e)
+    {
         var destination = (StudioPage)((Button)sender).Tag;
-        if (!ShowPage(destination)) return;
-        if (destination == StudioPage.Progress)
-        {
-            if (!await LoadPageHistory()) return;
-            RenderHistory(35);
-            Message(() => Tr("HistoryStatus"));
-        }
-        else Message(() => Tr($"Nav{destination}"));
-    });
+        if (ShowPage(destination) && destination != StudioPage.Progress) Message(() => Tr($"Nav{destination}"));
+    }
     private void LibraryEditText(object sender, RoutedEventArgs e)
     {
         if (!ShowPage(StudioPage.Practice)) return;
@@ -804,6 +811,7 @@ public partial class MainWindow : Window
     private async void TimerTick(object? s, EventArgs e)
     {
         if (closing) return;
+        CheckHomeClock();
         if (phase==Phase.Recording && capture!=null)
         {
             MicMeter.Value=Math.Sqrt(capture.Level);
@@ -964,62 +972,6 @@ public partial class MainWindow : Window
         if (closing || revision != pageRevision) return false;
         history = rows;
         return true;
-    }
-    private void RenderHistory(int count)
-    {
-        HistoryRows.Children.Clear();
-        HistoryCaption.Text=history.Count==0 ? Tr("HistoryEmpty") : Tr("HistoryCount",history.Count);
-        HistoryBatch(0,count);
-    }
-    private void HistoryBatch(int offset,int count=35)
-    {
-        foreach (var row in history.Skip(offset).Take(count))
-        {
-            var content=new Grid();
-            content.ColumnDefinitions.Add(new ColumnDefinition {Width=new(1,GridUnitType.Star)});
-            content.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});
-            var text=new StackPanel();
-            var title = new TextBlock {Text=row.Reference, TextWrapping=TextWrapping.Wrap,
-                MaxHeight=52, TextTrimming=TextTrimming.CharacterEllipsis};
-            title.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Reading");
-            title.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Title");
-            text.Children.Add(title);
-            string coverage=row.SentenceCount>0 ? "  ·  " + Tr("ScoredCount",row.AssessedCount,row.SentenceCount) : "";
-            if (row.SentencePractice is { } origin) coverage+="  ·  "+Tr("RetakeNumber",origin.SectionIndex+1);
-            var detail = new TextBlock {Text=row.Created.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + "  ·  " + Tr("ShortSeconds",row.Duration) + coverage+"  ·  "+row.AccentLabel,
-                TextWrapping=TextWrapping.Wrap, Margin=new(0,4,0,0)};
-            detail.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
-            detail.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Meta");
-            text.Children.Add(detail);
-            content.Children.Add(text);
-            var score = new TextBlock { FontWeight=FontWeights.SemiBold };
-            double? value = row.Reliable ? row.Total : null;
-            string label = row.Reliable ? Tr(row.SentenceCount>0 ? "ReferenceScoreValue" : "OverallValue",ScoreText.First) : Tr("NeedsReview");
-            ScoreText.Render(score, label, value);
-            score.SetResourceReference(TextBlock.ForegroundProperty, ScoreText.Ink(value));
-            var badge = new Border {Child=score, CornerRadius=new(5), VerticalAlignment=VerticalAlignment.Center,
-                Margin=new(12,0,0,0), Padding=new(8,4,8,4)};
-            badge.SetResourceReference(Border.BackgroundProperty, ScoreText.Fill(value));
-            Grid.SetColumn(badge,1);content.Children.Add(badge);
-            var button=new Button {Content=content,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new(15,10,15,10),Margin=new(0,0,0,7)};
-            AutomationProperties.SetName(button, row.Reference + " " + row.Label);
-            button.Click+=async (_,_)=>await Safely(async ()=>{
-                if (phase != Phase.Idle) return;
-                int rev=++pageRevision;var item=await engine.Get(row.Id);if(closing || rev!=pageRevision) return;
-                phase=Phase.Preparing; Controls();
-                try { await OpenAttempt(item); }
-                finally { phase=Phase.Idle; Controls(); }
-                if (!closing && ShowPage(StudioPage.Practice)) Message(() => Tr("HistoryOpened",item.Engine));
-            });
-            HistoryRows.Children.Add(PassageReport.IsWhole(row) ? HistoryReportRow(row, button) : button);
-        }
-        historyVisibleCount = Math.Min(offset+count,history.Count);
-        if(historyVisibleCount<history.Count)
-        {
-            var more=new Button {Content=Tr("MoreHistory"),HorizontalAlignment=HorizontalAlignment.Left};
-            more.Click+=(_,_)=>{HistoryRows.Children.Remove(more);HistoryBatch(historyVisibleCount);};
-            HistoryRows.Children.Add(more);
-        }
     }
     private async void CompareClick(object s,RoutedEventArgs e) => await Safely(async () => {
         if (!ShowPage(StudioPage.Progress, ProgressView.Compare)) return;

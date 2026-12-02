@@ -178,6 +178,13 @@ internal sealed class Preferences
     public static Preferences Current { get; } = Read();
     public string UiLanguage { get; set; } = UiText.English;
     public string UiTheme { get; set; } = nameof(ThemeMode.System);
+    public HomePlan? DailyPlan { get; set; }
+    private int dailySentenceGoal = 20;
+    public int DailySentenceGoal
+    {
+        get => dailySentenceGoal;
+        set => dailySentenceGoal = (Math.Clamp(value, 5, 100) + 2) / 5 * 5;
+    }
     public string MicrophoneId { get; set; } = "";
     public string DemoVoiceId { get; set; } = DemoVoice.Default.Id;
     public string Reference { get; set; } = "I think it’s worth it.";

@@ -58,6 +58,27 @@ class StatisticsTests(unittest.TestCase):
         self.assertEqual(report["words"], [{"word":"keep", "seen":2, "flagged":1,
                                            "lastFlagged":"2026-12-01", "phone":"θ"}])
 
+    def test_daily_reliable_sentences_including_retake_across_local_midnight(self):
+        # 16:00 UTC is local midnight. A reliable section counts even if the passage total is pending.
+        passage = take(0, reliable=False, sections=[
+            {"firstWord": i, "wordCount": 1, "reliable": ok} for i, ok in enumerate((True, False, True))],
+            created="2026-12-01T16:05:00Z")
+        retake = take(0, sentencePractice={"sectionIndex": 1}, created="2026-12-01T16:30:00Z")
+        earlier = take(0, created="2026-12-01T15:59:59Z")
+        pending = take(0, reliable=False)
+        rows = [earlier, passage, retake, pending, take(0)]
+        practice = stats(*rows)["practice"]
+        self.assertEqual(practice["today"], {"attempts": 4, "sentences": 4})
+        self.assertEqual([row["sentences"] for row in practice["daily"]], [0, 0, 0, 0, 0, 1, 4])
+        short = calculate_stats(rows, 1, NOW, lambda stamp: stamp.astimezone(SG).date())["practice"]
+        self.assertEqual(short["today"], practice["today"])
+        self.assertEqual(stats(earlier)["practice"]["today"], {"attempts": 0, "sentences": 0})
+        self.assertEqual(stats(take(0, sections=[{"reliable": False}]))["practice"]["today"]["sentences"], 0)
+        # Older summaries can retain a reliable section without word alignment.
+        unaligned = stats(take(0, word(0, "Test", phone()), sections=[{"reliable": True}]))
+        self.assertEqual(unaligned["practice"]["today"]["sentences"], 1)
+        self.assertEqual(by_phone(unaligned)["θ"]["occurrences"], 0)
+
     def test_threshold_confusions_and_example_limits(self):
         phones = [phone(risk=.499, heard="x"), phone(risk=.5, heard=""), phone(risk=.5, heard="θ")]
         phones += [phone(risk=.5, heard=h) for h in "ssffzdtkb"]
