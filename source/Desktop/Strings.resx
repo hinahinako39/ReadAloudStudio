@@ -519,4 +519,74 @@
   <data name="FlaggedWords" xml:space="preserve"><value>Flagged words · {0}</value></data>
   <data name="FrequentSound" xml:space="preserve"><value>Most frequent target sound · /{0}/ ({1})</value></data>
   <data name="CurrentReadingLine" xml:space="preserve"><value>Current sentence</value></data>
+  <data name="PassageReport" xml:space="preserve"><value>Passage report</value></data>
+  <data name="PassageReportLink" xml:space="preserve"><value>Passage report →</value></data>
+  <data name="ReportShort" xml:space="preserve"><value>Report</value></data>
+  <data name="ReportBack" xml:space="preserve"><value>Back to the text</value></data>
+  <data name="ReportReread" xml:space="preserve"><value>Read the passage again</value></data>
+  <data name="ReportPractiseAgain" xml:space="preserve"><value>Practise this passage again</value></data>
+  <data name="ReportMetadata" xml:space="preserve"><value>{0} sentences  ·  {1}  ·  {2:g}</value></data>
+  <data name="ReportScore" xml:space="preserve"><value>Passage score</value></data>
+  <data name="ReportChange" xml:space="preserve"><value>{0} since last time</value></data>
+  <data name="ReportTrend" xml:space="preserve"><value>Last {0} reliable passage scores</value></data>
+  <data name="ReportTrendPoint" xml:space="preserve"><value>{0:g} · {1:0.#}</value></data>
+  <data name="ReportSentences" xml:space="preserve"><value>Sentence review</value></data>
+  <data name="ReportSounds" xml:space="preserve"><value>Sounds to practise</value></data>
+  <data name="ReportNext" xml:space="preserve"><value>Next steps</value></data>
+  <data name="ReportPlayMine" xml:space="preserve"><value>Play my recording of sentence {0}</value></data>
+  <data name="ReportPlayExample" xml:space="preserve"><value>Play the example for sentence {0}</value></data>
+  <data name="ReportNoRecordingRange" xml:space="preserve"><value>This sentence has no reliable playback range in your recording.</value></data>
+  <data name="ReportNoExampleRange" xml:space="preserve"><value>A recording range for this sentence is unavailable in the selected example.</value></data>
+  <data name="ReportFlaggedWords" xml:space="preserve"><value>Flagged words · {0}</value></data>
+  <data name="ReportNoFlags" xml:space="preserve"><value>No flagged words in the reliably scored sentences.</value></data>
+  <data name="ReportNoReliable" xml:space="preserve"><value>No sentence has a reliable score yet.</value></data>
+  <data name="ReportSoundCount" xml:space="preserve"><value>Occurrences: {0}</value></data>
+  <data name="ReportRetakeSentence" xml:space="preserve"><value>Practise sentence {0} again</value></data>
+  <data name="ReportReviewSentence" xml:space="preserve"><value>Review sentence {0}</value></data>
+  <data name="ReportDrill" xml:space="preserve"><value>Practise /{0}/ in Drills</value></data>
+  <data name="ReportDrillSoon" xml:space="preserve"><value>Opens Drills. Sound-specific practice is coming soon.</value></data>
+  <data name="ReportPhone_iː" xml:space="preserve"><value>Long vowel in fleece</value></data>
+  <data name="ReportPhone_ɪ" xml:space="preserve"><value>Short vowel in kit</value></data>
+  <data name="ReportPhone_e" xml:space="preserve"><value>Short vowel in dress</value></data>
+  <data name="ReportPhone_æ" xml:space="preserve"><value>Short vowel in trap</value></data>
+  <data name="ReportPhone_ɑː" xml:space="preserve"><value>Long vowel in palm</value></data>
+  <data name="ReportPhone_ɒ" xml:space="preserve"><value>Short vowel in lot</value></data>
+  <data name="ReportPhone_ɔː" xml:space="preserve"><value>Long vowel in thought</value></data>
+  <data name="ReportPhone_ʊ" xml:space="preserve"><value>Short vowel in foot</value></data>
+  <data name="ReportPhone_uː" xml:space="preserve"><value>Long vowel in goose</value></data>
+  <data name="ReportPhone_ʌ" xml:space="preserve"><value>Short vowel in strut</value></data>
+  <data name="ReportPhone_ɜː" xml:space="preserve"><value>Long vowel in nurse</value></data>
+  <data name="ReportPhone_ə" xml:space="preserve"><value>Schwa as in about</value></data>
+  <data name="ReportPhone_eɪ" xml:space="preserve"><value>Diphthong in face</value></data>
+  <data name="ReportPhone_aɪ" xml:space="preserve"><value>Diphthong in price</value></data>
+  <data name="ReportPhone_ɔɪ" xml:space="preserve"><value>Diphthong in choice</value></data>
+  <data name="ReportPhone_əʊ" xml:space="preserve"><value>Diphthong in goat</value></data>
+  <data name="ReportPhone_aʊ" xml:space="preserve"><value>Diphthong in mouth</value></data>
+  <data name="ReportPhone_ɪə" xml:space="preserve"><value>Diphthong in near</value></data>
+  <data name="ReportPhone_eə" xml:space="preserve"><value>Diphthong in square</value></data>
+  <data name="ReportPhone_ʊə" xml:space="preserve"><value>Diphthong in cure</value></data>
+  <data name="ReportPhone_p" xml:space="preserve"><value>Voiceless lip stop</value></data>
+  <data name="ReportPhone_b" xml:space="preserve"><value>Voiced lip stop</value></data>
+  <data name="ReportPhone_t" xml:space="preserve"><value>Voiceless alveolar stop</value></data>
+  <data name="ReportPhone_d" xml:space="preserve"><value>Voiced alveolar stop</value></data>
+  <data name="ReportPhone_k" xml:space="preserve"><value>Voiceless velar stop</value></data>
+  <data name="ReportPhone_ɡ" xml:space="preserve"><value>Voiced velar stop</value></data>
+  <data name="ReportPhone_f" xml:space="preserve"><value>Voiceless lip–teeth fricative</value></data>
+  <data name="ReportPhone_v" xml:space="preserve"><value>Voiced lip–teeth fricative</value></data>
+  <data name="ReportPhone_θ" xml:space="preserve"><value>Voiceless th as in think</value></data>
+  <data name="ReportPhone_ð" xml:space="preserve"><value>Voiced th as in this</value></data>
+  <data name="ReportPhone_s" xml:space="preserve"><value>Voiceless s as in sip</value></data>
+  <data name="ReportPhone_z" xml:space="preserve"><value>Voiced z as in zip</value></data>
+  <data name="ReportPhone_ʃ" xml:space="preserve"><value>Sh sound as in ship</value></data>
+  <data name="ReportPhone_ʒ" xml:space="preserve"><value>Voiced sound in vision</value></data>
+  <data name="ReportPhone_h" xml:space="preserve"><value>Breathy h as in hat</value></data>
+  <data name="ReportPhone_tʃ" xml:space="preserve"><value>Ch sound as in chin</value></data>
+  <data name="ReportPhone_dʒ" xml:space="preserve"><value>J sound as in jam</value></data>
+  <data name="ReportPhone_m" xml:space="preserve"><value>Lip nasal as in map</value></data>
+  <data name="ReportPhone_n" xml:space="preserve"><value>Alveolar nasal as in net</value></data>
+  <data name="ReportPhone_ŋ" xml:space="preserve"><value>Ng sound as in sing</value></data>
+  <data name="ReportPhone_l" xml:space="preserve"><value>L sound as in light</value></data>
+  <data name="ReportPhone_ɹ" xml:space="preserve"><value>British r as in red</value></data>
+  <data name="ReportPhone_j" xml:space="preserve"><value>Y sound as in yes</value></data>
+  <data name="ReportPhone_w" xml:space="preserve"><value>W sound as in wet</value></data>
 </root>

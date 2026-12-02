@@ -40,7 +40,7 @@ public partial class MainWindow
 
     private void ApplyPracticeScrolling()
     {
-        BodyScroll.VerticalScrollBarVisibility = page == StudioPage.Practice && widePractice ?
+        BodyScroll.VerticalScrollBarVisibility = IsTextbook && widePractice ?
             ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
         EditorScroll.VerticalScrollBarVisibility = PaperScroll.VerticalScrollBarVisibility = MarginScroll.VerticalScrollBarVisibility =
             widePractice ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
@@ -58,7 +58,7 @@ public partial class MainWindow
         MoreButton.ContextMenu.IsOpen = false;
         Dispatcher.BeginInvoke(DispatcherPriority.Input,new Action(() =>
         {
-            if (page == StudioPage.Practice && phase == Phase.Idle && MoreButton.IsVisible) MicSettings.IsOpen = true;
+            if (IsTextbook && phase == Phase.Idle && MoreButton.IsVisible) MicSettings.IsOpen = true;
         }));
     }
     private void MicrophoneOpened(object? sender, EventArgs e) => MicBox.Focus();
@@ -72,7 +72,7 @@ public partial class MainWindow
 
     private void PracticeKeyDown(object sender, KeyEventArgs e)
     {
-        if (page != StudioPage.Practice || Keyboard.Modifiers != ModifierKeys.None || Editor.IsKeyboardFocusWithin ||
+        if (!IsTextbook || Keyboard.Modifiers != ModifierKeys.None || Editor.IsKeyboardFocusWithin ||
             VoiceBox.IsKeyboardFocusWithin || MicSettings.IsOpen || MoreButton.ContextMenu.IsOpen ||
             Keyboard.FocusedElement is TextBoxBase or ComboBox) return;
 
@@ -202,7 +202,7 @@ public partial class MainWindow
         PhoneticText.Render(IssueSound,common == null ? "" : Tr("FrequentSound",common.Key!,common.Count()));
     }
 
-    private void RenderWords()
+    private void RenderWords(bool highlightFirst)
     {
         if (paperLines.Count == 0) return;
         if (activeLine != sectionIndex)
@@ -240,7 +240,8 @@ public partial class MainWindow
             RequestPaperPosition();
         }
         ShowReaderHint();
-        HighlightReader(word >= 0 ? word : paperLines[activeLine].Section.FirstWord, false);
+        if (word >= 0 || highlightFirst) HighlightReader(word >= 0 ? word : paperLines[activeLine].Section.FirstWord, false);
+        else { StyleReaderWord(highlighted, false); highlighted = -1; }
     }
 
     private TextBlock ActiveSentence(PaperLine line)
@@ -323,7 +324,7 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(() =>
         {
             scrollPending=false;
-            if (page!=StudioPage.Practice || activeLine<0 || closing) return;
+            if (!IsTextbook || activeLine<0 || closing) return;
             var scroll = widePractice ? PaperScroll : BodyScroll;
             var row=paperLines[activeLine].Row;
             if (!row.IsArrangeValid || scroll.ViewportHeight<=0) return;

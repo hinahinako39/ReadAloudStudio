@@ -40,7 +40,7 @@ public partial class MainWindow
 
     private void RefreshAnalysis()
     {
-        if (page != StudioPage.Practice) return;
+        if (!IsTextbook) return;
         var provider = coachSettings.CurrentProvider;
         var profile = provider == null ? null : coachSettings.Profiles.GetValueOrDefault(provider.Id);
         var key = attempt == null ? null : new AnalysisKey(attempt,CurrentSection?.Index ?? -1,LanguageCode,

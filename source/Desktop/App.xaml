@@ -138,6 +138,7 @@
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>
+      <Geometry x:Key="PaperScoreRing">M .02,.49 C .005,.20 .22,.03 .52,.025 C .79,-.005 .98,.18 .97,.45 C 1.015,.73 .84,.94 .56,.96 C .26,1.00 .045,.85 .02,.49 Z</Geometry>
       <Geometry x:Key="PaperScoreCheck">M1,6.4 C2.3,7.2 3.3,8.8 4.2,10.1 Q7.4,4.6 12,1.1</Geometry>
       <Style x:Key="PaperWord" TargetType="local:PaperWordButton" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="FontFamily" Value="{DynamicResource Font.Reading}"/>

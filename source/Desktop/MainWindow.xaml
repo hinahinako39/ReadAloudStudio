@@ -43,6 +43,7 @@
     <local:PracticeScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <Grid x:Name="PageFrame" Margin="20,16" SizeChanged="PageFrameSizeChanged">
         <pages:HomePage x:Name="HomePage" Visibility="Collapsed"/>
+        <pages:ReportPage x:Name="Report" MaxWidth="1152" Visibility="Collapsed"/>
         <pages:DrillsPage x:Name="DrillsPage" Visibility="Collapsed"/>
         <pages:LibraryPage x:Name="LibraryPage" Visibility="Collapsed" EditTextRequested="LibraryEditText"/>
         <Grid x:Name="PracticePage" MaxWidth="1152">
@@ -93,7 +94,14 @@
                     <TextBlock x:Name="PaperPageNumber" DockPanel.Dock="Right" FontFamily="{DynamicResource Font.Reading}" FontStyle="Italic"
                                Foreground="{DynamicResource Text.Secondary}" Margin="12,0,0,0" Visibility="Collapsed"/>
                     <StackPanel>
-                      <TextBlock x:Name="PassageSummary" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                      <WrapPanel>
+                        <TextBlock x:Name="PassageSummary" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                        <TextBlock x:Name="ReportLinkHost" Padding="4,3" Visibility="Collapsed">
+                          <Hyperlink x:Name="ReportLink" Foreground="{DynamicResource Brand.Primary}" Click="ReportLinkClick">
+                            <Run Text="{DynamicResource Ui.PassageReportLink}"/>
+                          </Hyperlink>
+                        </TextBlock>
+                      </WrapPanel>
                       <WrapPanel>
                         <TextBlock x:Name="PronunciationLegend" Style="{StaticResource Caption}" Margin="0,0,8,0" Padding="3,0,3,5"
                                    Foreground="{DynamicResource Feedback.Error}" TextDecorations="{DynamicResource PaperLegendUnderline}" Visibility="Collapsed"/>
@@ -181,7 +189,7 @@
                       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Text="{DynamicResource Ui.Total}" Foreground="{DynamicResource Text.Primary}" HorizontalAlignment="Center" FontSize="{DynamicResource FontSize.Caption}"/>
                         <Grid>
-                          <Path x:Name="TotalRing" Data="M .02,.49 C .005,.20 .22,.03 .52,.025 C .79,-.005 .98,.18 .97,.45 C 1.015,.73 .84,.94 .56,.96 C .26,1.00 .045,.85 .02,.49 Z"
+                          <Path x:Name="TotalRing" Data="{StaticResource PaperScoreRing}"
                                 Stretch="Fill" Stroke="{Binding Foreground, ElementName=Total}" StrokeThickness="2.25" StrokeLineJoin="Round"
                                 Margin="-6,1,-6,0" IsHitTestVisible="False" Focusable="False"/>
                           <TextBlock x:Name="Total" Style="{StaticResource ScoreNumber}" FontSize="{DynamicResource FontSize.Total}" HorizontalAlignment="Center"/>

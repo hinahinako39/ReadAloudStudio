@@ -95,6 +95,20 @@ practice.daily 从早到晚逐日返回 date、attempts、seconds，空白日补
 每个音素的 confusions（heard、count）和 words（word、count）各列前五，分别按混淆次数和该词中该音素的问题次数排序，同次数按文字排序。顶层 words 列出当前窗口内所有被标记过的小写原词。seen 包括读对的次数。flagged 按词出现计数，一次出现即使有多个问题音也只计一次。词自身有 flagged 标记，或有达到阈值且 heard 不同的候选音时计入。lastFlagged 是最近标记的本地日期，phone 为最常出问题的目标音，缺少音素证据时为 null。词表按标记次数、最近日期、拼写排序。
 统计从与历史共用的生效版本查询中读取本窗和前窗内的评测。若连续练习延伸到更早日期，仅用 created 索引核对该日是否有录音。各天数的结果缓存在内存中。练习总数、最新 created、重评版本数或最新 assessedAt 变化时重新计算，跨本地午夜或时区变化时重新划窗。进程可以直接响应统计请求，首次设备查询或语音推理时才初始化共享的推理运行时。
 
+本段报告
+跟读纸面页脚的“本段报告 →”和进步页整段记录旁的“报告”打开同一个子视图。对象是已保存且至少有两个分句的整段评测，包含全部待核对的评测。单句练习与单句重练沿用课本页。评测成功后页脚入口高亮五秒，进入报告或更换练习即清除。录音、评测和准备期间沿用导航锁定。
+报告使用 BodyScroll。宽度达到 872 个布局单位时，左栏放总分和逐句回顾，右栏放问题音与下一步，两栏约为 3:2，最大总宽 1152。窄窗口顺序堆叠。总分区是本页唯一的 PaperCard。自带范例使用范例名称，其他文本用首句的首行作标题。日期按本机时区及当前界面语言显示。
+本次整段的总分、准确度、流利度和韵律直接取可靠评测的 scores.total、accuracy、fluency、prosodic。通过 /history 的 sentenceKey、原录音时间和整段标记查找更早的同文本可靠记录，排除本次录音及单句重练。上一条记录的详细分项来自 /attempt/{id}。变化保留到十分位。缺少有效对照值时隐藏该项变化。折线按时间先后画最近至多六个可靠总分，80 分处为虚线，有两个数据点才显示。查看旧报告时只使用截至该次练习的数据。
+逐句回顾与课本页共用问题词波浪线、漏读删除线、Caveat 页边分数与手绘对勾。待核对的分句显示问号，悬停可读原因。耳机播放这次录音的分句区间，扬声器按该篇当前范读来源播放对应分句。返回原文保留句、词位置，点句子可定位到该句，再读本段清除旧评分与选词，已保存的历史仍可打开。
+问题音只取可靠分句范围内 NeedsReview 的词，每个词按其 Candidate.Expected 计一次，按次数降序取前五，例词去重。44 个 RP 音素的双语名称保存在两个 Strings 资源文件的 ReportPhone_* 项中。仅有漏读或其他标记而无可识别候选音时显示标记词列表。下一步进入最低分可靠句的现有重练流程，所有句子待核对时改为查看首个待核对句。音素专项按钮目前打开专项占位页。报告本身只读现有评测与历史，不请求讲解模型。
+
+报告数字按引擎保存的十分位显示，整数省略小数。80 分阈值和颜色直接使用未取整的分数。折线纵轴标出上下限，随这组历史分数调整，同时保留 80 分参照。
+
+本次改动文件
+source/Desktop/Pages/ReportPage.xaml、ReportPage.xaml.cs 定义报告版面、渲染与交互。source/Desktop/PassageReport.cs 汇总本段数据及同文本历史。source/Desktop/MainWindow.Report.cs 对接报告入口、返回、播放和重练。
+source/Desktop/MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Textbook.cs、MainWindow.Analysis.cs 负责页脚入口、进步页记录、跟读子视图、滚动及页面切换。source/Desktop/App.xaml、MainWindow.Annotations.cs 共享手绘圈与页边分数。MainWindow.Examples.cs、MainWindow.SentencePractice.cs 提供共用的分句范读和重练入口。
+source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名称。source/开发说明.txt 记录上述口径与操作。
+
 单句重练与范读
 单句重练复用 POST /assess。请求可包含 sentencePractice，其中 passage 是全文，sectionIndex 是从零开始的句子位置，parentId 是可选的整段练习 ID。服务校验句子与位置，再将这次独立录音和评分写入 attempts。历史、按英式重评和中断重试均保留这一关联。
 导入范读时，桌面将 WAV 转为 16 kHz 单声道 PCM，放在 example-drafts，再向 /examples/import 提交 id、reference 和 name。服务使用本地 ASR 时间戳匹配原文，确认的分句和词才有可播放的范围。导入成功的范读位于 examples 目录，元数据写入 example_tracks。/examples 接受原文并返回该篇的范读。/examples/timing 接受 reference、sampleRate 和以 Base64 编码的单声道 16 位 pcm，为内置声音生成的整句音频返回词时间。

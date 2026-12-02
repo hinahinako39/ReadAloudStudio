@@ -23,6 +23,10 @@ public enum StudioPage { Home, Practice, Drills, Progress, Library }
 public partial class MainWindow : Window
 {
     private enum ProgressView { History, Compare }
+    private enum PracticeView { Textbook, Report }
+    private PracticeView practiceView;
+    private bool IsTextbook => page == StudioPage.Practice && practiceView == PracticeView.Textbook;
+    private bool IsReport => page == StudioPage.Practice && practiceView == PracticeView.Report;
     private enum Phase { Preparing, Idle, OpeningMic, Recording, Assessing, AligningExample }
     private static readonly Regex Tokens = new(@"[A-Za-z0-9]+(?:['’‘ʼ＇][A-Za-z0-9]+)*", RegexOptions.Compiled);
     private static readonly (string Text, string File, string TitleKey)[] Examples = [
@@ -87,10 +91,11 @@ public partial class MainWindow : Window
             button.Click += (_,_) => { SentenceBox.Text=phrase.Text; SentenceBox.CaretIndex=phrase.Text.Length; };
             ExampleChoices.Children.Add(button);
         }
+        ConnectReport();
         CompareNavigator.Step += MoveCompareSection;
         timer.Tick += TimerTick;
     }
-    private static string SentenceKey(string phrase) =>
+    internal static string SentenceKey(string phrase) =>
         string.Join(" ", Tokens.Matches(phrase).Select(x => x.Value.Replace('’','\'').Replace('‘','\'').Replace('ʼ','\'').Replace('＇','\'').ToLowerInvariant()));
     private DemoVoice SelectedVoice => VoiceBox.SelectedItem as DemoVoice ?? DemoVoice.Default;
     private void VoiceChanged(object sender, SelectionChangedEventArgs e)
@@ -125,8 +130,9 @@ public partial class MainWindow : Window
         RefreshModelLabel();
         ShowDevice(currentDevice);
         UpdateMicLabel();
-        ConfigurePassage(word >= 0 ? word : null);
+        ConfigurePassage(word >= 0 || attempt == null ? word : null);
         if (page == StudioPage.Progress && progressView == ProgressView.History) RenderHistory(Math.Max(35,historyVisibleCount));
+        if (IsReport && attempt != null) Report.RefreshLanguage(ReportTitle(attempt));
         if (IsComparing)
         {
             UpdateCompareNotice();
@@ -199,6 +205,9 @@ public partial class MainWindow : Window
         PlayWord.IsEnabled = idle && SelectedWord()?.CanPlay == true;
         UpdateExampleControls(idle);
         UpdateSentenceControls(idle);
+        ReportLink.IsEnabled = Report.IsEnabled = idle;
+        ShowReportHighlight();
+        if (IsReport) Report.UpdateExampleButtons(CanPlayReportExample);
         PlayExtra.IsEnabled = idle;
         RescoreBritish.Visibility = attempt is { BritishReference: false } ? Visibility.Visible : Visibility.Collapsed;
         RescoreBritish.IsEnabled = idle;
@@ -251,17 +260,23 @@ public partial class MainWindow : Window
             details += " · " + device.Name;
         DeviceLabel.ToolTip = string.IsNullOrWhiteSpace(device.Note) ? details : details + Environment.NewLine + Diagnostic(device.Note);
     }
-    private bool ShowPage(StudioPage destination, ProgressView view = ProgressView.History)
+    private bool ShowPage(StudioPage destination, ProgressView view = ProgressView.History) =>
+        SwitchPage(destination, view, PracticeView.Textbook);
+
+    private bool SwitchPage(StudioPage destination, ProgressView view, PracticeView practice)
     {
         if (phase != Phase.Idle) return false;
         StopAudio();
         pageRevision++; compareRevision++;
         page = destination;
         progressView = view;
-        if (page != StudioPage.Practice) { CancelAnalysis(); analysisKey=null; }
+        practiceView = practice;
+        if (!IsTextbook) { CancelAnalysis(); analysisKey=null; }
         else RefreshAnalysis();
         HomePage.Visibility = page == StudioPage.Home ? Visibility.Visible : Visibility.Collapsed;
-        PracticePage.Visibility = page == StudioPage.Practice ? Visibility.Visible : Visibility.Collapsed;
+        PracticePage.Visibility = IsTextbook ? Visibility.Visible : Visibility.Collapsed;
+        Report.Visibility = IsReport ? Visibility.Visible : Visibility.Collapsed;
+        if (!IsReport) Report.ClearAttempt();
         DrillsPage.Visibility = page == StudioPage.Drills ? Visibility.Visible : Visibility.Collapsed;
         HistoryPage.Visibility = page == StudioPage.Progress && view == ProgressView.History ? Visibility.Visible : Visibility.Collapsed;
         ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
@@ -403,6 +418,7 @@ public partial class MainWindow : Window
     private ReadingSection? CurrentSection => practiceSections.ElementAtOrDefault(sectionIndex);
     private void RenderAttempt(Attempt? result, int position=0, int? selectedWord=null)
     {
+        if (attempt != result) ClearReportHighlight();
         attempt = result;
         if (result != null) reference = result.Reference;
         string owner=ExampleReference;
@@ -443,7 +459,7 @@ public partial class MainWindow : Window
             if (matched >= 0) sectionIndex = matched;
         }
         sectionIndex=Math.Clamp(sectionIndex,0,Math.Max(0,practiceSections.Count-1));
-        if (selectedWord is int selected && (PracticeWords?.ElementAtOrDefault(selected)==null || CurrentSection?.Contains(selected)==false))
+        if (selectedWord is int selected && selected >= 0 && (PracticeWords?.ElementAtOrDefault(selected)==null || CurrentSection?.Contains(selected)==false))
             selectedWord=null;
         bool passage=practiceSections.Count>0;
         OriginalSound.Visibility=TranscriptCard.Visibility=result==null ? Visibility.Collapsed : Visibility.Visible;
@@ -454,6 +470,7 @@ public partial class MainWindow : Window
             (result.Reliable ? Tr("PassageScoreValue",ScoreText.First) : Tr("PassageReview")) : "";
         ScoreText.Render(PassageSummary, summary, ScoreText.Value(result?.Scores));
         PassageSummary.ToolTip=result?.Reliable==true ? Tr("WeightedHelp") : Reasons(result?.Reasons ?? []);
+        ReportLinkHost.Visibility = PassageReport.Available(result) ? Visibility.Visible : Visibility.Collapsed;
         FullText.Text=passage && result!=null ? (result.Transcript.Length>0 ? result.Transcript : Tr("NoSpeech"))+
             (result.TextDiff.Count>0 ? Environment.NewLine+string.Join("  ·  ",result.TextDiff.Select(Diagnostic)) : "") : "";
         BuildPaper();
@@ -485,12 +502,20 @@ public partial class MainWindow : Window
             int selected = word;
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(() =>
             {
-                if (page == StudioPage.Practice && phase == Phase.Idle && selected == word) FeedbackCard.BringIntoView();
+                if (IsTextbook && phase == Phase.Idle && selected == word) FeedbackCard.BringIntoView();
             }));
         }
         else FeedbackCard.BringIntoView();
     }
-    private Span BuildPreviewSentence(ReadingSection section, int index)
+    private Span BuildPreviewSentence(ReadingSection section, int index) =>
+        AnnotatedSentence(attempt, section, index, selected =>
+        {
+            if (selected is int position) OpenPreviewWord(index, position);
+            else SelectSection(index);
+        }, item => markedPreviewWords.Add(item.Index, item));
+
+    internal static Span AnnotatedSentence(Attempt? attempt, ReadingSection section, int index,
+        Action<int?> select, Action<Word>? register = null)
     {
         var span=new Span();
         string text=section.Reference;
@@ -503,7 +528,7 @@ public partial class MainWindow : Window
             var link=new Hyperlink(new Run(content)) { TextDecorations=review ? TextDecorations.Underline : null, ToolTip=sentenceLabel };
             link.SetBinding(TextElement.ForegroundProperty,new Binding(nameof(Span.Foreground)) {Source=span});
             AutomationProperties.SetName(link,sentenceLabel+" · "+content.Trim());
-            link.Click+=(_,_)=>SelectSection(index);
+            link.Click+=(_,_)=>select(null);
             span.Inlines.Add(link);
         }
 
@@ -528,10 +553,10 @@ public partial class MainWindow : Window
                 AutomationProperties.SetHelpText(link,hint);
                 if (section.Reliable && (item.CanPlay || item.Missing))
                 {
-                    link.Click+=(_,_)=>OpenPreviewWord(index,position);
-                    markedPreviewWords.Add(position,item);
+                    link.Click+=(_,_)=>select(position);
+                    register?.Invoke(item);
                 }
-                else link.Click+=(_,_)=>SelectSection(index);
+                else link.Click+=(_,_)=>select(null);
                 span.Inlines.Add(link);
                 cursor=token.Index+token.Length;
             }
@@ -602,7 +627,7 @@ public partial class MainWindow : Window
         PauseSummary.Visibility = PauseSummary.Text.Length>0 ? Visibility.Visible : Visibility.Collapsed;
         PlayExtra.Visibility = extra?.Any(x=>x.End>x.Start)==true ? Visibility.Visible : Visibility.Collapsed;
         RefreshAnalysis();
-        RenderWords(); RenderFocus(); DrawWave(); Controls();
+        RenderWords(selectedWord != -1); RenderFocus(); DrawWave(); Controls();
     }
     private static string PauseDescription(Attempt result, ReadingSection? section, List<Word> words)
     {
@@ -829,6 +854,7 @@ public partial class MainWindow : Window
             var result=await engine.Rescore(original.Id);
             if (closing) return;
             RenderAttempt(result,position,selected);
+            HighlightReportLink(result);
             if (result.Device?.Kind=="mixed") await LoadDevice(); else ShowDevice(result.Device);
             await LoadHistory();
             Message(() => Tr("RescoreDone"));
@@ -847,6 +873,7 @@ public partial class MainWindow : Window
             if (closing) return;
             int? focus=pendingFocus;
             ClearPending(); SavePrefs(); RenderAttempt(result,0,focus);
+            HighlightReportLink(result);
             if(result.Device?.Kind=="mixed") await LoadDevice(); else ShowDevice(result.Device);
             await LoadHistory();
             Message(() => result.Reliable ? Tr("SavedScore") : Tr("SavedTake",Reasons(result.Reasons)));
@@ -984,7 +1011,7 @@ public partial class MainWindow : Window
                 finally { phase=Phase.Idle; Controls(); }
                 if (!closing && ShowPage(StudioPage.Practice)) Message(() => Tr("HistoryOpened",item.Engine));
             });
-            HistoryRows.Children.Add(button);
+            HistoryRows.Children.Add(PassageReport.IsWhole(row) ? HistoryReportRow(row, button) : button);
         }
         historyVisibleCount = Math.Min(offset+count,history.Count);
         if(historyVisibleCount<history.Count)

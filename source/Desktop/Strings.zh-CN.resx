@@ -519,4 +519,74 @@
   <data name="FlaggedWords" xml:space="preserve"><value>标记词数 · {0}</value></data>
   <data name="FrequentSound" xml:space="preserve"><value>最常见的问题音 · /{0}/（{1} 次）</value></data>
   <data name="CurrentReadingLine" xml:space="preserve"><value>当前句</value></data>
+  <data name="PassageReport" xml:space="preserve"><value>本段报告</value></data>
+  <data name="PassageReportLink" xml:space="preserve"><value>本段报告 →</value></data>
+  <data name="ReportShort" xml:space="preserve"><value>报告</value></data>
+  <data name="ReportBack" xml:space="preserve"><value>返回原文</value></data>
+  <data name="ReportReread" xml:space="preserve"><value>再读一遍本段</value></data>
+  <data name="ReportPractiseAgain" xml:space="preserve"><value>再练一遍本段</value></data>
+  <data name="ReportMetadata" xml:space="preserve"><value>{0} 句  ·  录音 {1}  ·  {2:g}</value></data>
+  <data name="ReportScore" xml:space="preserve"><value>本段总分</value></data>
+  <data name="ReportChange" xml:space="preserve"><value>比上次 {0}</value></data>
+  <data name="ReportTrend" xml:space="preserve"><value>最近 {0} 次可靠的整段得分</value></data>
+  <data name="ReportTrendPoint" xml:space="preserve"><value>{0:g} · {1:0.#} 分</value></data>
+  <data name="ReportSentences" xml:space="preserve"><value>逐句回顾</value></data>
+  <data name="ReportSounds" xml:space="preserve"><value>本段问题音</value></data>
+  <data name="ReportNext" xml:space="preserve"><value>下一步</value></data>
+  <data name="ReportPlayMine" xml:space="preserve"><value>播放我读的第 {0} 句</value></data>
+  <data name="ReportPlayExample" xml:space="preserve"><value>播放第 {0} 句的示范</value></data>
+  <data name="ReportNoRecordingRange" xml:space="preserve"><value>未能在你的录音中可靠定位这一句。</value></data>
+  <data name="ReportNoExampleRange" xml:space="preserve"><value>当前示范暂无可播放的分句区间。</value></data>
+  <data name="ReportFlaggedWords" xml:space="preserve"><value>被标记的词 · {0}</value></data>
+  <data name="ReportNoFlags" xml:space="preserve"><value>可靠评分的分句中没有被标记的词。</value></data>
+  <data name="ReportNoReliable" xml:space="preserve"><value>本次练习的分句都待核对。</value></data>
+  <data name="ReportSoundCount" xml:space="preserve"><value>出现 {0} 次</value></data>
+  <data name="ReportRetakeSentence" xml:space="preserve"><value>重练第 {0} 句</value></data>
+  <data name="ReportReviewSentence" xml:space="preserve"><value>查看待核对的第 {0} 句</value></data>
+  <data name="ReportDrill" xml:space="preserve"><value>/{0}/ 专项练习</value></data>
+  <data name="ReportDrillSoon" xml:space="preserve"><value>前往专项页。针对这个音的练习即将推出。</value></data>
+  <data name="ReportPhone_iː" xml:space="preserve"><value>长元音（如 fleece）</value></data>
+  <data name="ReportPhone_ɪ" xml:space="preserve"><value>短元音（如 kit）</value></data>
+  <data name="ReportPhone_e" xml:space="preserve"><value>短元音（如 dress）</value></data>
+  <data name="ReportPhone_æ" xml:space="preserve"><value>短元音（如 trap）</value></data>
+  <data name="ReportPhone_ɑː" xml:space="preserve"><value>长元音（如 palm）</value></data>
+  <data name="ReportPhone_ɒ" xml:space="preserve"><value>短元音（如 lot）</value></data>
+  <data name="ReportPhone_ɔː" xml:space="preserve"><value>长元音（如 thought）</value></data>
+  <data name="ReportPhone_ʊ" xml:space="preserve"><value>短元音（如 foot）</value></data>
+  <data name="ReportPhone_uː" xml:space="preserve"><value>长元音（如 goose）</value></data>
+  <data name="ReportPhone_ʌ" xml:space="preserve"><value>短元音（如 strut）</value></data>
+  <data name="ReportPhone_ɜː" xml:space="preserve"><value>长元音（如 nurse）</value></data>
+  <data name="ReportPhone_ə" xml:space="preserve"><value>轻读央元音（如 about）</value></data>
+  <data name="ReportPhone_eɪ" xml:space="preserve"><value>双元音（如 face）</value></data>
+  <data name="ReportPhone_aɪ" xml:space="preserve"><value>双元音（如 price）</value></data>
+  <data name="ReportPhone_ɔɪ" xml:space="preserve"><value>双元音（如 choice）</value></data>
+  <data name="ReportPhone_əʊ" xml:space="preserve"><value>双元音（如 goat）</value></data>
+  <data name="ReportPhone_aʊ" xml:space="preserve"><value>双元音（如 mouth）</value></data>
+  <data name="ReportPhone_ɪə" xml:space="preserve"><value>双元音（如 near）</value></data>
+  <data name="ReportPhone_eə" xml:space="preserve"><value>双元音（如 square）</value></data>
+  <data name="ReportPhone_ʊə" xml:space="preserve"><value>双元音（如 cure）</value></data>
+  <data name="ReportPhone_p" xml:space="preserve"><value>双唇清塞音</value></data>
+  <data name="ReportPhone_b" xml:space="preserve"><value>双唇浊塞音</value></data>
+  <data name="ReportPhone_t" xml:space="preserve"><value>齿龈清塞音</value></data>
+  <data name="ReportPhone_d" xml:space="preserve"><value>齿龈浊塞音</value></data>
+  <data name="ReportPhone_k" xml:space="preserve"><value>软腭清塞音</value></data>
+  <data name="ReportPhone_ɡ" xml:space="preserve"><value>软腭浊塞音</value></data>
+  <data name="ReportPhone_f" xml:space="preserve"><value>唇齿清擦音</value></data>
+  <data name="ReportPhone_v" xml:space="preserve"><value>唇齿浊擦音</value></data>
+  <data name="ReportPhone_θ" xml:space="preserve"><value>咬舌清音</value></data>
+  <data name="ReportPhone_ð" xml:space="preserve"><value>咬舌浊音</value></data>
+  <data name="ReportPhone_s" xml:space="preserve"><value>齿龈清擦音</value></data>
+  <data name="ReportPhone_z" xml:space="preserve"><value>齿龈浊擦音</value></data>
+  <data name="ReportPhone_ʃ" xml:space="preserve"><value>龈后清擦音</value></data>
+  <data name="ReportPhone_ʒ" xml:space="preserve"><value>龈后浊擦音</value></data>
+  <data name="ReportPhone_h" xml:space="preserve"><value>声门清擦音</value></data>
+  <data name="ReportPhone_tʃ" xml:space="preserve"><value>龈后清塞擦音</value></data>
+  <data name="ReportPhone_dʒ" xml:space="preserve"><value>龈后浊塞擦音</value></data>
+  <data name="ReportPhone_m" xml:space="preserve"><value>双唇鼻音</value></data>
+  <data name="ReportPhone_n" xml:space="preserve"><value>齿龈鼻音</value></data>
+  <data name="ReportPhone_ŋ" xml:space="preserve"><value>软腭鼻音</value></data>
+  <data name="ReportPhone_l" xml:space="preserve"><value>齿龈边音</value></data>
+  <data name="ReportPhone_ɹ" xml:space="preserve"><value>英式 r 近音</value></data>
+  <data name="ReportPhone_j" xml:space="preserve"><value>硬腭近音</value></data>
+  <data name="ReportPhone_w" xml:space="preserve"><value>圆唇软腭近音</value></data>
 </root>

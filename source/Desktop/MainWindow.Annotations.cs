@@ -17,15 +17,19 @@ public partial class MainWindow
             .ToDictionary(w => w.Index,w => w.Candidate!.Heard+"?");
     }
 
-    private FrameworkElement CreateMarginScore(ReadingSection section)
+    private FrameworkElement CreateMarginScore(ReadingSection section) =>
+        MarginScore(section, attempt != null, section.Status is not ("pending" or "unscored") &&
+            (practiceSections.Count == 0 || section.Status.Length != 0 || section.Reasons.Count != 0 || section.CanPlay));
+
+    internal static FrameworkElement MarginScore(ReadingSection section, bool assessed, bool showUnreliable, string format = "0")
     {
         var score = new TextBlock { FontWeight=FontWeights.Bold };
         score.SetResourceReference(TextBlock.FontFamilyProperty,"Font.Hand");
         score.SetResourceReference(TextBlock.FontSizeProperty,"FontSize.MarginScore");
         double? total = ScoreText.Value(section.Scores);
-        if (attempt != null && section.Reliable && total.HasValue)
+        if (assessed && section.Reliable && total.HasValue)
         {
-            score.Text = total.Value.ToString("0");
+            score.Text = total.Value.ToString(format);
             score.SetResourceReference(TextBlock.ForegroundProperty,ScoreText.Ink(total));
             if (total >= 80)
             {
@@ -37,8 +41,7 @@ public partial class MainWindow
                 return new StackPanel { Orientation=Orientation.Horizontal, Children={ score,check } };
             }
         }
-        else if (attempt != null && !section.Reliable && section.Status is not ("pending" or "unscored") &&
-            (practiceSections.Count == 0 || section.Status.Length != 0 || section.Reasons.Count != 0 || section.CanPlay))
+        else if (assessed && !section.Reliable && showUnreliable)
         {
             score.Text = "?";
             score.ToolTip = section.Reasons.Count > 0 ? Reasons(section.Reasons) :
@@ -55,7 +58,7 @@ public partial class MainWindow
     {
         if (AnnotationLayer == null) return;
         readerTokens.TryGetValue(word,out var token);
-        var next = page == StudioPage.Practice && widePractice && attempt != null &&
+        var next = IsTextbook && widePractice && attempt != null &&
             token is { PronunciationIssue:true } or { Omission:true } ? token : null;
         if (ReferenceEquals(next,connectorWord)) return;
 

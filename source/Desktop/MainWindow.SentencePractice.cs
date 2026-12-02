@@ -61,7 +61,10 @@ public partial class MainWindow
         prepared=new PreparedReference { Words=words, Sections=[new ReadingSection { Reference=section.Reference, WordCount=words.Count }] };
     }
 
-    private async void RetakeClick(object sender,RoutedEventArgs e) => await Safely(async () => {
+    private async void RetakeClick(object sender,RoutedEventArgs e) => await Safely(StartSentenceRetake);
+
+    private async Task StartSentenceRetake()
+    {
         if (phase!=Phase.Idle || sentenceSession!=null || CurrentSection is not { } section) return;
         StopAudio(); phase=Phase.Preparing; Controls();
         try
@@ -80,7 +83,7 @@ public partial class MainWindow
             Message(() => Tr("RetakeReady",origin.SectionIndex+1));
         }
         finally { phase=Phase.Idle; if (!closing) Controls(); }
-    });
+    }
 
     private void ReturnPassageClick(object sender,RoutedEventArgs e) => ReturnToPassage();
 

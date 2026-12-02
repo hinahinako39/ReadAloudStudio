@@ -132,14 +132,16 @@ public partial class MainWindow
     private Task PlayTrack(ExampleTrack track,Func<string> label,double? start=null,double? end=null) =>
         PlaySound(label,()=>player.Play(StorePaths.ExampleAudio(track.Id),start,end,false));
 
-    private async Task PlayModelSection()
+    private Task PlayModelSection() => PlaySectionExample(ExampleSectionIndex, ExampleSentence);
+
+    private async Task PlaySectionExample(int index, string sentence)
     {
         if (SelectedVoice.Track is { } track)
         {
-            if (track.Sections.ElementAtOrDefault(ExampleSectionIndex) is {CanPlay:true} section)
+            if (track.Sections.ElementAtOrDefault(index) is {CanPlay:true} section)
                 await PlayTrack(track,() => track.Name+" · "+Tr("SentenceNumber",section.Index+1),section.Start,section.End);
         }
-        else await PlayDemo([ExampleSentence],() => Tr("FullSentenceExample"));
+        else await PlayDemo([sentence],() => Tr("FullSentenceExample"));
     }
 
     private async void ModelSentenceClick(object sender,RoutedEventArgs e) => await Safely(PlayModelSection);
