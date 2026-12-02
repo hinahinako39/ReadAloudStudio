@@ -46,9 +46,6 @@
   <data name="Microphone" xml:space="preserve"><value>录音设备</value></data>
   <data name="NoMicSelected" xml:space="preserve"><value>未选择麦克风</value></data>
   <data name="Refresh" xml:space="preserve"><value>刷新</value></data>
-  <data name="ExpandText" xml:space="preserve"><value>展开全文</value></data>
-  <data name="CollapseText" xml:space="preserve"><value>收起全文</value></data>
-  <data name="FullTextPreview" xml:space="preserve"><value>全文预览</value></data>
   <data name="JumpHint" xml:space="preserve"><value>点句子跳转</value></data>
   <data name="MissingHelp" xml:space="preserve"><value>带删除线的词表示疑似漏读</value></data>
   <data name="SentenceReviewLegend" xml:space="preserve"><value>整句待核对</value></data>
@@ -387,7 +384,7 @@
   <data name="FollowReady" xml:space="preserve"><value>开始录音后，高亮会跟着你读到的词移动。</value></data>
   <data name="FollowListening" xml:space="preserve"><value>正在听你读到哪个词…</value></data>
   <data name="FollowActive" xml:space="preserve"><value>正在跟随朗读</value></data>
-  <data name="FollowUnavailable" xml:space="preserve"><value>正在录音。跟读定位恢复前，可以用箭头切换句子。</value></data>
+  <data name="FollowUnavailable" xml:space="preserve"><value>录音仍在继续。跟读定位恢复前，可点击行号切句。</value></data>
   <data name="AnalysisTitle" xml:space="preserve"><value>单词与音素线索</value></data>
   <data name="AnalyseTake" xml:space="preserve"><value>解释这对音</value></data>
   <data name="LocateFinding" xml:space="preserve"><value>回听与对照</value></data>
@@ -515,4 +512,11 @@
   <data name="SpanDifferentDivision" xml:space="preserve"><value>两边的音连起来可以完全相同，分成词的方式不同。</value></data>
   <data name="SpanTextOnly" xml:space="preserve"><value>原句与独立转写在这段出现了文字差异。</value></data>
   <data name="SpanBoundaryOwned" xml:space="preserve"><value>两组词按英式读音连起来可以同音。/{0}/ 在原文属于 {1}，在转写属于 {2}。</value></data>
+  <data name="DeskMore" xml:space="preserve"><value>更多</value></data>
+  <data name="SpaceKey" xml:space="preserve"><value>空格</value></data>
+  <data name="HeardSentence" xml:space="preserve"><value>机器听到：{0}</value></data>
+  <data name="PassageIssues" xml:space="preserve"><value>本段问题小结</value></data>
+  <data name="FlaggedWords" xml:space="preserve"><value>标记词数 · {0}</value></data>
+  <data name="FrequentSound" xml:space="preserve"><value>最常见的问题音 · /{0}/（{1} 次）</value></data>
+  <data name="CurrentReadingLine" xml:space="preserve"><value>当前句</value></data>
 </root>

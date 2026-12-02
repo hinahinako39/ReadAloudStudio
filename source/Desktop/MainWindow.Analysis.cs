@@ -29,18 +29,6 @@ public partial class MainWindow
         CoachSettingsButton.ToolTip = Tr("CoachSettings") + " · " + (provider?.Label ?? name) + " · " + name;
     }
 
-    private void TranscriptLayoutChanged(object sender,SizeChangedEventArgs e)
-    {
-        bool stack = e.NewSize.Width < 515;
-        Grid.SetColumn(AnalysisPanel,stack ? 0 : 1);
-        Grid.SetRow(AnalysisPanel,stack ? 1 : 0);
-        Grid.SetColumnSpan(TranscriptDetails,stack ? 2 : 1);
-        Grid.SetColumnSpan(AnalysisPanel,stack ? 2 : 1);
-        AnalysisPanel.Padding = stack ? new Thickness(0,9,0,3) : new Thickness(12,3,0,3);
-        AnalysisPanel.Margin = stack ? new Thickness(0,6,0,0) : new Thickness(0);
-        AnalysisPanel.BorderThickness = stack ? new Thickness(0,1,0,0) : new Thickness(1,0,0,0);
-    }
-
     private void CancelAnalysis()
     {
         analysisLifetime?.Cancel();

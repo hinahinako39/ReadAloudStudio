@@ -102,26 +102,69 @@
         <Setter Property="Background" Value="{DynamicResource Brand.Soft}"/><Setter Property="Foreground" Value="{DynamicResource Brand.SoftInk}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Strong}"/><Setter Property="FontWeight" Value="SemiBold"/>
       </Style>
+      <Style x:Key="RoundPlayback" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Width" Value="40"/><Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="0,0,5,0"/>
+        <Setter Property="ToolTip" Value="{Binding Content,RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+          <Grid x:Name="Face">
+            <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1.5"/>
+            <Viewbox Width="19" Height="19"><Canvas Width="24" Height="24">
+              <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+            </Canvas></Viewbox>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Brand.Soft}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.72"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.5"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
       <Style x:Key="Record" TargetType="Button" BasedOn="{StaticResource Primary}">
-        <Setter Property="Padding" Value="0"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Brand.Highlight}"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-          <Grid x:Name="Face" Background="{DynamicResource Surface.Transparent}">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <Grid Width="46" Height="46">
+          <StackPanel x:Name="Face" Background="{DynamicResource Surface.Transparent}">
+            <Grid Width="66" Height="66">
               <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="4"/>
-              <Viewbox Width="21" Height="21">
-                <Canvas Width="24" Height="24"><Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                      Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Canvas>
-              </Viewbox>
+              <Viewbox Width="27" Height="27"><Canvas Width="24" Height="24">
+                <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              </Canvas></Viewbox>
             </Grid>
-            <TextBlock Grid.Column="1" Text="{TemplateBinding Content}" Foreground="{DynamicResource Text.Primary}" Margin="7,0,3,0"/>
-          </Grid>
+            <TextBlock Foreground="{DynamicResource Text.Primary}" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"><Run Text="{Binding Content,RelativeSource={RelativeSource TemplatedParent},Mode=OneWay}"/><Run Text=" · "/><Run Text="{DynamicResource Ui.SpaceKey}"/></TextBlock>
+          </StackPanel>
           <ControlTemplate.Triggers>
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.72"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.5"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
+      </Style>
+      <Geometry x:Key="PaperScoreCheck">M1,6.4 C2.3,7.2 3.3,8.8 4.2,10.1 Q7.4,4.6 12,1.1</Geometry>
+      <Style x:Key="PaperWord" TargetType="local:PaperWordButton" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontFamily" Value="{DynamicResource Font.Reading}"/>
+        <Setter Property="Margin" Value="0"/><Setter Property="Padding" Value="0"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="local:PaperWordButton">
+          <Grid Background="{DynamicResource Surface.Transparent}">
+            <Canvas IsHitTestVisible="False">
+              <Path x:Name="Marker" Fill="{DynamicResource Brand.Highlight}" Visibility="Hidden"/>
+            </Canvas>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Canvas IsHitTestVisible="False">
+              <Path x:Name="WaveUnderline" Stroke="{DynamicResource Feedback.ErrorMark}" StrokeThickness="2"/>
+              <local:HandwrittenNote x:Name="HandNote" Visibility="Collapsed" Canvas.Right="1" Canvas.Top="4" Focusable="False"
+                         FontFamily="{DynamicResource Font.Hand}" FontSize="{DynamicResource FontSize.HandNote}" FontWeight="SemiBold"
+                         Foreground="{DynamicResource Feedback.Error}">
+                <local:HandwrittenNote.LayoutTransform><RotateTransform Angle="-8"/></local:HandwrittenNote.LayoutTransform>
+              </local:HandwrittenNote>
+            </Canvas>
+          </Grid>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
+      <Style x:Key="PaperLineNumber" TargetType="Border">
+        <Setter Property="Width" Value="40"/><Setter Property="Height" Value="40"/>
+        <Setter Property="VerticalAlignment" Value="Top"/><Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="TextElement.FontSize" Value="{DynamicResource FontSize.Caption}"/>
+        <Setter Property="Padding" Value="6"/><Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Background" Value="{DynamicResource Surface.Transparent}"/>
       </Style>
       <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource Surface.Transparent}"/><Setter Property="BorderBrush" Value="{DynamicResource Surface.Transparent}"/>

@@ -53,18 +53,13 @@ public partial class MainWindow : Window
     private CaptureSession? capture;
     private bool selectingMic, settingComparison, closing;
     private List<ReadingSection> practiceSections = [], comparisonSections = [];
-    private readonly List<Span> previewSentences = [];
-    private readonly Dictionary<int, (Hyperlink Link, Word Word)> markedPreviewWords = [];
+    private readonly Dictionary<int, Word> markedPreviewWords = [];
     private int[] reviewWords = [];
-    private int previewFocus = -1;
     private PreparedReference? prepared;
     private string? preparedText, preparedOwner;
     private int sectionIndex, comparisonIndex, prepareRevision;
     private const int EntireRecording = -1, CurrentSentence = -2;
-    private const double MinPreviewHeight = 140;
     private readonly ScaleTransform workspaceScale = new();
-    private double collapsedPreviewHeight = MinPreviewHeight;
-    private bool previewExpanded;
 
     public MainWindow() : this(new AudioPlayer()) { }
     internal MainWindow(AudioPlayer player)
@@ -80,7 +75,6 @@ public partial class MainWindow : Window
         Language = XmlLanguage.GetLanguage(UiText.LanguageCode);
         UpdateNavigation();
         RefreshModelLabel();
-        PreviewScroll.MaxHeight = collapsedPreviewHeight;
         reference = string.IsNullOrWhiteSpace(prefs.Reference) ? Examples[0].Text : prefs.Reference;
         builtinVoices = WordVoice.Choices();
         SetSources(reference,[]);
@@ -93,7 +87,6 @@ public partial class MainWindow : Window
             button.Click += (_,_) => { SentenceBox.Text=phrase.Text; SentenceBox.CaretIndex=phrase.Text.Length; };
             ExampleChoices.Children.Add(button);
         }
-        PracticeNavigator.Step += delta => SelectSection(sectionIndex + delta);
         CompareNavigator.Step += MoveCompareSection;
         timer.Tick += TimerTick;
     }
@@ -132,7 +125,6 @@ public partial class MainWindow : Window
         RefreshModelLabel();
         ShowDevice(currentDevice);
         UpdateMicLabel();
-        SetPreviewExpanded(previewExpanded);
         ConfigurePassage(word >= 0 ? word : null);
         if (page == StudioPage.Progress && progressView == ProgressView.History) RenderHistory(Math.Max(35,historyVisibleCount));
         if (IsComparing)
@@ -197,10 +189,10 @@ public partial class MainWindow : Window
         PlayWhole.IsEnabled = idle && attempt != null;
         PlayWhole.Visibility = attempt == null ? Visibility.Collapsed : Visibility.Visible;
         PlaySentence.IsEnabled = idle && CurrentSection?.CanPlay == true;
-        PassageNav.IsEnabled = PreviewPanel.IsEnabled = idle || phase==Phase.Recording;
+        PaperRows.IsEnabled = idle || phase==Phase.Recording;
         VoiceBox.IsEnabled = idle;
         PlayExample.Content = practiceSections.Count>1 ? Tr("ExamplePassage") : Tr("ExampleSentence");
-        ImportButton.IsEnabled = ChangeSentence.IsEnabled = MicBox.IsEnabled = RefreshMic.IsEnabled = idle;
+        ImportButton.IsEnabled = ChangeSentence.IsEnabled = MicrophoneMenu.IsEnabled = MicBox.IsEnabled = RefreshMic.IsEnabled = idle;
         Navigation.IsEnabled = HistoryPage.IsEnabled = ComparePage.IsEnabled = LibraryPage.IsEnabled = Editor.IsEnabled = idle;
         CoachSettingsButton.IsEnabled = idle;
         UpdateAnalysisControls();
@@ -211,7 +203,8 @@ public partial class MainWindow : Window
         RescoreBritish.Visibility = attempt is { BritishReference: false } ? Visibility.Visible : Visibility.Collapsed;
         RescoreBritish.IsEnabled = idle;
         NextMarked.IsEnabled = idle;
-        RetryButton.Visibility = idle && pendingId != null ? Visibility.Visible : Visibility.Collapsed;
+        RetryButton.IsEnabled = idle && pendingId != null;
+        RetryButton.Visibility = RetryButton.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
     }
     private async Task RefreshDevices()
     {
@@ -225,7 +218,8 @@ public partial class MainWindow : Window
             MicBox.SelectedItem = devices.FirstOrDefault(d => d.Id == prefs.MicrophoneId)
                 ?? devices.FirstOrDefault(d => d.Name.Contains("XIBERIA K03", StringComparison.OrdinalIgnoreCase))
                 ?? devices.FirstOrDefault(d => d.Default) ?? devices.FirstOrDefault();
-            if (devices.Count == 0) MicSettings.IsExpanded = true;
+            RecordButton.ToolTip = devices.Count == 0 ? Tr("NoMicImport") : null;
+            ToolTipService.SetShowOnDisabled(RecordButton,true);
         }
         finally { selectingMic = false; UpdateMicLabel(); }
         Controls();
@@ -273,6 +267,8 @@ public partial class MainWindow : Window
         ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = page == StudioPage.Library ? Visibility.Visible : Visibility.Collapsed;
         BodyScroll.ScrollToTop();
+        ApplyPracticeScrolling();
+        TrackFeedbackConnector();
         UpdateNavigation();
         return true;
     }
@@ -380,6 +376,7 @@ public partial class MainWindow : Window
         Masthead.Padding = new Thickness(gutter, 10, gutter, 10);
         PageFrame.Margin = new Thickness(gutter, 16, gutter, 16);
         StatusBar.Padding = new Thickness(gutter, 6, gutter, 6);
+        ArrangePractice(width / scale - 2 * gutter, height / scale);
     }
     private void MastheadSizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -395,12 +392,6 @@ public partial class MainWindow : Window
     private void PageFrameSizeChanged(object s, SizeChangedEventArgs e)
     {
         if (!e.WidthChanged) return;
-        bool narrow = e.NewSize.Width < 875;
-        PracticeGrid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : e.NewSize.Width >= 1400 ? 24 : 16);
-        PracticeGrid.ColumnDefinitions[2].Width = narrow ? new(0) : new(1,GridUnitType.Star);
-        Grid.SetColumn(FeedbackColumn, narrow ? 0 : 2);
-        Grid.SetRow(FeedbackColumn, narrow ? 1 : 0);
-        FeedbackColumn.Margin = narrow ? new Thickness(0,12,0,0) : new Thickness(0);
         bool stackTakes = e.NewSize.Width < 700;
         ComparePair.Columns = stackTakes ? 1 : 2;
         CompareACard.Margin = stackTakes ? new(0) : new(0,0,7,0);
@@ -417,7 +408,7 @@ public partial class MainWindow : Window
         string owner=ExampleReference;
         bool load = preparedText != reference || preparedOwner!=owner;
         if (sourcesOwner!=owner) SetSources(owner,[]);
-        if (load) { preparedText=reference; preparedOwner=owner; prepared=null; SetPreviewExpanded(false); }
+        if (load) { preparedText=reference; preparedOwner=owner; prepared=null; }
         sectionIndex = position;
         FullDetails.IsExpanded = false;
         ConfigurePassage(selectedWord);
@@ -455,7 +446,6 @@ public partial class MainWindow : Window
         if (selectedWord is int selected && (PracticeWords?.ElementAtOrDefault(selected)==null || CurrentSection?.Contains(selected)==false))
             selectedWord=null;
         bool passage=practiceSections.Count>0;
-        PassageNav.Visibility=PreviewPanel.Visibility=passage ? Visibility.Visible : Visibility.Collapsed;
         OriginalSound.Visibility=TranscriptCard.Visibility=result==null ? Visibility.Collapsed : Visibility.Visible;
         ReviewLegend.Visibility=result!=null && practiceSections.Any(s=>!s.Reliable) ? Visibility.Visible : Visibility.Collapsed;
         PlaySentence.Visibility=FullDetails.Visibility=passage && result!=null ? Visibility.Visible : Visibility.Collapsed;
@@ -466,67 +456,8 @@ public partial class MainWindow : Window
         PassageSummary.ToolTip=result?.Reliable==true ? Tr("WeightedHelp") : Reasons(result?.Reasons ?? []);
         FullText.Text=passage && result!=null ? (result.Transcript.Length>0 ? result.Transcript : Tr("NoSpeech"))+
             (result.TextDiff.Count>0 ? Environment.NewLine+string.Join("  ·  ",result.TextDiff.Select(Diagnostic)) : "") : "";
-        BuildPreview();
+        BuildPaper();
         RenderSection(selectedWord);
-    }
-    private void BuildPreview()
-    {
-        PreviewText.Inlines.Clear();
-        previewSentences.Clear();
-        markedPreviewWords.Clear();
-        previewFocus=-1;
-        int offset=0;
-        foreach (var section in practiceSections)
-        {
-            int at=reference.IndexOf(section.Reference,offset,StringComparison.Ordinal);
-            if (at>=offset) PreviewText.Inlines.Add(new Run(reference[offset..at]));
-            else if (previewSentences.Count>0) PreviewText.Inlines.Add(new Run(" "));
-            var span=BuildPreviewSentence(section,previewSentences.Count);
-            PreviewText.Inlines.Add(span);
-            previewSentences.Add(span);
-            if (at>=offset) offset=at+section.Reference.Length;
-        }
-        if (previewSentences.Count>0 && offset<reference.Length) PreviewText.Inlines.Add(new Run(reference[offset..]));
-        int missing=markedPreviewWords.Values.Count(item=>item.Word.Missing);
-        int pronunciation=markedPreviewWords.Count-missing;
-        PreviewHint.Text=markedPreviewWords.Count>0 ? Tr("MarkedHint") : Tr("JumpHint");
-        IEnumerable<int> marks = markedPreviewWords.Keys;
-        if (practiceSections.Count == 0 && attempt is {Reliable:true} single)
-            marks = single.Words.Where(w=>w.NeedsReview && (w.CanPlay || w.Missing)).Select(w=>w.Index);
-        reviewWords = marks.Order().ToArray();
-        NextMarked.Visibility=reviewWords.Length>0 ? Visibility.Visible : Visibility.Collapsed;
-        NextMarked.Content=reviewWords.Length==1 ? Tr("ViewFlag") : Tr("NextFlag");
-        PronunciationLegend.Text=Tr("PronunciationCount",pronunciation);
-        PronunciationLegend.Visibility=pronunciation>0 ? Visibility.Visible : Visibility.Collapsed;
-        MissingWordLegend.Text=Tr("MissingCount",missing);
-        MissingWordLegend.Visibility=missing>0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-    private void ExpandPreviewClick(object sender, RoutedEventArgs e)
-    {
-        SetPreviewExpanded(!previewExpanded);
-        if (!previewExpanded) MarkPreview();
-    }
-    private void SetPreviewExpanded(bool expanded)
-    {
-        previewExpanded = expanded;
-        PreviewScroll.MaxHeight = expanded ? double.PositiveInfinity : collapsedPreviewHeight;
-        ExpandPreview.Content = expanded ? Tr("CollapseText") : Tr("ExpandText");
-    }
-    private void PreviewLayoutUpdated(object? sender, EventArgs e)
-    {
-        if (PracticePage.Visibility != Visibility.Visible || PreviewPanel.Visibility != Visibility.Visible ||
-            !PreviewScroll.IsArrangeValid || BodyScroll.ViewportHeight <= 0) return;
-
-        // Measure from the start of the page, so scrolling it never resizes the preview.
-        double top = PreviewScroll.TranslatePoint(new Point(), PageFrame).Y;
-        double insets = PageFrame.Margin.Top + PageFrame.Margin.Bottom + PreviewPanel.Padding.Bottom + PreviewPanel.BorderThickness.Bottom;
-        double available = Math.Floor(BodyScroll.ViewportHeight - top - insets);
-        collapsedPreviewHeight = Grid.GetRow(FeedbackColumn) == 0 ? Math.Max(MinPreviewHeight, available) : MinPreviewHeight;
-        if (!previewExpanded && PreviewScroll.MaxHeight != collapsedPreviewHeight)
-            PreviewScroll.MaxHeight = collapsedPreviewHeight;
-
-        var visibility = PreviewScroll.ExtentHeight > collapsedPreviewHeight + 1 ? Visibility.Visible : Visibility.Collapsed;
-        if (ExpandPreview.Visibility != visibility) ExpandPreview.Visibility = visibility;
     }
     private void NextMarkedClick(object sender, RoutedEventArgs e)
     {
@@ -546,7 +477,18 @@ public partial class MainWindow : Window
     }
     private void BringFeedbackIntoView()
     {
-        if (phase == Phase.Idle) FeedbackCard.BringIntoView();
+        if (phase != Phase.Idle) return;
+        if (!widePractice && scrollPending)
+        {
+            // On a single column the word details are the destination of an explicit word click.
+            // Finish the sentence layout before asking the shared scroll viewer to reveal them.
+            int selected = word;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(() =>
+            {
+                if (page == StudioPage.Practice && phase == Phase.Idle && selected == word) FeedbackCard.BringIntoView();
+            }));
+        }
+        else FeedbackCard.BringIntoView();
     }
     private Span BuildPreviewSentence(ReadingSection section, int index)
     {
@@ -566,44 +508,40 @@ public partial class MainWindow : Window
         }
 
         int cursor=0, wordIndex=section.FirstWord;
-        if (attempt!=null && section.Reliable)
+        if (attempt!=null)
         {
             foreach (Match token in Tokens.Matches(text))
             {
                 int position=wordIndex++;
                 if (!section.Contains(position)) break;
                 var item=attempt.Words.ElementAtOrDefault(position);
-                if (item==null || item.Index!=position || !item.NeedsReview || (!item.CanPlay && !item.Missing)) continue;
+                if (item==null || item.Index!=position || !item.NeedsReview || (!section.Reliable && !item.Missing)) continue;
                 AddText(text[cursor..token.Index]);
                 string reason=item.Missing ? Tr("PossibleOmission") : Tr("PronunciationFlag");
                 string hint=item.Candidate is { } phone
                     ? Tr("PhoneAlternative",phone.Expected,phone.Heard) : reason;
-                var link=new Hyperlink(new Run(token.Value)) {
-                    TextDecorations=item.Missing ? TextDecorations.Strikethrough : TextDecorations.Underline,
-                    FontWeight=FontWeights.Bold, ToolTip=$"{token.Value} · {hint}" };
+                var link=new Hyperlink(new Run(token.Value)) { FontWeight=FontWeights.Bold, ToolTip=$"{token.Value} · {hint}" };
+                link.SetResourceReference(TextElement.ForegroundProperty,item.Missing ? "Feedback.Review" : "Feedback.Error");
+                if (item.Missing) link.TextDecorations=TextDecorations.Strikethrough;
+                else link.SetResourceReference(Inline.TextDecorationsProperty,"PaperPronunciationUnderline");
                 AutomationProperties.SetName(link,Tr("SentenceNumber",index+1) + $" · {token.Value} · {reason}");
                 AutomationProperties.SetHelpText(link,hint);
-                link.Click+=(_,_)=>OpenPreviewWord(index,position);
+                if (section.Reliable && (item.CanPlay || item.Missing))
+                {
+                    link.Click+=(_,_)=>OpenPreviewWord(index,position);
+                    markedPreviewWords.Add(position,item);
+                }
+                else link.Click+=(_,_)=>SelectSection(index);
                 span.Inlines.Add(link);
-                markedPreviewWords.Add(position,(link,item));
-                StylePreviewWord(position,false);
                 cursor=token.Index+token.Length;
             }
         }
         AddText(text[cursor..]);
         return span;
     }
-    private void StylePreviewWord(int position, bool selected)
-    {
-        if (!markedPreviewWords.TryGetValue(position,out var mark)) return;
-        string ink = mark.Word.Missing ? "Feedback.Review" : "Feedback.Error";
-        string fill = mark.Word.Missing ? "Feedback.ReviewSoft" : "Feedback.ErrorSoft";
-        mark.Link.SetResourceReference(TextElement.ForegroundProperty, selected ? "Feedback.OnMark" : ink);
-        mark.Link.SetResourceReference(TextElement.BackgroundProperty, selected ? ink : fill);
-    }
     private void SelectSection(int index, int? selectedWord=null)
     {
-        if (index<0 || index>=practiceSections.Count || (index==sectionIndex && selectedWord==null)) return;
+        if (phase is not (Phase.Idle or Phase.Recording) || index<0 || index>=practiceSections.Count || (index==sectionIndex && selectedWord==null)) return;
         StopAudio();
         if (phase == Phase.Recording)
         {
@@ -611,31 +549,6 @@ public partial class MainWindow : Window
             SeekFollower(selectedWord.Value);
         }
         sectionIndex=index; RenderSection(selectedWord);
-    }
-    private void MarkPreview()
-    {
-        if (practiceSections.Count==0) return;
-        PracticeNavigator.ShowPosition(sectionIndex,practiceSections.Count);
-        for (int i=0;i<previewSentences.Count;i++)
-        {
-            var span=previewSentences[i];
-            bool review=attempt!=null && !practiceSections[i].Reliable;
-            span.SetResourceReference(TextElement.BackgroundProperty, i != sectionIndex ? "Surface.Transparent" :
-                review ? "Feedback.ReviewSoft" : "Brand.Soft");
-            span.SetResourceReference(TextElement.ForegroundProperty, review ? "Feedback.Review" :
-                i == sectionIndex ? "Text.Primary" : i < sectionIndex ? "Text.Secondary" : "Text.Tertiary");
-            span.FontWeight=i==sectionIndex ? FontWeights.Bold : FontWeights.Normal;
-        }
-        var active=previewSentences[sectionIndex];
-        Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
-            if (!PreviewPanel.IsVisible || previewSentences.ElementAtOrDefault(sectionIndex)!=active || !PreviewText.IsArrangeValid) return;
-            Span anchor=markedPreviewWords.TryGetValue(word,out var mark) ? mark.Link : active;
-            var top=anchor.ContentStart.GetCharacterRect(LogicalDirection.Forward).Top;
-            var bottom=anchor.ContentEnd.GetCharacterRect(LogicalDirection.Backward).Bottom;
-            double view=PreviewScroll.ViewportHeight, scroll=PreviewScroll.VerticalOffset;
-            if (top<scroll || bottom-top>view) PreviewScroll.ScrollToVerticalOffset(top);
-            else if (bottom>scroll+view) PreviewScroll.ScrollToVerticalOffset(bottom-view);
-        }));
     }
     private void RenderSection(int? selectedWord=null)
     {
@@ -677,6 +590,7 @@ public partial class MainWindow : Window
             if (bar == null)
             {
                 TotalBadge.SetResourceReference(Border.BackgroundProperty, ScoreText.Fill(score));
+                TotalRing.Visibility=available ? Visibility.Visible : Visibility.Hidden;
                 return;
             }
             bar.Visibility = available ? Visibility.Visible : Visibility.Hidden;
@@ -688,7 +602,7 @@ public partial class MainWindow : Window
         PauseSummary.Visibility = PauseSummary.Text.Length>0 ? Visibility.Visible : Visibility.Collapsed;
         PlayExtra.Visibility = extra?.Any(x=>x.End>x.Start)==true ? Visibility.Visible : Visibility.Collapsed;
         RefreshAnalysis();
-        MarkPreview(); RenderWords(); RenderFocus(); DrawWave(); Controls();
+        RenderWords(); RenderFocus(); DrawWave(); Controls();
     }
     private static string PauseDescription(Attempt result, ReadingSection? section, List<Word> words)
     {
@@ -770,12 +684,7 @@ public partial class MainWindow : Window
         };
     private void RenderFocus()
     {
-        if (previewFocus!=word)
-        {
-            StylePreviewWord(previewFocus,false);
-            StylePreviewWord(word,true);
-            previewFocus=word;
-        }
+        TrackFeedbackConnector();
         var w = SelectedWord();
         var section=CurrentSection;
         var target=prepared?.Words.ElementAtOrDefault(word);
@@ -797,6 +706,7 @@ public partial class MainWindow : Window
         bool reliable = section?.Reliable ?? attempt?.Reliable ?? false;
         bool review = attempt != null && (!reliable || w?.Missing == true);
         bool pronunciation = reliable && w?.NeedsReview == true && !review;
+        FeedbackCard.SetResourceReference(Border.BackgroundProperty, pronunciation || (review && w?.Missing == true) ? "Feedback.ErrorSoft" : "Surface.Card");
         FeedbackCallout.SetResourceReference(Border.BackgroundProperty, review ? "Feedback.ReviewSoft" : pronunciation ? "Feedback.ErrorSoft" : "Surface.Soft");
         FeedbackCallout.SetResourceReference(Border.BorderBrushProperty, review ? "Feedback.Review" : pronunciation ? "Feedback.ErrorMark" : "Border.Default");
         PhoneDetails.Children.Clear();

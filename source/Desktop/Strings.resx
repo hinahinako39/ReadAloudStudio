@@ -46,9 +46,6 @@
   <data name="Microphone" xml:space="preserve"><value>Microphone</value></data>
   <data name="NoMicSelected" xml:space="preserve"><value>No microphone selected</value></data>
   <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
-  <data name="ExpandText" xml:space="preserve"><value>Expand text</value></data>
-  <data name="CollapseText" xml:space="preserve"><value>Collapse text</value></data>
-  <data name="FullTextPreview" xml:space="preserve"><value>Passage preview</value></data>
   <data name="JumpHint" xml:space="preserve"><value>Select a sentence to jump to it</value></data>
   <data name="MissingHelp" xml:space="preserve"><value>A crossed-out word may have been skipped</value></data>
   <data name="SentenceReviewLegend" xml:space="preserve"><value>Sentence needs review</value></data>
@@ -387,7 +384,7 @@
   <data name="FollowReady" xml:space="preserve"><value>Start recording to follow the words as you read.</value></data>
   <data name="FollowListening" xml:space="preserve"><value>Listening for the first words…</value></data>
   <data name="FollowActive" xml:space="preserve"><value>Following your voice</value></data>
-  <data name="FollowUnavailable" xml:space="preserve"><value>Recording continues. Use the sentence arrows while tracking reconnects.</value></data>
+  <data name="FollowUnavailable" xml:space="preserve"><value>Recording continues. Select a line number to move while tracking reconnects.</value></data>
   <data name="AnalysisTitle" xml:space="preserve"><value>Word and sound evidence</value></data>
   <data name="AnalyseTake" xml:space="preserve"><value>Explain this sound pair</value></data>
   <data name="LocateFinding" xml:space="preserve"><value>Review this word</value></data>
@@ -515,4 +512,11 @@
   <data name="SpanDifferentDivision" xml:space="preserve"><value>The same sequence of sounds can be divided into words in both ways.</value></data>
   <data name="SpanTextOnly" xml:space="preserve"><value>The reference and independent transcript show a difference in this stretch.</value></data>
   <data name="SpanBoundaryOwned" xml:space="preserve"><value>The joined British forms can sound identical. /{0}/ belongs to {1} in the script and to {2} in the transcript.</value></data>
+  <data name="DeskMore" xml:space="preserve"><value>More</value></data>
+  <data name="SpaceKey" xml:space="preserve"><value>Space</value></data>
+  <data name="HeardSentence" xml:space="preserve"><value>Machine heard: {0}</value></data>
+  <data name="PassageIssues" xml:space="preserve"><value>Passage review</value></data>
+  <data name="FlaggedWords" xml:space="preserve"><value>Flagged words · {0}</value></data>
+  <data name="FrequentSound" xml:space="preserve"><value>Most frequent target sound · /{0}/ ({1})</value></data>
+  <data name="CurrentReadingLine" xml:space="preserve"><value>Current sentence</value></data>
 </root>

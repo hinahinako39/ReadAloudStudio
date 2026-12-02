@@ -69,7 +69,7 @@ public partial class MainWindow
         PlayExample.IsEnabled=idle && (sentenceSession==null || canFindSentence);
         PlayModelSentence.Visibility=practiceSections.Count>1 ? Visibility.Visible : Visibility.Collapsed;
         PlayModelSentence.IsEnabled=idle && canFindSentence;
-        PlayModelSentence.ToolTip=canFindSentence ? null : Tr("UnlocatedSentence");
+        PlayModelSentence.ToolTip=canFindSentence ? Tr("ExampleSentence") : Tr("UnlocatedSentence");
         ToolTipService.SetShowOnDisabled(PlayModelSentence,true);
         ImportModel.Visibility=sentenceSession==null ? Visibility.Visible : Visibility.Collapsed;
         ImportModel.IsEnabled=idle;

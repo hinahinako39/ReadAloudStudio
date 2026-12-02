@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DrawingBrush x:Key="PaperWaveTile" TileMode="Tile" ViewportUnits="Absolute" Viewport="0,-12,12,30"
+                ViewboxUnits="Absolute" Viewbox="0,-12,12,30">
+    <DrawingBrush.Drawing>
+      <GeometryDrawing Geometry="M-3,1.3 C-2,1.3 -1,2.11 0,3 C1,3.89 2,4.7 3,4.7 C4,4.7 5,3.89 6,3 C7,2.11 8,1.3 9,1.3 C10,1.3 11,2.11 12,3 C13,3.89 14,4.7 15,4.7">
+        <GeometryDrawing.Pen><Pen Brush="{DynamicResource Feedback.ErrorMark}" Thickness="2"/></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+  <!-- A single band wider than the paper. Center it in each text decoration so the tile
+       repeats horizontally, even when a fractional baseline cuts across its tile origin. -->
+  <Pen x:Key="PaperWavePen" Thickness="8">
+    <Pen.Brush>
+      <DrawingBrush Stretch="None" AlignmentX="Left" AlignmentY="Center" ViewboxUnits="Absolute" Viewbox="0,-2,1024,10">
+        <DrawingBrush.Drawing>
+          <GeometryDrawing Brush="{StaticResource PaperWaveTile}" Geometry="M0,-2 H1024 V8 H0 Z"/>
+        </DrawingBrush.Drawing>
+      </DrawingBrush>
+    </Pen.Brush>
+  </Pen>
+  <TextDecorationCollection x:Key="PaperPronunciationUnderline">
+    <TextDecoration Location="Baseline" Pen="{StaticResource PaperWavePen}" PenOffset="9" PenOffsetUnit="Pixel" PenThicknessUnit="Pixel"/>
+  </TextDecorationCollection>
+  <TextDecorationCollection x:Key="PaperLegendUnderline">
+    <TextDecoration Location="Underline" Pen="{StaticResource PaperWavePen}" PenOffset="2.5" PenOffsetUnit="Pixel" PenThicknessUnit="Pixel"/>
+  </TextDecorationCollection>
+</ResourceDictionary>

@@ -17,9 +17,9 @@ XAML 属性、样式 Setter 和按钮模板的悬停边框使用 DynamicResource
 
 Stefn 新增资源键及用途
 Brand.Highlight  #F7D046，选中的导航与录音键外圈。Brand.SoftInk  #1B1B1B，浅黄色次级按钮文字。
-Text.Tertiary  #6E6B64，全文预览中尚未读到的句子。Text.Faint  #8F8C84，预留给至少 24px 的弱读提示。
+Text.Tertiary  #6E6B64，用于课本页的普通行号和尚未读到的句子。Text.Faint  #8F8C84，预留给至少 24px 的弱读提示。
 Border.Strong  #1B1B1B，用于纸面、卡片、按钮和顶栏底边的 1.5px 描边。Border.Default 保留给分隔线。
-Shadow.Offset  #1B1B1B，PaperCard 用同尺寸、圆角为 12 的后置 Border 向右下偏移 4px，仅用于跟读页的主卡片。
+Shadow.Offset  #1B1B1B，跟读纸面与录音台共用 PaperCard。后置 Border 与卡片同尺寸，圆角为 12，向右下偏移 4px。
 Feedback.ErrorMark  #D9472B，用于发音偏差的描边和选中的问题波形。小字使用 Feedback.Error。可靠分数达到 80 时用 Feedback.Good，低于 80 时用 Feedback.Error，待核对用 Feedback.Review。分数条统一使用 Feedback.Good 和 Feedback.GoodSoft。这里的阈值只决定显示色。
 Font.IPA 对应包内 Charis SIL 的 Regular / Bold，包含词典读音、音素、提示和讲解。PhoneticText 将 /s/、[ð] 等音标从中英文说明中分出，保留周围文字的字体。Font.Hand 对应包内 Caveat 的 SemiBold / Bold，现用于分数数字。Font.Reading 对应包内 Literata 的 Regular / SemiBold / Bold / Italic，供原文、标题和字标使用。Font.UI 使用 Segoe UI 和 Microsoft YaHei UI，中文由系统字体显示。八个 TTF 都以 WPF Resource 编入程序集，三个 OFL 许可证位于 source\licenses。
 FontSize.PageTitle 为 24px，供页面标题使用。PageTitle 与 PanelTitle 分别用于页面和区块。ScoreNumber 用于成绩卡中的数字，Record 模板用圆形按钮面、麦克风或停止图形及现有操作文字呈现录音状态。
@@ -47,7 +47,20 @@ PronunciationFill        Feedback.ErrorSoft
 
 MainWindow 用 StudioPage 表示模块，ProgressView 区分记录与对比。仅空闲时允许切换，打开麦克风、录音与实时跟读、停止录音、评测和范读对齐期间会锁定导航。切页会停止播放、递增页面和对比请求的版本号并滚动到顶部。离开跟读时取消分析，返回时刷新。顶栏宽度不足时五个模块独占第二行。设备标签显示“本机处理”，悬停可查看设备名称与诊断说明。
 
-主窗口按实际可用的宽高排版，尺寸使用当前显示器的 WPF 设备无关单位。工作区宽高充足时，文字与控件平滑放大，最高为基础尺寸的 125%。顶栏、正文与状态栏共用侧边距。跟读页将额外宽度优先分给原文，右侧反馈栏最多宽 600 个布局单位。回听和录音两组按钮能放下时同排，宽度不足时换行。双栏时，折叠状态的整段预览按转写和编辑区下方的剩余高度显示。窄窗口保留单栏和紧凑预览，长文仍可展开或滚动。
+主窗口采用当前显示器的 WPF 设备无关单位。工作区宽高充足时，文字与控件平滑放大至基础尺寸的 125%。顶栏、正文与状态栏共用侧边距。
+
+跟读页的课本版面
+MainWindow.xaml 定义纸面、录音台和页边栏，MainWindow.Textbook.cs 管理分句行和可用空间。纸面每句一行，44 单位的行号可跳句，中栏原文自动换行，右侧 52 单位显示可靠的分句总分。待核对的分句显示问号，悬停可看原因，未评分时留空。纸面上方可打开换句 / 换段编辑区，标题栏保留返回全文和下一个标记。页脚显示整段摘要、图例和斜体页码，单句省略页码。
+整段在读前和录音中均使用 FontSize.PassageReading（24）。独立评测完成后，选中句使用 FontSize.ReaderWord（34），其余句使用 FontSize.Preview（19）。单句练习始终使用 34。活动行用可点击的逐词控件，下面显示该句的独立转写。其他行用 TextBlock 与 Span / Hyperlink，标记链接保留全文词序号。换句时只替换上一句与新句的正文。MainWindow.LiveReader.cs 将跟读光标映射到这套词序号。PracticeScrollViewer.cs 平滑纵向滚动，使当前句接近可视区上三分之一。
+纸面和录音台同宽，相距 20。录音台左侧为录音波形与回听，中间为录音键、输入电平和单句重练，右侧为示范播放和来源选择。“更多”菜单可导入练习录音、导入范读、选择或刷新麦克风，存在待评测录音时可重试。示范来源的覆盖范围可在选择框提示中查看。
+横向可容纳 560 单位纸面、32 单位间距和 280 单位页边栏时采用双栏。纸面最宽 780，页边栏宽 280–340。WPF Grid 先给编辑区和录音台留出空间，纸面随短文收紧，长文使用剩余高度并在内部滚动。页边栏独立滚动，依次放置本句评分、单句重练对比、本段问题小结、选中词反馈和整句转写与分析。窄窗口按纸面、录音台、页边栏的顺序整页滚动。其他模块继续使用整页滚动。“进步”中的两次对比沿用原分句导航。
+
+课本页的视觉标注
+PaperWordButton 在活动词的文字后绘制 Brand.Highlight 矩形。矩形从文字行框高度的 56% 延伸到 92%。发音标记沿实际词宽绘制 Feedback.ErrorMark 正弦路径，线宽 2，中心在基线下方 9 个设备无关单位。控件从 WPF 已排版的文字取得词界，逐行处理折行长词，保留词后的标点。选词只移动底纹，调整窗宽或显示器 DPI 时重新测量。漏读沿用 Feedback.Review 和删除线。
+非活动句继续使用 Hyperlink。Assets\PaperUnderlines.xaml 用横向平铺的 DrawingBrush 为 TextDecoration 提供波浪画笔，页脚图例共用同一画笔。两个主题都加载该字典，切换时同时替换文字装饰和调色板。
+手写批注使用既有 Candidate.Heard 和 ReviewPriority。先筛选可靠评分中由 ASCII 字母组成的候选音，再按风险选前两个，同风险时按原文词序排列。有批注的活动句为每个折行预留上方空间，Caveat SemiBold 21px 的提示向左旋转 8 度。批注画在词的右上方，不计入词宽，单字母词也按文字本身排版。音标由 Font.IPA（Charis SIL）显示。词按钮、标记链接继续提供本地化的无障碍名称和问题说明，装饰图形与手写提示均不参与键盘导航。
+页边可靠总分使用 Caveat Bold 24px。原始总分达到 80 时显示蓝色数字及 Path 对勾，低于 80 时显示红色数字，不可靠分句以待核对色显示问号。总分卡的闭合贝塞尔曲线使用总分文字的画刷，描边宽 2.25。三项分数条使用 Feedback.Good。
+MainWindow.Annotations.cs 在双栏中将选中问题词的可见文字片段连至批注卡左边缘。虚线位于独立的透明绘图层，宽 1.5。两端按各自滚动视口裁剪，滚动、换行和缩放后重新定位，端点相同时复用原路径。切换到单栏或其他模块、词或卡片滚出视口时隐藏连线。
 
 Python 和模型
 runtime\python 是应用自带的 Python 3.11 环境。从应用目录运行 runtime\python\python.exe -I -B -m pip check 可以核对依赖，source\runtime-lock.txt 记录实际安装版本。PyTorch 2.8.0+cu128 来自官方 Windows CUDA 12.8 wheel。运行时会探测 CUDA 并在显卡上执行一次运算，随后将词识别模型、音素模型和投影层放在选定设备上。音频处理、对齐和统计评分使用 CPU。可将 READALOUD_DEVICE 设置为 cpu 后启动应用以强制使用 CPU，auto 为默认值。
