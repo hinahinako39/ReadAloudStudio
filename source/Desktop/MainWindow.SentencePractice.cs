@@ -52,7 +52,8 @@ public partial class MainWindow
         if (session.Passage is not { } passage) return;
         var section=session.Section;
         var words=passage.Words.Skip(section.FirstWord).Take(section.WordCount).Select((w,i)=>new Word {
-            Index=i,Text=w.Text,Ipa=w.Ipa,BritishIpa=w.BritishIpa,AmericanIpa=w.AmericanIpa,Sapi=w.Sapi,Guessed=w.Guessed
+            Index=i,Text=w.Text,Ipa=w.Ipa,BritishIpa=w.BritishIpa,AmericanIpa=w.AmericanIpa,Sapi=w.Sapi,Guessed=w.Guessed,
+            Role=w.Role,Weak=w.Weak,StressIpa=w.StressIpa,LinkNext=i+1<section.WordCount ? w.LinkNext : null
         }).ToList();
         if (words.Count!=section.WordCount) return;
         SetSources(session.Origin.Passage,passage.Examples);

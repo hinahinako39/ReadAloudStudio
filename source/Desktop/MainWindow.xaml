@@ -40,7 +40,7 @@
         </StackPanel>
       </Grid>
     </Border>
-    <local:PracticeScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <local:PracticeScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="PaperHintsScrolled">
       <Grid x:Name="PageFrame" Margin="20,16" SizeChanged="PageFrameSizeChanged">
         <pages:HomePage x:Name="HomePage" MaxWidth="1152"/>
         <pages:ReportPage x:Name="Report" MaxWidth="1152" Visibility="Collapsed"/>
@@ -77,14 +77,28 @@
               <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <DockPanel LastChildFill="True" Margin="0,0,0,12">
-                  <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                  <TextBlock x:Name="ReadingHeading" DockPanel.Dock="Left" Style="{StaticResource PageTitle}" Text="{DynamicResource Ui.ReadingText}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                  <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <ToggleButton x:Name="HintsToggle" Content="{DynamicResource Ui.ReadingHints}" Checked="ReadingHintsChanged" Unchecked="ReadingHintsChanged"
+                                  MinHeight="40" Padding="9,4" Margin="0,0,5,0" Foreground="{DynamicResource Text.Primary}">
+                      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Face" CornerRadius="8" Padding="{TemplateBinding Padding}" BorderThickness="1.5"
+                                BorderBrush="{DynamicResource Border.Strong}" Background="{DynamicResource Surface.Card}">
+                          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Brand.Highlight}"/></Trigger>
+                          <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".75"/></Trigger>
+                          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value=".5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate></ToggleButton.Template>
+                    </ToggleButton>
                     <Button x:Name="NextMarked" Style="{StaticResource TintButton}" Visibility="Collapsed" Padding="8,4" Margin="0,0,5,0"
                             Click="NextMarkedClick" ToolTip="{DynamicResource Ui.NextFlagHelp}"/>
                     <Button x:Name="ReturnPassage" Content="{DynamicResource Ui.BackToPassage}" Tag="{StaticResource IconBack}" ContentTemplate="{StaticResource ActionLabel}"
                             Visibility="Collapsed" Padding="8,4" Margin="0,0,5,0" Click="ReturnPassageClick"/>
                     <Button x:Name="ChangeSentence" Content="{DynamicResource Ui.ChangeText}" Padding="9,4" Click="EditSentenceClick"/>
                   </WrapPanel>
-                  <TextBlock x:Name="ReadingHeading" Style="{StaticResource PageTitle}" Text="{DynamicResource Ui.ReadingText}" TextWrapping="Wrap" Margin="0,0,8,0"/>
                 </DockPanel>
                 <local:PracticeScrollViewer x:Name="PaperScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <StackPanel x:Name="PaperRows"/>
@@ -110,6 +124,7 @@
                         <TextBlock x:Name="ReviewLegend" Style="{StaticResource Caption}" Foreground="{DynamicResource Feedback.Review}"
                                    TextDecorations="Underline" Visibility="Collapsed" Text="{DynamicResource Ui.SentenceReviewLegend}"/>
                       </WrapPanel>
+                      <TextBlock x:Name="HintsLegend" Text="{DynamicResource Ui.ReadingHintsLegend}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed"/>
                       <TextBlock x:Name="ReaderHint" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
                     </StackPanel>
                   </DockPanel>

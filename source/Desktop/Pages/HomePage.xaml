@@ -77,11 +77,16 @@
             <TextBlock Text="{Binding Symbol}" FontFamily="{DynamicResource Font.IPA}" Foreground="{DynamicResource Feedback.Error}"
                        FontSize="{DynamicResource FontSize.Title}" HorizontalAlignment="Center"/>
           </Border>
-          <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Maximum="1" Value="{Binding Accuracy, Mode=OneWay}" VerticalAlignment="Center"/>
+          <ProgressBar Grid.Column="1" Style="{StaticResource Meter}" Maximum="1" Value="{Binding Accuracy, Mode=OneWay}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Feedback.ErrorMark}" Background="{DynamicResource Feedback.ErrorSoft}"/>
           <TextBlock Grid.Column="2" Text="{Binding Percent}" Margin="8,0,0,0"/>
-          <TextBlock Grid.Column="3" Text="{Binding Change}" Foreground="{DynamicResource Feedback.Good}" FontSize="{DynamicResource FontSize.Caption}" Margin="6,0,0,0"/>
+          <TextBlock x:Name="Change" Grid.Column="3" Text="{Binding Change}" Foreground="{DynamicResource Text.Secondary}" FontSize="{DynamicResource FontSize.Caption}" Margin="6,0,0,0"/>
         </Grid>
       </Button>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding ChangeDirection}" Value="1"><Setter TargetName="Change" Property="Foreground" Value="{DynamicResource Feedback.Good}"/></DataTrigger>
+        <DataTrigger Binding="{Binding ChangeDirection}" Value="-1"><Setter TargetName="Change" Property="Foreground" Value="{DynamicResource Feedback.Error}"/></DataTrigger>
+      </DataTemplate.Triggers>
     </DataTemplate>
     <DataTemplate x:Key="RecentRow">
       <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Border.Default}" Padding="0,3">
@@ -120,8 +125,7 @@
         <TextBlock x:Name="Greeting" Style="{StaticResource PageTitle}" FontSize="{DynamicResource FontSize.HomeGreeting}"/>
         <TextBlock x:Name="Remaining" FontSize="{DynamicResource FontSize.BodyLarge}" TextWrapping="Wrap" Margin="0,3,0,0"/>
       </StackPanel>
-      <TextBlock x:Name="CalendarDate" Grid.Column="1" VerticalAlignment="Center" FontFamily="{DynamicResource Font.Reading}"
-                 FontStyle="Italic" Foreground="{DynamicResource Text.Secondary}" Margin="16,0,0,0"/>
+      <TextBlock x:Name="CalendarDate" Grid.Column="1" VerticalAlignment="Center" Foreground="{DynamicResource Text.Secondary}" Margin="16,0,0,0"/>
     </Grid>
     <Border x:Name="Notice" Style="{StaticResource HomeCard}">
       <StackPanel>
@@ -160,10 +164,9 @@
           <StackPanel>
             <DockPanel>
               <Button x:Name="Adjust" DockPanel.Dock="Right" Content="{DynamicResource Ui.HomeAdjustGoal}" MinHeight="40" Click="AdjustClick"/>
-              <WrapPanel VerticalAlignment="Center">
-                <TextBlock x:Name="GoalCount" Style="{StaticResource ScoreNumber}" FontSize="{DynamicResource FontSize.Total}"/>
-                <TextBlock x:Name="GoalLabel" Margin="5,0,6,0" VerticalAlignment="Center"/>
-              </WrapPanel>
+              <TextBlock VerticalAlignment="Center" Margin="0,0,6,0" TextWrapping="Wrap">
+                <Run x:Name="GoalCount" FontFamily="{DynamicResource Font.Hand}" FontSize="{DynamicResource FontSize.HomeGoalCount}" FontWeight="Bold"/><Run Text="&#160;"/><Run x:Name="GoalLabel"/>
+              </TextBlock>
             </DockPanel>
             <Border BorderBrush="{DynamicResource Border.Strong}" BorderThickness="1.5" Background="{DynamicResource Surface.Card}" CornerRadius="3" Margin="0,8,0,12">
               <ProgressBar x:Name="GoalBar" Style="{StaticResource Meter}" Height="12" Foreground="{DynamicResource Brand.Highlight}" Background="{DynamicResource Surface.Card}"

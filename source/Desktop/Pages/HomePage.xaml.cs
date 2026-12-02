@@ -37,7 +37,10 @@ public partial class HomePage : UserControl
     {
         clock = now;
         Greeting.Text = Tr(now.Hour switch { >= 5 and < 12 => "HomeMorning", >= 12 and < 18 => "HomeAfternoon", _ => "HomeEvening" });
-        CalendarDate.Text = now.ToString("D", Culture);
+        bool chinese = LanguageCode == Chinese;
+        CalendarDate.SetResourceReference(TextBlock.FontFamilyProperty, chinese ? "Font.UI" : "Font.Reading");
+        CalendarDate.FontStyle = chinese ? FontStyles.Normal : FontStyles.Italic;
+        CalendarDate.Text = now.ToString(Tr("HomeDateFormat"), Culture);
     }
 
     internal void BeginLoading()
@@ -115,34 +118,43 @@ public partial class HomePage : UserControl
         SectionMarks.Children.Clear();
         if (take != null)
         {
-            if (passage)
-                for (int i = 0; i < take.Sections.Count; i++)
-                    AddMark(i, take.Sections[i].Reliable, ScoreText.Value(take.Sections[i].Scores), i == data.Resume.Index);
-            else AddMark(0, take.Reliable, ScoreText.Value(take.Scores), true);
+            int count = Math.Max(1, take.Sections.Count);
+            for (int i = 0; i < count; i++)
+            {
+                var part = take.Sections.ElementAtOrDefault(i);
+                bool reliable = part?.Reliable ?? take.Reliable;
+                var score = reliable ? ScoreText.Value(part?.Scores ?? take.Scores) : null;
+                // Prepared sections carry only text boundaries. Older assessed sections can have evidence without a status.
+                bool needsReview = !reliable && (part == null
+                    || part.Status is "scored" or "review" or "missing" or "partial" or "ambiguous" or "unlocated"
+                    || string.IsNullOrEmpty(part.Status) && (part.Reasons.Count > 0 || part.Scores.Count > 0 || !string.IsNullOrWhiteSpace(part.Transcript)));
+                AddMark(i, count, score, needsReview, i == data.Resume.Index);
+            }
         }
         SectionMarks.Visibility = take == null ? Visibility.Collapsed : Visibility.Visible;
         ResumeButton.Content = Tr(take == null ? "HomeStartAction" : "HomeContinueAction");
     }
 
-    private void AddMark(int index, bool reliable, double? score, bool current)
+    private void AddMark(int index, int count, double? score, bool needsReview, bool current)
     {
+        var cell = new Grid { Width = Math.Clamp(300.0 / count, 28, 64), Margin = new(0, 0, 4, 4) };
+        cell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        cell.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var bar = new Border { Height = 9, CornerRadius = new(3), BorderThickness = new(current ? 2 : 0) };
-        bar.SetResourceReference(Border.BackgroundProperty, reliable ? "Text.Primary" : "Border.Default");
+        bar.SetResourceReference(Border.BackgroundProperty, score.HasValue ? "Text.Primary" : "Border.Default");
         bar.SetResourceReference(Border.BorderBrushProperty, "Brand.Highlight");
-        int count = Math.Max(1, dashboard?.Latest?.Sections.Count ?? 1);
-        var block = new StackPanel { Width = Math.Clamp(300.0 / count, 28, 64), Margin = new(0,0,4,4) };
-        block.Children.Add(bar);
-        string status = reliable && score.HasValue ? Tr("OverallValue", score.Value.ToString("0.#", Culture)) : Tr("NeedsReview");
-        block.ToolTip = Tr("SentenceNumber", index + 1) + " · " + status;
-        AutomationProperties.SetName(block, (string)block.ToolTip);
-        if (reliable && score.HasValue)
-        {
-            var value = new TextBlock { Text = score.Value.ToString("0", Culture), HorizontalAlignment = HorizontalAlignment.Center,
-                Style = (Style)FindResource("ScoreNumber") };
-            value.SetResourceReference(TextBlock.ForegroundProperty, ScoreText.Ink(score));
-            block.Children.Add(value);
-        }
-        SectionMarks.Children.Add(block);
+        cell.Children.Add(bar);
+        var value = new TextBlock { Style = (Style)FindResource("ScoreNumber"), TextAlignment = TextAlignment.Center,
+            Text = score?.ToString("0", Culture) ?? (needsReview ? "?" : "") };
+        value.SetResourceReference(TextBlock.ForegroundProperty, ScoreText.Ink(score));
+        Grid.SetRow(value, 1);
+        cell.Children.Add(value);
+        string label = Tr("SentenceNumber", index + 1);
+        if (score.HasValue) label += " · " + Tr("OverallValue", score.Value.ToString("0.#", Culture));
+        else if (needsReview) label += " · " + Tr("NeedsReview");
+        cell.ToolTip = label;
+        AutomationProperties.SetName(cell, label);
+        SectionMarks.Children.Add(cell);
     }
 
     internal void SetGoal(int value)
@@ -221,8 +233,10 @@ public partial class HomePage : UserControl
     {
         public string Symbol => "/" + Sound.Phone + "/";
         public double Accuracy => Sound.Accuracy!.Value;
-        public string Percent => Accuracy.ToString("0.#%", Culture);
-        public string Change => Sound.Delta is double d ? Tr("HomeDelta", (100*d).ToString("+0.#;−0.#;0", Culture)) : "";
+        public string Percent => Accuracy.ToString("0%", Culture);
+        private double? ChangePoints => Sound.Delta is double d ? Math.Round(100 * d, MidpointRounding.AwayFromZero) : null;
+        public int ChangeDirection => Math.Sign(ChangePoints ?? 0);
+        public string Change => ChangePoints is double points ? Tr("HomeDelta", points.ToString("+0;−0;0", Culture)) : "";
         public string Description => Tr("ProgressPhoneAccuracy", Symbol, Tr("ReportPhone_" + Sound.Phone), Percent);
     }
 

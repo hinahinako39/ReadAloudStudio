@@ -26,6 +26,7 @@ from urllib.parse import parse_qs, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from passages import PUNCT, TOKEN, locate, split_reference, spoken_tokens, timed_words
 import practice_stats
+import reading_hints
 import transcript_evidence
 import demo_voices
 import gb_reference
@@ -78,7 +79,8 @@ def prepare_reference(reference):
         first = len(words)
         tokens = TOKEN.findall(sentence.translate(PUNCT))
         _, scoring_groups = gb_reference.phones_by_word(" ".join(tokens))
-        for token, scoring_group in zip(tokens, scoring_groups, strict=True):
+        hints = reading_hints.sentence_hints(sentence, scoring_groups, map(gb_reference.stress_ipa, tokens), gb_reference._FORMS)
+        for token, scoring_group, hint in zip(tokens, scoring_groups, hints, strict=True):
             symbols = lexicon.get(token.lower(), ())
             # SAPI writes HH as h, unstressed AH as ax, and places stress after the vowel.
             sapi = []
@@ -94,7 +96,7 @@ def prepare_reference(reference):
                 british_ipa = demo_voices.british_ipa(token)
             words.append({"index": len(words), "text": token, "ipa": "".join(scoring_group),
                           "guessed": gb_reference.is_guessed(token), "americanIpa": american_ipa,
-                          "sapi": " ".join(sapi), "britishIpa": british_ipa})
+                          "sapi": " ".join(sapi), "britishIpa": british_ipa, **hint})
         sections.append({"index": index, "reference": sentence, "firstWord": first, "wordCount": len(words)-first})
     return {"sections": sections, "words": words, "referenceAccent": "en-GB", "referenceProfile": gb_reference.PROFILE}
 

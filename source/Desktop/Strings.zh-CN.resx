@@ -652,6 +652,7 @@
   <data name="HomePlan" xml:space="preserve"><value>今日练习单</value></data>
   <data name="HomeGoal" xml:space="preserve"><value>今日目标</value></data>
   <data name="HomeGoalLabel" xml:space="preserve"><value>/ {0} 句 · 今日目标</value></data>
+  <data name="HomeDateFormat" xml:space="preserve"><value>M 月 d 日 · ddd</value></data>
   <data name="HomeAdjustGoal" xml:space="preserve"><value>调整目标</value></data>
   <data name="HomeChooseGoal" xml:space="preserve"><value>每天要完成的可靠评分句数</value></data>
   <data name="HomeSaveGoal" xml:space="preserve"><value>保存</value></data>
@@ -686,4 +687,10 @@
   <data name="HomeWordsTitle" xml:space="preserve"><value>复习易错词</value></data>
   <data name="HomeLoading" xml:space="preserve"><value>正在读取今天的练习…</value></data>
   <data name="HomeFailed" xml:space="preserve"><value>未能从本机引擎读取今日练习。</value></data>
+  <data name="ReadingHints" xml:space="preserve"><value>读前提示</value></data>
+  <data name="ReadingHintsLegend" xml:space="preserve"><value>粗 = 重读 · 浅 = 弱读 · 弧线 = 连读</value></data>
+  <data name="HintStress" xml:space="preserve"><value>重读</value></data>
+  <data name="HintWeak" xml:space="preserve"><value>弱读</value></data>
+  <data name="HintConsonantLink" xml:space="preserve"><value>{0}‿{1} · 把 /{2}/ 连到 {1} 开头的元音。</value></data>
+  <data name="HintRLink" xml:space="preserve"><value>{0}‿{1} · 用连读 /r/ 接到 {1} 开头的元音。</value></data>
 </root>

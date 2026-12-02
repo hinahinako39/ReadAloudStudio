@@ -13,7 +13,10 @@ namespace ReadAloudStudio;
 
 public partial class MainWindow
 {
-    private sealed record PaperLine(ReadingSection Section, Grid Row, Hyperlink Number, Border NumberBadge, StackPanel Body, TextBlock Preview);
+    private sealed record PaperLine(ReadingSection Section, Grid Row, Hyperlink Number, Border NumberBadge, StackPanel Body, TextBlock Preview)
+    {
+        internal int HintRevision { get; set; }
+    }
     private readonly List<PaperLine> paperLines = [];
     private readonly Dictionary<int, PaperWordButton> readerTokens = [];
     private (string Reference, object? Source, string Language) paperKey;
@@ -42,8 +45,20 @@ public partial class MainWindow
     {
         BodyScroll.VerticalScrollBarVisibility = IsTextbook && widePractice ?
             ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
-        EditorScroll.VerticalScrollBarVisibility = PaperScroll.VerticalScrollBarVisibility = MarginScroll.VerticalScrollBarVisibility =
+        EditorScroll.VerticalScrollBarVisibility = MarginScroll.VerticalScrollBarVisibility =
             widePractice ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        UpdatePaperScrollBar();
+    }
+
+    private void UpdatePaperScrollBar()
+    {
+        // Once a long paper clearly overflows, keep its usable width stable. WPF's Auto
+        // mode otherwise remeasures every paragraph with and without the scrollbar.
+        bool overflowing = paperLines.Count > EagerHintLineLimit && PaperScroll.ViewportHeight > 0 &&
+            PaperScroll.ScrollableHeight > PaperScroll.ViewportHeight / 2;
+        var mode = !widePractice ? ScrollBarVisibility.Disabled :
+            overflowing ? ScrollBarVisibility.Visible : ScrollBarVisibility.Auto;
+        if (PaperScroll.VerticalScrollBarVisibility != mode) PaperScroll.VerticalScrollBarVisibility = mode;
     }
 
     private void DeskMoreClick(object sender, RoutedEventArgs e)
@@ -110,6 +125,9 @@ public partial class MainWindow
         paperWordCount = Tokens.Matches(reference).Count;
         paperLines.Clear();
         readerTokens.Clear();
+        previewHints.Clear();
+        hintDisplay = null;
+        activeLinks = null;
         markedPreviewWords.Clear();
         PaperRows.Children.Clear();
         activeLine = highlighted = -1;
@@ -218,6 +236,8 @@ public partial class MainWindow
             if (previous >= 0)
             {
                 var old = paperLines[previous];
+                if (activeLinks != null) old.Row.Children.Remove(activeLinks);
+                activeLinks = null;
                 old.Body.Children.Clear();
                 old.Body.Children.Add(old.Preview);
                 StylePaperLine(previous,false);
@@ -235,6 +255,11 @@ public partial class MainWindow
             {
                 line.Body.Children.Clear();
                 line.Body.Children.Add(ActiveSentence(line));
+                activeLinks = new ReadingLinkLayer();
+                Grid.SetColumn(activeLinks,1);
+                Panel.SetZIndex(activeLinks,-1);
+                line.Row.Children.Add(activeLinks);
+                UpdateActiveLinks();
             }
             if (attempt != null)
             {
@@ -283,9 +308,8 @@ public partial class MainWindow
                 paragraph.LineStackingStrategy=LineStackingStrategy.MaxHeight;
                 button.SetBinding(MaxWidthProperty,new Binding(nameof(ActualWidth)) { Source=line.Body });
             }
-            button.ToolTip=item?.Missing==true ? Tr("PossibleSkip") : Tr("WordHelp",match.Value);
             AutomationProperties.SetName(button,Tr("SelectWordName",match.Value));
-            if (marked) AutomationProperties.SetHelpText(button,Tr(item!.Missing ? "PossibleOmission" : "PronunciationFlag"));
+            SetActiveHintDetails(index,button,match.Value);
             if (button.Omission) ((TextBlock)button.Content).TextDecorations=TextDecorations.Strikethrough;
             button.Click+=(_,_)=>SelectReaderWord(index);
             readerTokens.Add(index,button);
@@ -301,8 +325,14 @@ public partial class MainWindow
     {
         if (!readerTokens.TryGetValue(index,out var token)) return;
         token.SetCurrent(selected);
+        var cue = HintsVisible ? prepared?.Words.ElementAtOrDefault(index) : null;
+        bool hasCorrection = token.PronunciationIssue || token.Omission;
+        token.FontWeight = cue?.Role == "content" ? FontWeights.SemiBold : FontWeights.Normal;
+        ((TextBlock)token.Content).Opacity = phase == Phase.Recording && !selected && !hasCorrection &&
+            (cue?.Role == "content" || cue?.Weak == true) ? .5 : 1;
         token.SetResourceReference(Control.ForegroundProperty, token.Omission ? "Feedback.Review" :
-            token.PronunciationIssue ? "Feedback.Error" : phase==Phase.Recording && !selected && index<highlighted ? "Text.Secondary" : "Text.Primary");
+            token.PronunciationIssue ? "Feedback.Error" : cue?.Weak == true ? "Text.Faint" :
+            phase==Phase.Recording && !selected && index<highlighted ? "Text.Secondary" : "Text.Primary");
     }
 
     private void HighlightReader(int index, bool follow)

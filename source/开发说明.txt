@@ -62,6 +62,17 @@ PaperWordButton 在活动词的文字后绘制 Brand.Highlight 矩形。矩形�
 页边可靠总分使用 Caveat Bold 24px。原始总分达到 80 时显示蓝色数字及 Path 对勾，低于 80 时显示红色数字，不可靠分句以待核对色显示问号。总分卡的闭合贝塞尔曲线使用总分文字的画刷，描边宽 2.25。三项分数条使用 Feedback.Good。
 MainWindow.Annotations.cs 在双栏中将选中问题词的可见文字片段连至批注卡左边缘。虚线位于独立的透明绘图层，宽 1.5。两端按各自滚动视口裁剪，滚动、换行和缩放后重新定位，端点相同时复用原路径。切换到单栏或其他模块、词或卡片滚出视口时隐藏连线。
 
+读前提示
+POST /prepare 的 words 每项含 role（content / function）、weak、stressIpa 和 linkNext（null / consonant / r）。reading_hints.py 接收分句、英式音素序列和词典读音，通过固定功能词表判断词类。弱读采用英式参考词表的弱读词，另含常见缩约词 it’s；在句末、逗号或句号前恢复强读。stressIpa 保留 en_UK.txt 或 gb_gold.json 中的重音，未收录的词返回空字符串。提示属于课前参考，不参与发音评分。
+连读按相邻两词的实际音素判断，标点和分句边界阻断连读。an hour 有辅音连读。university 以 /j/ 起音，因此 a university 不画弧线。worth‿it 由 /θ/ 接入下一个元音。there‿is 和 far‿away 使用非卷舌英音的连接 /r/。
+纸面右上角的“读前提示”控制所有句子的提示。实词用半粗体，可弱读的词在 24px 及以上使用 Text.Faint，19px 使用 Text.Tertiary。活动行按实际词界在基线下绘制 Feedback.Good 连读弧，连接 /r/ 时使用 Font.IPA 标一个小 r。折行处省略弧线。悬停可查看词典音标和连读说明；打开提示时，读屏软件也能读出重读、弱读与连读。
+读之前按 preferences.json 的 preReadingHints 显示，旧文件缺少该字段时默认开启。录音中提示淡化，跟读光标保持醒目。每次进入一份新的评分结果时先显示批改，手动开启可叠加提示，红色波浪线和漏读删除线优先。手动切换会保存偏好，自动隐藏不会改写偏好。
+长文切换时只重新排版活动行、可视行和邻近行，滚动时按需更新后续行。长文已明显超出视口时保持滚动条宽度稳定，避免 WPF 反复用两种宽度重新排版整篇文本。
+本次改动文件
+  引擎及测试  engine/reading_hints.py、engine/gb_reference.py、engine/service.py、tests/test_reading_hints.py
+  桌面端（source/Desktop/）  Models.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Textbook.cs、MainWindow.SentencePractice.cs、MainWindow.ReadingHints.cs、ReadingLinkLayer.cs、Strings.resx、Strings.zh-CN.resx
+  开发说明  source/开发说明.txt
+
 Python 和模型
 runtime\python 是应用自带的 Python 3.11 环境。从应用目录运行 runtime\python\python.exe -I -B -m pip check 可以核对依赖，source\runtime-lock.txt 记录实际安装版本。PyTorch 2.8.0+cu128 来自官方 Windows CUDA 12.8 wheel。运行时会探测 CUDA 并在显卡上执行一次运算，随后将词识别模型、音素模型和投影层放在选定设备上。音频处理、对齐和统计评分使用 CPU。可将 READALOUD_DEVICE 设置为 cpu 后启动应用以强制使用 CPU，auto 为默认值。
 engine\models\hub 含识别、评测和英音示范的 Hugging Face 本地缓存。source\models.json 记录模型提交、文件大小和权重 SHA-256。需要检查或补回文件时，运行 source\Fetch-Models.ps1。可用 -Group voices 单独修复示范模型。日常运行时开启 HF_HUB_OFFLINE 和 TRANSFORMERS_OFFLINE。

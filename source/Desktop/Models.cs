@@ -24,6 +24,10 @@ internal sealed class Word
     public string BritishIpa { get; set; } = "";
     public string AmericanIpa { get; set; } = "";
     public string Sapi { get; set; } = "";
+    public string Role { get; set; } = "";
+    public bool Weak { get; set; }
+    public string StressIpa { get; set; } = "";
+    public string? LinkNext { get; set; }
     public double? Start { get; set; }
     public double? End { get; set; }
     public bool Flagged { get; set; }
@@ -178,6 +182,7 @@ internal sealed class Preferences
     public static Preferences Current { get; } = Read();
     public string UiLanguage { get; set; } = UiText.English;
     public string UiTheme { get; set; } = nameof(ThemeMode.System);
+    public bool PreReadingHints { get; set; } = true;
     public HomePlan? DailyPlan { get; set; }
     private int dailySentenceGoal = 20;
     public int DailySentenceGoal

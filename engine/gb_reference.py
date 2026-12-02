@@ -8,6 +8,7 @@ import unicodedata
 
 import demo_voices
 from passages import PUNCT, TOKEN
+from reading_hints import can_link_r, vowel
 
 
 LOCALE = "en-gb"
@@ -20,7 +21,6 @@ _MODEL_SYMBOLS = {"ɪə":"iə", "ɪəː":"iəː", "ɛː":"eə"}
 # Misaki's compact alphabet uses one character for each diphthong and affricate.
 _MISAKI = str.maketrans({"A": "eɪ", "I": "aɪ", "Q": "əʊ", "W": "aʊ", "Y": "ɔɪ",
                          "ʧ": "tʃ", "ʤ": "dʒ", "ᵊ": "ə", "a": "æ"})
-_VOWELS = frozenset("aeiouæɑɒɔəɛɜɪʊʌ")
 _FORMS = {
     "a": ("ə", "eɪ"), "an": ("ən", "æn"), "the": ("ðə", "ði", "ðɪ"),
     "and": ("ænd", "ənd", "ən"), "to": ("tuː", "tə"), "of": ("ɒv", "əv"),
@@ -38,12 +38,15 @@ def _tokens(ipa):
 
 
 @lru_cache(maxsize=1)
-def _lexicon():
+def _dictionaries():
     entries = {}
-    def add(word, ipa):
+    stressed = {}
+    def add(word, ipa, dictionary=True):
         group = _tokens(ipa)
         if group:
             entries.setdefault(word, {})[group] = None
+            if dictionary:
+                stressed.setdefault(word, ipa.strip())
 
     with (_DATA / "en_UK.txt").open(encoding="utf-8") as source:
         for line in source:
@@ -61,11 +64,22 @@ def _lexicon():
                     add(word, value.translate(_MISAKI))
     for word, forms in _FORMS.items():
         for value in forms:
-            add(word, value)
+            add(word, value, dictionary=False)
     lookup = {word: tuple(groups) for word, groups in entries.items()}
     for word, forms in tuple(lookup.items()):
         lookup.setdefault(word.casefold(), forms)
-    return lookup
+    for word, ipa in tuple(stressed.items()):
+        stressed.setdefault(word.casefold(), ipa)
+    return lookup, stressed
+
+
+def _lexicon():
+    return _dictionaries()[0]
+
+
+def stress_ipa(word):
+    entries = _dictionaries()[1]
+    return entries.get(word) or entries.get(word.casefold(), "")
 
 
 @lru_cache(maxsize=4096)
@@ -94,8 +108,8 @@ def _reference(text):
     # A written final r can link to a following vowel in connected speech.
     # Keep the unlinked variant available for a pause at the same word boundary.
     for i, word in enumerate(words[:-1]):
-        if word.endswith(("r", "re")) and any(g and g[0][0] in _VOWELS for g in options[i+1]):
-            linked = [g + ("ɹ",) for g in options[i] if g and g[-1][0] in _VOWELS]
+        linked = [g + ("ɹ",) for g in options[i] if can_link_r(word, g)]
+        if linked and any(g and vowel(g[0]) for g in options[i+1]):
             options[i] = tuple(dict.fromkeys((*options[i], *linked)))
     return words, tuple(options)
 

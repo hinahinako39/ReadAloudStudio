@@ -201,6 +201,8 @@ public partial class MainWindow : Window
         PlayWhole.Visibility = attempt == null ? Visibility.Collapsed : Visibility.Visible;
         PlaySentence.IsEnabled = idle && CurrentSection?.CanPlay == true;
         PaperRows.IsEnabled = idle || phase==Phase.Recording;
+        HintsToggle.IsEnabled = idle || phase==Phase.Recording;
+        RefreshReadingHints();
         VoiceBox.IsEnabled = idle;
         PlayExample.Content = practiceSections.Count>1 ? Tr("ExamplePassage") : Tr("ExampleSentence");
         ImportButton.IsEnabled = ChangeSentence.IsEnabled = MicrophoneMenu.IsEnabled = MicBox.IsEnabled = RefreshMic.IsEnabled = idle;
@@ -425,7 +427,11 @@ public partial class MainWindow : Window
     private ReadingSection? CurrentSection => practiceSections.ElementAtOrDefault(sectionIndex);
     private void RenderAttempt(Attempt? result, int position=0, int? selectedWord=null)
     {
-        if (attempt != result) ClearReportHighlight();
+        if (attempt != result)
+        {
+            ClearReportHighlight();
+            reviewReadingHints = false;
+        }
         attempt = result;
         if (result != null) reference = result.Reference;
         string owner=ExampleReference;
@@ -519,35 +525,50 @@ public partial class MainWindow : Window
         {
             if (selected is int position) OpenPreviewWord(index, position);
             else SelectSection(index);
-        }, item => markedPreviewWords.Add(item.Index, item));
+        }, item => markedPreviewWords.Add(item.Index, item),
+        prepared != null || attempt != null ? RegisterPreviewHint : null);
 
     internal static Span AnnotatedSentence(Attempt? attempt, ReadingSection section, int index,
-        Action<int?> select, Action<Word>? register = null)
+        Action<int?> select, Action<Word>? register = null, Action<int,Hyperlink,bool>? paperWord = null)
     {
         var span=new Span();
         string text=section.Reference;
         bool review=attempt!=null && !section.Reliable;
         string sentenceLabel=Tr("GoToSentence",index+1) + (review ? " · " + Tr(section.Status=="missing" ? "PossibleSkip" : "NeedsReview") : "");
-        void AddText(string content)
+        void AddText(string content, int? position = null)
         {
             if (content.Length==0) return;
-            if (string.IsNullOrWhiteSpace(content)) { span.Inlines.Add(new Run(content)); return; }
+            if (string.IsNullOrWhiteSpace(content) || (paperWord != null && position == null)) { span.Inlines.Add(new Run(content)); return; }
             var link=new Hyperlink(new Run(content)) { TextDecorations=review ? TextDecorations.Underline : null, ToolTip=sentenceLabel };
             link.SetBinding(TextElement.ForegroundProperty,new Binding(nameof(Span.Foreground)) {Source=span});
             AutomationProperties.SetName(link,sentenceLabel+" · "+content.Trim());
             link.Click+=(_,_)=>select(null);
             span.Inlines.Add(link);
+            if (position is int i)
+            {
+                link.Focusable = i == section.FirstWord;
+                paperWord?.Invoke(i,link,false);
+            }
         }
 
         int cursor=0, wordIndex=section.FirstWord;
-        if (attempt!=null)
+        if (attempt!=null || paperWord!=null)
         {
             foreach (Match token in Tokens.Matches(text))
             {
                 int position=wordIndex++;
                 if (!section.Contains(position)) break;
-                var item=attempt.Words.ElementAtOrDefault(position);
-                if (item==null || item.Index!=position || !item.NeedsReview || (!section.Reliable && !item.Missing)) continue;
+                var item=attempt?.Words.ElementAtOrDefault(position);
+                if (item==null || item.Index!=position || !item.NeedsReview || (!section.Reliable && !item.Missing))
+                {
+                    if (paperWord != null)
+                    {
+                        AddText(text[cursor..token.Index]);
+                        AddText(token.Value,position);
+                        cursor=token.Index+token.Length;
+                    }
+                    continue;
+                }
                 AddText(text[cursor..token.Index]);
                 string reason=item.Missing ? Tr("PossibleOmission") : Tr("PronunciationFlag");
                 string hint=item.Candidate is { } phone
@@ -565,6 +586,7 @@ public partial class MainWindow : Window
                 }
                 else link.Click+=(_,_)=>select(null);
                 span.Inlines.Add(link);
+                paperWord?.Invoke(position,link,true);
                 cursor=token.Index+token.Length;
             }
         }
