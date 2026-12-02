@@ -750,4 +750,34 @@
   <data name="DiagDrillId" xml:space="preserve"><value>Exercise identifier already used.</value></data>
   <data name="DiagDrillAnswered" xml:space="preserve"><value>Exercise already answered.</value></data>
   <data name="DiagDrillInvalid" xml:space="preserve"><value>Invalid listening result.</value></data>
+  <data name="BookName" xml:space="preserve"><value>Wordbook</value></data>
+  <data name="BookTabDue" xml:space="preserve"><value>Wordbook · {0} due</value></data>
+  <data name="BookReview" xml:space="preserve"><value>Review words</value></data>
+  <data name="BookList" xml:space="preserve"><value>All words</value></data>
+  <data name="BookCounts" xml:space="preserve"><value>Words · {0}     Mastered · {1}</value></data>
+  <data name="BookDueCount" xml:space="preserve"><value>Due today · {0}</value></data>
+  <data name="BookContext" xml:space="preserve"><value>Last flagged sentence</value></data>
+  <data name="BookSound" xml:space="preserve"><value>Most frequent problem sound</value></data>
+  <data name="BookModel" xml:space="preserve"><value>Hear the word</value></data>
+  <data name="BookNext" xml:space="preserve"><value>Next word</value></data>
+  <data name="BookFinish" xml:space="preserve"><value>Finish review</value></data>
+  <data name="BookAddedEmpty" xml:space="preserve"><value>Words flagged in two readings within 30 days will appear here.</value></data>
+  <data name="BookNoDue" xml:space="preserve"><value>No words are due today.</value></data>
+  <data name="BookFinished" xml:space="preserve"><value>Today’s review is complete.</value></data>
+  <data name="BookTomorrow" xml:space="preserve"><value>Due tomorrow · {0}</value></data>
+  <data name="BookNextReview" xml:space="preserve"><value>Next review in {0} days.</value></data>
+  <data name="BookLapse" xml:space="preserve"><value>Review again tomorrow.</value></data>
+  <data name="BookMastered" xml:space="preserve"><value>Mastered</value></data>
+  <data name="BookDate" xml:space="preserve"><value>Due {0}</value></data>
+  <data name="BookFlags" xml:space="preserve"><value>Reading flags · {0}   Review lapses · {1}</value></data>
+  <data name="BookBox" xml:space="preserve"><value>Box {0} of 5</value></data>
+  <data name="BookRemove" xml:space="preserve"><value>Remove</value></data>
+  <data name="BookRemoveWord" xml:space="preserve"><value>Remove {0} from the wordbook</value></data>
+  <data name="BookLoading" xml:space="preserve"><value>Loading your wordbook…</value></data>
+  <data name="BookHomeTitle" xml:space="preserve"><value>Review tricky words · {0}</value></data>
+  <data name="BookHomeReason" xml:space="preserve"><value>These words are due for spaced review today.</value></data>
+  <data name="BookHomeProgress" xml:space="preserve"><value>Reviewed today · {0}/{1}</value></data>
+  <data name="DiagWordbookNotDue" xml:space="preserve"><value>This word is not due for review.</value></data>
+  <data name="DiagWordbookRemove" xml:space="preserve"><value>Could not remove this word.</value></data>
+  <data name="DiagWordbookWord" xml:space="preserve"><value>Invalid wordbook word.</value></data>
 </root>

@@ -45,6 +45,7 @@ public partial class MainWindow
             ShowPage(StudioPage.Progress);
         };
         HomePage.DrillRequested += OpenDrills;
+        HomePage.WordbookRequested += () => SwitchPage(StudioPage.Drills, ProgressView.History, PracticeView.Textbook, openWordbook: true);
         HomePage.SetGoal(prefs.DailySentenceGoal);
         HomePage.SetClock(DateTime.Now);
     }
@@ -70,7 +71,8 @@ public partial class MainWindow
             var statsTask = engine.GetStatsAsync(7);
             var rowsTask = existingHistory ?? engine.History();
             var drillTask = engine.DrillSummary();
-            await Task.WhenAll(statsTask, rowsTask, drillTask);
+            var bookTask = engine.GetWordbook();
+            await Task.WhenAll(statsTask, rowsTask, drillTask, bookTask);
             if (!Current()) return;
             var stats = await statsTask;
             var drills = await drillTask;
@@ -119,7 +121,8 @@ public partial class MainWindow
             }
             history = rows;
             var last = latest == null ? null : details[latest.Id];
-            var completed = HomePractice.Completed(plan!, rows, details.Values,drills);
+            plan = HomePractice.WithWordbook(plan!, await bookTask);
+            var completed = HomePractice.Completed(plan, rows, details.Values,drills);
             var reviews = recent.Select(r => new HomeReview(r, details.GetValueOrDefault(r.Id)?.Sections.FirstOrDefault()?.Reference)).ToArray();
             HomePage.ShowDashboard(new(day, stats, last, HomePractice.Resume(last, Examples[0].Text), plan!, completed, reviews));
         }

@@ -15,6 +15,7 @@ public partial class HomePage : UserControl
     internal event Action<HomeTarget, bool, bool>? OpenRequested;
     internal event Action<string?>? MapRequested;
     internal event Action<string?,string?>? DrillRequested;
+    internal event Action? WordbookRequested;
     private HomeDashboard? dashboard;
     private int goal = 20;
     private string? error;
@@ -211,7 +212,7 @@ public partial class HomePage : UserControl
             HomeTaskKind.Retake => Tr("HomeRetakeTitle", TextTitle, Item.Target.Index + 1),
             HomeTaskKind.NewText => Tr("HomeNewTitle", TextTitle),
             HomeTaskKind.PhoneDrill => Tr("HomeDrillTitle", Item.Phone),
-            _ => Tr("HomeWordsTitle")
+            _ => Tr("BookHomeTitle", Item.ReviewCount > 0 ? Item.ReviewCount : Item.ReviewedToday)
         };
         public string Reason => Item.Kind switch
         {
@@ -223,10 +224,18 @@ public partial class HomePage : UserControl
             HomeTaskKind.NewText when Item.Hits > 0 => Tr("HomeContains", Item.Hits, Item.Phone),
             HomeTaskKind.NewText => Tr("HomeUnseen"),
             HomeTaskKind.PhoneDrill => Tr("HomeDrillReason"),
+            HomeTaskKind.ReviewWords => Tr("BookHomeReason"),
             _ => Item.Issue
         };
-        public string Estimate => Item.Kind==HomeTaskKind.PhoneDrill ? Tr("DrillSixPairs") : Tr(Item.Sentences == 1 ? "HomeEstimateOne" : "HomeEstimate", Item.Sentences);
-        public string Action => Tr(Item.Kind==HomeTaskKind.PhoneDrill?"DrillPairs":Item.Kind == HomeTaskKind.Retake ? "HomeRetakeButton" : "HomeReadButton");
+        public string Estimate => Item.Kind switch {
+            HomeTaskKind.PhoneDrill => Tr("DrillSixPairs"),
+            HomeTaskKind.ReviewWords => Tr("BookHomeProgress", Item.ReviewedToday, Item.ReviewedToday + Item.ReviewCount),
+            _ => Tr(Item.Sentences == 1 ? "HomeEstimateOne" : "HomeEstimate", Item.Sentences)
+        };
+        public string Action => Tr(Item.Kind switch {
+            HomeTaskKind.PhoneDrill => "DrillPairs", HomeTaskKind.ReviewWords => "BookReview",
+            HomeTaskKind.Retake => "HomeRetakeButton", _ => "HomeReadButton"
+        });
         public string Status => Tr(Done ? "HomeChecked" : "HomeUnchecked");
     }
 
@@ -277,6 +286,7 @@ public partial class HomePage : UserControl
     {
         if (((FrameworkElement)sender).DataContext is not ExerciseRow row) return;
         if (row.Item.Kind==HomeTaskKind.PhoneDrill) DrillRequested?.Invoke(row.Item.Phone,row.Item.SetId);
+        else if (row.Item.Kind==HomeTaskKind.ReviewWords) WordbookRequested?.Invoke();
         else OpenRequested?.Invoke(row.Item.Target, row.Item.Kind == HomeTaskKind.Retake, false);
     }
     private void RecentClick(object sender, RoutedEventArgs e)

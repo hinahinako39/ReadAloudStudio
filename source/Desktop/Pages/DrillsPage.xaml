@@ -1,6 +1,6 @@
 <UserControl x:Class="ReadAloudStudio.Pages.DrillsPage"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="clr-namespace:ReadAloudStudio" MaxWidth="1152" SizeChanged="PageResized">
+ xmlns:local="clr-namespace:ReadAloudStudio" xmlns:pages="clr-namespace:ReadAloudStudio.Pages" MaxWidth="1152" SizeChanged="PageResized">
  <UserControl.Resources>
   <Style x:Key="DrillWord" TargetType="TextBlock"><Setter Property="FontFamily" Value="{DynamicResource Font.Reading}"/><Setter Property="FontSize" Value="26"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
   <Style x:Key="Phonetic" TargetType="TextBlock"><Setter Property="FontFamily" Value="{DynamicResource Font.IPA}"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="FontSize" Value="18"/></Style>
@@ -9,8 +9,10 @@
   <TextBlock Style="{StaticResource PageTitle}" Text="{DynamicResource Ui.NavDrills}"/>
   <WrapPanel x:Name="Tabs" Margin="0,8,0,14">
    <Button x:Name="PairTab" Content="{DynamicResource Ui.DrillPairs}" Click="PairsClick" MinHeight="40" Margin="0,0,6,0"/>
+   <Button x:Name="BookTab" Content="{DynamicResource Ui.BookName}" Click="BookClick" MinHeight="40" Margin="0,0,6,0"/>
    <Button x:Name="SingleTab" Content="{DynamicResource Ui.DrillSingle}" Click="SingleClick" MinHeight="40"/>
   </WrapPanel>
+  <pages:WordbookPage x:Name="Book" Visibility="Collapsed"/>
   <Border x:Name="Soon" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
    <TextBlock Style="{StaticResource PanelTitle}" Text="{DynamicResource Ui.DrillSingle}"/>
    <TextBlock Text="{DynamicResource Ui.ComingSoon}" Margin="0,8,0,0"/>
@@ -24,7 +26,7 @@
     <ScrollViewer x:Name="GroupScroll" MaxHeight="580" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0"><StackPanel x:Name="Groups"/></ScrollViewer>
    </StackPanel></Border>
    <ContentControl x:Name="Paper" Grid.Column="2" VerticalAlignment="Top" Style="{StaticResource PaperCard}">
-    <StackPanel>
+    <StackPanel x:Name="PairContent">
      <TextBlock x:Name="PairHeading" Style="{StaticResource PageTitle}" TextWrapping="Wrap"/>
      <TextBlock x:Name="Step" Margin="0,6,0,8" AutomationProperties.LiveSetting="Polite"/>
      <ProgressBar x:Name="RoundMeter" Minimum="0" Maximum="12" Height="5" Foreground="{DynamicResource Brand.Primary}" Background="{DynamicResource Surface.Soft}"/>

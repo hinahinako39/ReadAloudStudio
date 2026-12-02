@@ -43,7 +43,7 @@ PronunciationFill        Feedback.ErrorSoft
 白色按用途使用 Surface.Card、Brand.OnPrimary 或 Feedback.OnMark。透明表面使用 Surface.Transparent。标志框内的浅纸色使用 Brand.LogoFill，语言按钮使用普通按钮样式。
 上一版的 Brand.ToolFill 归入普通按钮的 Surface.Card，Brand.StopRecording 归入录音键的 Brand.Primary。原 Feedback.ScoreStrong、Feedback.ScoreText 由 ScoreText 根据数值选用 Feedback.Good、Feedback.Error 或 Feedback.Review。
 
-顶部模块按首页、跟读、专项、进步、文本库排列，启动时进入首页。首页、专项和文本库的页面控件位于 Desktop\Pages，专项目前开放对比练习，文本库保留占位。文本库的按钮会打开跟读页的换句 / 换段编辑区，保留已打开的草稿。从单句重练进入时会先恢复原段，避免把新原文关联到旧重练。进步页显示练习记录，从“两次对比”进入同一文本的 A/B 视图，返回按钮回到记录列表。两个视图共用“进步”的选中状态。
+顶部模块按首页、跟读、专项、进步、文本库排列，启动时进入首页。首页、专项和文本库的页面控件位于 Desktop\Pages，专项目前开放对比练习和易错词本，文本库保留占位。文本库的按钮会打开跟读页的换句 / 换段编辑区，保留已打开的草稿。从单句重练进入时会先恢复原段，避免把新原文关联到旧重练。进步页显示练习记录，从“两次对比”进入同一文本的 A/B 视图，返回按钮回到记录列表。两个视图共用“进步”的选中状态。
 
 MainWindow 用 StudioPage 表示模块，ProgressView 区分记录与对比。仅空闲时允许切换，打开麦克风、录音与实时跟读、停止录音、评测和范读对齐期间会锁定导航。切页会停止播放、递增页面和对比请求的版本号并滚动到顶部。离开跟读时取消分析，返回时刷新。顶栏宽度不足时五个模块独占第二行。设备标签显示“本机处理”，悬停可查看设备名称与诊断说明。
 
@@ -124,7 +124,7 @@ source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名�
 启动后进入“今日练习单”。首页每次打开读取 GET /stats?days=7 与 GET /history，本地跨日重新读取。早上为 05:00 至 11:59，下午为 12:00 至 17:59，其余时间显示晚上。问候、日期和目标使用本机日历。今日目标取 practice.today.sentences，重复可靠练习同一句也会计数；暂未得到可靠评分的录音计入 attempts 与连续天数。目标面板可按 5 句一步选择 5–100，preferences.json 的 dailySentenceGoal 缺省为 20。保存后同步更新剩余句数、进度条和本周一至周日的日历。圈线代表录过音，蓝笔勾代表达到当前目标，今天以黄色标出。
 继续练习取最近一次录音。整段定位到其中可靠总分最低的句子，没有可靠分数时定位第一句。按钮与首页的空格快捷键打开同一练习，调整目标时保留设置控件的键盘操作。新安装直接提供第一个内置示例。
 每天首次成功生成的练习单按本地日期保存为 preferences.json 的 dailyPlan，包含操作对应的原文、练习 ID 和分句位置。回到首页或重启时复用当日顺序，依据今天的可靠练习刷新复选框。整段读完项取最近整段，分别列出低于 80 分和待核对句数；重练项取最近七个本地日期中低于 70 的最低可靠句，附有依据的问题词。单句重练保留原段与分句位置。文本任务由今天可靠的同一文本或覆盖该段所有分句位置的可靠练习完成；单句任务也接受同一句独立朗读。达到目标和完成任务均用 Path 对勾。
-新文本只推荐一篇，在未练的内置示例中按前三个薄弱音的出现总次数选择，平局沿用示例顺序。词的英式目标来自 /prepare，按完整音素切分，每个示例的准备结果在进程内复用。没有薄弱音时选第一篇未练示例。缺少历史证据时练习单可以少于三项；所有示例已练且没有复练项时显示空状态。HomePractice.DrillsAvailable 启用音素对比项，易错词复习项暂缓。
+新文本只推荐一篇，在未练的内置示例中按前三个薄弱音的出现总次数选择，平局沿用示例顺序。词的英式目标来自 /prepare，按完整音素切分，每个示例的准备结果在进程内复用。没有薄弱音时选第一篇未练示例。缺少历史证据时练习单可以少于三项；所有示例已练且没有复练项时显示空状态。HomePractice.DrillsAvailable 启用音素对比项，易错词复习项按本机当天到期和已复习的数量显示。
 首页只给继续练习卡片加错位阴影。宽屏采用 3:2 双栏，小于 880 个布局单位时依次显示问候、继续练习、今日目标、练习单、最需要练的音和最近批改。可从薄弱音进入进步页的七天地图并直接选中该音素；最近三条整段记录打开本段报告，单句记录打开原练习。
 本节改动文件包括 engine/practice_stats.py、tests/test_practice_stats.py、source/开发说明.txt，以及 source/Desktop 下的 HomePractice.cs、MainWindow.Home.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、Models.cs、StatsModels.cs、Pages/HomePage.xaml、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml.cs、Strings.resx、Strings.zh-CN.resx、Theme.Light.xaml 和 Theme.Dark.xaml。
 
@@ -137,13 +137,19 @@ source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名�
 本节改动文件包括 source/Desktop/Pages/ProgressPage.xaml、ProgressPage.xaml.cs、ProgressTrend.xaml、ProgressTrend.xaml.cs、DrillsPage.xaml.cs，以及 source/Desktop/MainWindow.Progress.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Report.cs、PassageReport.cs、Strings.resx、Strings.zh-CN.resx 和 source/开发说明.txt。
 
 专项练习
-对比练习每轮抽六对词。听辨时随机播放其中之一，答错后依次播放目标词和对比词。听完六题后跟读同一批目标词。录音键和空格都可控制录音，麦克风与课本页共用。评分后可以对照自己的录音和示范。只有判为指定对比音时才批注对比词。不可靠的录音给出原因，重读本题后继续。小结分别显示两步的正确题数，可以再来一组或换一个音。“单音练习”显示“即将推出”，易错词本留待后续实现。
+对比练习每轮抽六对词。听辨时随机播放其中之一，答错后依次播放目标词和对比词。听完六题后跟读同一批目标词。录音键和空格都可控制录音，麦克风与课本页共用。评分后可以对照自己的录音和示范。只有判为指定对比音时才批注对比词。不可靠的录音给出原因，重读本题后继续。小结分别显示两步的正确题数，可以再来一组或换一个音。“单音练习”显示“即将推出”，易错词本提供间隔复习和全部词表。
 在独立开发环境安装 wordfreq==3.1.1，从仓库根目录运行 python tools/build_minimal_pairs.py。候选拼写取自 engine/lexicons/en_UK.txt，按 gb_reference 的切分规则合并 en_UK.txt、gb_gold.json 和 _FORMS 的全部英式读法。忽略重音，DRESS 的 /ɛ/ 与 /e/ 统一记作 /e/。只选全词音素序列唯一的词，即使变体出现在非目标位置也剔除。shall 和 been 在随附词典内各只有一种去重后的读音，按人工复核单列排除。普通组只允许指定音的一次替换，词尾组只允许目标词多最后一个 /t/ 或 /d/。
 过滤专名、缩写和屏蔽词后，每个读音保留自身 Zipf 最高的拼写，同频按字母顺序选择。每组的目标侧、对比侧各自按读音去重。优先收录两词 Zipf 均 ≥ 3.5 的词对，最多二十对。若不足六对，先补已核实的人工候选读音，再按两词较低的 Zipf 从高到低补至六对。最终清单也按较低 Zipf 降序，同频按拼写排序。seethe–seize 的读音以更常见的拼写 seethe–sees 收录。生成器的控制台清单和下表用 † 标出低频补入项，发布文件 engine/data/minimal_pairs.json 在 minZipf 中保留数值。
 首页按本地日期固定练习单。有可匹配的薄弱音时加入对比练习，今天做完该组后显示对勾。进步页、报告页也会带入所选音素。列表按 /stats 的双向混淆次数排序，新用户从预置常见组开始，没有对应组时打开第一组。
 POST /drill/result 保存听辨判断。POST /drill/assess 接受 id、word、target、contrast，使用草稿录音和普通练习的评分器。桌面同时传 setId、contrastWord、sessionId 和从零开始的 slot。跟读按词对中真正不同的位置判断，risk < 0.5 为对，其他可靠结果为错。heard 命中对比音时 soundsLike 返回对比词。无法可靠对齐时 correct 为 null，reasons 说明原因。评测完成或失败都清理草稿 WAV，会话内回听使用内存。
 GET /drill/summary 返回词对组、每组最近六个有效听辨和跟读结果各自的正确率、最近练习的本地日期，以及今天是否完成过完整一轮。两次半轮不能拼成一次完成。专项记录只写入 SQLite 的 drill_results，重复请求按标识去重，同一轮同一步的同一题只认一次有效答案。普通练习历史、报告、/stats、连续天数与每日句数沿用原数据来源。
 练习区只有练习卡有错位阴影。音标用打包的 Charis SIL，手写批注只包含对比词的拉丁字母和问号，对勾用 Path。示范按声音和单词缓存，录音与播放共用 Audio.cs。两种语言的发音要点在 DrillTip_* 资源中。
+
+易错词本（间隔复习）
+普通朗读保存时在同一个 SQLite 事务中记录可靠分句的逐词标记，包括单句、整段可靠分句和单句重练。词的判定与桌面 Word.NeedsReview 一致：排除推测词；漏读、被评测器标记或存在 risk ≥ 0.5 且 heard 非空并与 expected 不同的候选音，都算标记。以小写原词归并，忽略数字、单字母和 reading_hints.FUNCTION_WORDS。标记在最近 30 个本地日期内出现在两条不同练习记录时入第 1 盒，当天到期。一条录音里多次标记只算一次入本依据，词表的“原文标记”按实际出现次数计。首次升级会从这段时间的历史回填，优先使用有效的英式重评版本；同一练习重评只替换原有依据。单词卡保留最近出错的原句和词的位置，问题音取标记词中最高风险候选的 expected，按出现次数汇总。
+POST /wordbook/review 接收 id 和 word，复用本机普通评分器。可靠且整词没有标记为正确。静音、录音太短和无法可靠对齐时原样保留盒位、到期日和复习次数，提示重录。同一个 id 重试只返回已保存的结果。正确后按新盒位排期：第 1 盒到第 2 盒隔 2 天，再升盒分别隔 4、8、16 天。第 5 盒再次正确记为已掌握，保留词条，due 为 null。可靠的错误回到第 1 盒，次日复习，lapses 加一。截止日按本地日历跨天，过期词优先于今天到期的词，同日按盒位和拼写排序。复习后删除草稿，回听仅保留在当前专项会话的内存中。
+GET /wordbook 返回 due、words、total、mastered、tomorrow、reviewedToday 和本地 date。词表显示盒位、下次复习日期、原文标记数以及复习出错次数。DELETE /wordbook/{word} 移除词条，之后需要两次新的普通练习标记才会重新加入。首页把复习项附在当天已有练习之后，标题显示剩余词数，完成后显示今天实际复习的词数和蓝勾。专项复习独立保存，普通练习历史、报告、连续天数和每日句数都由普通朗读决定。
+易错词本改动文件包括 engine/wordbook.py、engine/service.py、tests/test_wordbook.py、source/开发说明.txt，以及 source/Desktop 下的 WordbookModels.cs、EngineClient.cs、HomePractice.cs、MainWindow.Home.cs、MainWindow.Drills.cs、MainWindow.xaml.cs、Pages/WordbookPage.xaml、Pages/WordbookPage.xaml.cs、Pages/DrillsPage.xaml、Pages/DrillsPage.xaml.cs、Pages/HomePage.xaml.cs、Strings.resx 和 Strings.zh-CN.resx。
 
 词对核对清单（共 12 组、175 对，† 表示低频补入，括号内为两个词中较低的 Zipf 值）
 /θ/ ↔ /s/（20 对）　thought–sort、worth–worse、fourth–force、faith–face、theme–seem、thing–sing、thick–sick、growth–gross、think–sink、thoughts–sorts、themes–seems、myth–miss、thumb–some、themed–seemed、tenth–tense、things–sings、thinking–sinking、thigh–sigh、thank–sank、thumbs–sums

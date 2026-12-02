@@ -1,0 +1,89 @@
+<UserControl x:Class="ReadAloudStudio.Pages.WordbookPage"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition MaxWidth="820"/></Grid.ColumnDefinitions>
+ <StackPanel>
+  <WrapPanel x:Name="Modes" Margin="0,0,0,12">
+   <Button x:Name="ReviewMode" Content="{DynamicResource Ui.BookReview}" MinHeight="40" Margin="0,0,6,0" Click="ShowReview"/>
+   <Button x:Name="ListMode" Content="{DynamicResource Ui.BookList}" MinHeight="40" Click="ShowList"/>
+   <TextBlock x:Name="Counts" Style="{StaticResource Caption}" Margin="14,0,0,0"/>
+  </WrapPanel>
+  <StackPanel x:Name="Notice" Margin="0,0,0,8">
+   <TextBlock x:Name="NoticeText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+   <Button x:Name="Retry" Content="{DynamicResource Ui.ProgressRetry}" Click="RetryClick" HorizontalAlignment="Left" MinHeight="40"/>
+  </StackPanel>
+  <ContentControl x:Name="ReviewCard" Style="{StaticResource PaperCard}">
+   <StackPanel>
+    <StackPanel x:Name="Exercise">
+     <TextBlock x:Name="DueCount" Style="{StaticResource Caption}"/>
+     <WrapPanel Margin="0,8,0,12">
+      <TextBlock x:Name="Word" FontFamily="{DynamicResource Font.Reading}" FontSize="38" FontWeight="Bold" TextWrapping="Wrap"/>
+      <TextBlock x:Name="Ipa" FontFamily="{DynamicResource Font.IPA}" FontSize="22" Margin="12,0,0,0"/>
+     </WrapPanel>
+     <StackPanel x:Name="Context" Margin="0,0,0,12">
+      <TextBlock Text="{DynamicResource Ui.BookContext}" Style="{StaticResource Caption}"/>
+      <TextBlock x:Name="Sentence" FontFamily="{DynamicResource Font.Reading}" FontSize="21" TextWrapping="Wrap" Margin="0,3,0,0"/>
+     </StackPanel>
+     <WrapPanel x:Name="Problem" Margin="0,0,0,14">
+      <TextBlock Text="{DynamicResource Ui.BookSound}" Style="{StaticResource Caption}" Margin="0,0,8,0"/>
+      <Border BorderBrush="{DynamicResource Feedback.ErrorMark}" BorderThickness="1.5" CornerRadius="5" Padding="6,1">
+       <TextBlock x:Name="Phone" FontFamily="{DynamicResource Font.IPA}" Foreground="{DynamicResource Feedback.Error}" FontSize="18"/>
+      </Border>
+     </WrapPanel>
+     <WrapPanel>
+      <StackPanel Margin="0,0,16,0">
+       <Button x:Name="Mic" Style="{StaticResource Record}" Tag="{StaticResource IconMic}" Click="RecordClick" AutomationProperties.AcceleratorKey="Space"/>
+       <ProgressBar x:Name="Level" Maximum="1" Style="{StaticResource Meter}" Margin="4,2" Visibility="Collapsed"/>
+      </StackPanel>
+      <Button x:Name="Hear" Content="{DynamicResource Ui.BookModel}" Style="{StaticResource TintButton}" Click="HearClick" MinHeight="42" VerticalAlignment="Center"/>
+     </WrapPanel>
+     <WrapPanel x:Name="Feedback" Margin="0,10,0,0">
+      <Path x:Name="Check" Width="20" Height="20" Stretch="Uniform" Data="{StaticResource PaperScoreCheck}" StrokeThickness="2.2"
+            Stroke="{DynamicResource Feedback.Good}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+      <TextBlock x:Name="Ink" FontFamily="{DynamicResource Font.Hand}" FontWeight="SemiBold" FontSize="22" Margin="0,0,6,0" Foreground="{DynamicResource Feedback.Error}">
+       <TextBlock.RenderTransform><RotateTransform Angle="-8"/></TextBlock.RenderTransform>
+      </TextBlock>
+      <TextBlock x:Name="Result" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+     </WrapPanel>
+     <WrapPanel x:Name="AfterRecording" Margin="0,10,0,0">
+      <Button x:Name="Next" MinHeight="42" Margin="0,0,8,0" Style="{StaticResource Primary}" Click="NextClick"/>
+      <Button x:Name="Replay" Content="{DynamicResource Ui.DrillMySound}" MinHeight="42" Click="ReplayClick"/>
+     </WrapPanel>
+     <StackPanel x:Name="AudioSlot"/>
+    </StackPanel>
+    <StackPanel x:Name="Empty" Margin="0,4">
+     <TextBlock x:Name="EmptyTitle" Style="{StaticResource PanelTitle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+     <TextBlock x:Name="Tomorrow" Style="{StaticResource Caption}" Margin="0,8,0,0"/>
+    </StackPanel>
+   </StackPanel>
+  </ContentControl>
+  <Border x:Name="ListCard" Style="{StaticResource Card}">
+   <StackPanel>
+    <TextBlock Text="{DynamicResource Ui.BookList}" Style="{StaticResource PanelTitle}"/>
+    <TextBlock x:Name="EmptyList" Text="{DynamicResource Ui.BookAddedEmpty}" TextWrapping="Wrap" Margin="0,8"/>
+    <ItemsControl x:Name="Rows">
+     <ItemsControl.ItemTemplate><DataTemplate>
+      <Border BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,0,0,1" Padding="0,8">
+       <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.BookRemove}" AutomationProperties.Name="{Binding RemoveName}"
+                MinHeight="40" VerticalAlignment="Center" Margin="8,0,0,0" Click="RemoveClick"/>
+        <StackPanel>
+         <WrapPanel><TextBlock Text="{Binding Entry.Word}" FontFamily="{DynamicResource Font.Reading}" FontSize="21" FontWeight="SemiBold"/>
+          <ItemsControl ItemsSource="{Binding Dots}" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="{Binding BoxLabel}" AutomationProperties.Name="{Binding BoxLabel}">
+           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+           <ItemsControl.ItemTemplate><DataTemplate><Ellipse Width="7" Height="7" Margin="0,0,3,0" Fill="{DynamicResource Feedback.Good}"/></DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+         </WrapPanel>
+         <TextBlock Text="{Binding DueLabel}" TextWrapping="Wrap"/>
+         <TextBlock Text="{Binding Mistakes}" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+     </DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+   </StackPanel>
+  </Border>
+ </StackPanel>
+ </Grid>
+</UserControl>

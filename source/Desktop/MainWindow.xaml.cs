@@ -28,7 +28,7 @@ public partial class MainWindow : Window
     private bool IsTextbook => page == StudioPage.Practice && practiceView == PracticeView.Textbook;
     private bool IsReport => page == StudioPage.Practice && practiceView == PracticeView.Report;
     private enum Phase { Preparing, Idle, OpeningMic, Recording, Assessing, AligningExample }
-    private static readonly Regex Tokens = new(@"[A-Za-z0-9]+(?:['’‘ʼ＇][A-Za-z0-9]+)*", RegexOptions.Compiled);
+    internal static readonly Regex Tokens = new(@"[A-Za-z0-9]+(?:['’‘ʼ＇][A-Za-z0-9]+)*", RegexOptions.Compiled);
     private static readonly (string Text, string File, string TitleKey)[] Examples = [
         ("I think it’s worth it.", "worth-it.wav", "SampleWorth"),
         ("Please leave a message after the tone.", "message.wav", "SampleMessage"),
@@ -276,11 +276,12 @@ public partial class MainWindow : Window
     private bool ShowPage(StudioPage destination, ProgressView view = ProgressView.History) =>
         SwitchPage(destination, view, PracticeView.Textbook);
 
-    private bool SwitchPage(StudioPage destination, ProgressView view, PracticeView practice,string? drillPhone=null,string? drillSet=null)
+    private bool SwitchPage(StudioPage destination, ProgressView view, PracticeView practice,string? drillPhone=null,string? drillSet=null,
+        bool openWordbook=false)
     {
         if (phase != Phase.Idle) return false;
         StopAudio();
-        if(page==StudioPage.Drills){DrillsPage.Leave();drillReplay=null;}
+        if(page==StudioPage.Drills){DrillsPage.Leave();drillReplay=wordbookReplay=null;}
         pageRevision++; compareRevision++;
         page = destination;
         progressView = view;
@@ -292,7 +293,7 @@ public partial class MainWindow : Window
         Report.Visibility = IsReport ? Visibility.Visible : Visibility.Collapsed;
         if (!IsReport) Report.ClearAttempt();
         DrillsPage.Visibility = page == StudioPage.Drills ? Visibility.Visible : Visibility.Collapsed;
-        if (page == StudioPage.Drills) _ = LoadDrills(drillPhone,drillSet);
+        if (page == StudioPage.Drills) _ = LoadDrills(drillPhone,drillSet,openWordbook);
         HistoryPage.Visibility = IsProgressHistory ? Visibility.Visible : Visibility.Collapsed;
         ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = page == StudioPage.Library ? Visibility.Visible : Visibility.Collapsed;
@@ -843,13 +844,15 @@ public partial class MainWindow : Window
     {
         if (closing) return;
         CheckHomeClock();
+        if (page==StudioPage.Drills && phase==Phase.Idle && wordbookDay!=DateOnly.FromDateTime(DateTime.Now))
+            _ = RefreshWordbook();
         if (phase==Phase.Recording && capture!=null)
         {
             if(drillDraft!=null)
             {
                 DrillsPage.SetLevel(Math.Sqrt(capture.Level));
-                if((capture.Finished || activity.Elapsed.TotalSeconds>=StudioAudio.MaxSeconds) && DrillsPage.ReadingTurn is { } turn)
-                    await FinishDrillRecording(turn);
+                if(capture.Finished || activity.Elapsed.TotalSeconds>=StudioAudio.MaxSeconds)
+                    await FinishDrillRecording();
                 return;
             }
             MicMeter.Value=Math.Sqrt(capture.Level);

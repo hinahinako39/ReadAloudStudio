@@ -750,4 +750,34 @@
   <data name="DiagDrillId" xml:space="preserve"><value>这次练习的标识已被使用。</value></data>
   <data name="DiagDrillAnswered" xml:space="preserve"><value>这道题已有答案。</value></data>
   <data name="DiagDrillInvalid" xml:space="preserve"><value>听辨结果无效。</value></data>
+  <data name="BookName" xml:space="preserve"><value>易错词本</value></data>
+  <data name="BookTabDue" xml:space="preserve"><value>易错词本 · {0} 个待复习</value></data>
+  <data name="BookReview" xml:space="preserve"><value>复习</value></data>
+  <data name="BookList" xml:space="preserve"><value>全部词</value></data>
+  <data name="BookCounts" xml:space="preserve"><value>共 {0} 个词 · 已掌握 {1} 个</value></data>
+  <data name="BookDueCount" xml:space="preserve"><value>今天待复习 · {0} 个词</value></data>
+  <data name="BookContext" xml:space="preserve"><value>最近出错的原句</value></data>
+  <data name="BookSound" xml:space="preserve"><value>最常见的问题音</value></data>
+  <data name="BookModel" xml:space="preserve"><value>听示范</value></data>
+  <data name="BookNext" xml:space="preserve"><value>下一个词</value></data>
+  <data name="BookFinish" xml:space="preserve"><value>查看小结</value></data>
+  <data name="BookAddedEmpty" xml:space="preserve"><value>同一个词在 30 天内的两次可靠练习中被标记后，就会出现在这里。</value></data>
+  <data name="BookNoDue" xml:space="preserve"><value>今天没有到期的词。</value></data>
+  <data name="BookFinished" xml:space="preserve"><value>今天的复习完成了</value></data>
+  <data name="BookTomorrow" xml:space="preserve"><value>明天到期 · {0} 个词</value></data>
+  <data name="BookNextReview" xml:space="preserve"><value>下次复习：{0} 天后</value></data>
+  <data name="BookLapse" xml:space="preserve"><value>明天再复习</value></data>
+  <data name="BookMastered" xml:space="preserve"><value>已掌握</value></data>
+  <data name="BookDate" xml:space="preserve"><value>下次复习 {0}</value></data>
+  <data name="BookFlags" xml:space="preserve"><value>原文标记 {0} 次 · 复习出错 {1} 次</value></data>
+  <data name="BookBox" xml:space="preserve"><value>第 {0} 盒，共 5 盒</value></data>
+  <data name="BookRemove" xml:space="preserve"><value>移除</value></data>
+  <data name="BookRemoveWord" xml:space="preserve"><value>将 {0} 移出词本</value></data>
+  <data name="BookLoading" xml:space="preserve"><value>正在读取词本…</value></data>
+  <data name="BookHomeTitle" xml:space="preserve"><value>复习 {0} 个易错词</value></data>
+  <data name="BookHomeReason" xml:space="preserve"><value>这些词今天到了间隔复习的时间。</value></data>
+  <data name="BookHomeProgress" xml:space="preserve"><value>今天已复习 {0} / {1} 个</value></data>
+  <data name="DiagWordbookNotDue" xml:space="preserve"><value>这个词当前还没到复习时间。</value></data>
+  <data name="DiagWordbookRemove" xml:space="preserve"><value>未能移除这个词。</value></data>
+  <data name="DiagWordbookWord" xml:space="preserve"><value>无效的词本单词。</value></data>
 </root>

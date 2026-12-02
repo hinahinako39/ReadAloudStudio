@@ -20,7 +20,7 @@ import wave
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 # The bundled interpreter runs in isolated mode and omits the script directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -30,6 +30,7 @@ import reading_hints
 import transcript_evidence
 import demo_voices
 import drills
+import wordbook
 import gb_reference
 import reference_audio
 
@@ -418,6 +419,7 @@ class PracticeStore:
                 id TEXT PRIMARY KEY, reference TEXT NOT NULL, created TEXT NOT NULL, track_json TEXT NOT NULL)""")
             db.execute("CREATE INDEX IF NOT EXISTS example_text ON example_tracks(reference,created DESC)")
             self.drills = drills.DrillStore(self, canonical_id, db)
+            self.wordbook = wordbook.Wordbook(self, canonical_id, db)
 
     def warm_reader(self):
         if self.follow_warming.is_set():
@@ -542,9 +544,10 @@ class PracticeStore:
             # Move before committing. A retry can finish an interrupted commit from the saved WAV.
             if path == staged:
                 os.replace(staged, saved)
-            with self.connect() as db:
+            with self._transaction() as db:
                 db.execute("INSERT INTO attempts VALUES (?,?,?,?,?,?)",
                            (attempt_id, reference, result["sentenceKey"], result["created"], result_json, raw_json))
+                self.wordbook.observe(db, result)
             return result
 
     def sentence_origin(self, origin, reference):
@@ -577,12 +580,14 @@ class PracticeStore:
             path = self.data / "recordings" / (attempt_id + ".wav")
             if not path.is_file():
                 raise InputError("找不到这次练习的原声，无法重评。")
-            _, result_json, raw_json = self._score_recording(attempt_id, original["reference"], path,
+            result, result_json, raw_json = self._score_recording(attempt_id, original["reference"], path,
                                                             original["created"], original.get("sentencePractice"))
             # Keep the original result and raw evidence. Concurrent requests share one committed revision.
-            with self.connect() as db:
-                db.execute("INSERT OR IGNORE INTO assessment_versions VALUES (?,?,?,?)",
-                           (attempt_id, gb_reference.PROFILE, result_json, raw_json))
+            with self._transaction() as db:
+                inserted = db.execute("INSERT OR IGNORE INTO assessment_versions VALUES (?,?,?,?)",
+                                      (attempt_id, gb_reference.PROFILE, result_json, raw_json))
+                if inserted.rowcount:
+                    self.wordbook.observe(db, result)
             return self.get(attempt_id)
 
     @staticmethod
@@ -686,6 +691,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json(200, self.server.store.history())
             elif target.path == "/drill/summary":
                 self.send_json(200, self.server.store.drills.summary())
+            elif target.path == "/wordbook":
+                self.send_json(200, self.server.store.wordbook.snapshot())
             elif target.path == "/stats":
                 values = parse_qs(target.query, keep_blank_values=True).get("days", ["30"])
                 digits = values[0].lstrip("0")
@@ -703,10 +710,25 @@ class Handler(BaseHTTPRequestHandler):
             logging.exception("Reading local practice history failed")
             self.send_json(500, {"error": "无法读取本地练习记录。"})
 
+    def do_DELETE(self):
+        if not self.authorized():
+            return
+        path = urlsplit(self.path).path
+        if not path.startswith("/wordbook/"):
+            self.send_json(404, {"error": "未知操作。"})
+            return
+        try:
+            self.send_json(200, self.server.store.wordbook.remove(unquote(path[len("/wordbook/"):])))
+        except wordbook.WordbookError as exc:
+            self.send_json(400, {"error": str(exc)})
+        except Exception:
+            logging.exception("Removing a wordbook entry failed")
+            self.send_json(500, {"error": "Could not remove this word."})
+
     def do_POST(self):
         if not self.authorized():
             return
-        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing", "/follow", "/transcript-evidence", "/drill/result", "/drill/assess"):
+        if self.path not in ("/assess", "/rescore", "/prepare", "/demo", "/examples", "/examples/import", "/examples/timing", "/follow", "/transcript-evidence", "/drill/result", "/drill/assess", "/wordbook/review"):
             self.send_json(404, {"error": "未知操作。"})
             return
         try:
@@ -747,6 +769,8 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.store.drills.assess(request)
             elif self.path == "/drill/result":
                 result = self.server.store.drills.listen(request)
+            elif self.path == "/wordbook/review":
+                result = self.server.store.wordbook.review(request)
             elif self.path == "/examples":
                 result = self.server.store.examples(request)
             elif self.path == "/examples/import":
@@ -756,13 +780,14 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 result = self.server.store.assess(request)
             self.send_json(200, result)
-        except (InputError, drills.DrillError, json.JSONDecodeError) as exc:
+        except (InputError, drills.DrillError, wordbook.WordbookError, json.JSONDecodeError) as exc:
             self.send_json(400, {"error": str(exc)})
         except Exception as exc:
             logging.exception("Local request failed: %s", self.path)
             message = {"/demo": "本地示范语音未能生成。", "/prepare": "未能准备文本读音。",
                        "/assess": "本地评测未完成，录音已保留。",
                        "/drill/assess": "专项评测未完成，请重新录音。", "/drill/result": "未能保存听辨结果。",
+                       "/wordbook/review": "专项评测未完成，请重新录音。",
                        "/rescore": "英式重评未完成，可稍后重试。"}.get(self.path,"范读时间定位未完成，请稍后重试。")
             self.send_json(500, {"error": f"{message}{type(exc).__name__}: {str(exc)[:300]}"})
 

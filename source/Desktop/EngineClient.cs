@@ -63,10 +63,10 @@ internal sealed class EngineClient : IDisposable
         finally { launch.Release(); }
     }
 
-    private async Task<T> Request<T>(string path, HttpContent? body = null, CancellationToken cancel = default)
+    private async Task<T> Request<T>(string path, HttpContent? body = null, CancellationToken cancel = default, HttpMethod? method = null)
     {
         await StartAsync();
-        using var request = new HttpRequestMessage(body == null ? HttpMethod.Get : HttpMethod.Post, new Uri(endpoint!, path)) { Content = body };
+        using var request = new HttpRequestMessage(method ?? (body == null ? HttpMethod.Get : HttpMethod.Post), new Uri(endpoint!, path)) { Content = body };
         using var response = await http.SendAsync(request,cancel);
         string json = await response.Content.ReadAsStringAsync(cancel);
         if (!response.IsSuccessStatusCode)
@@ -78,6 +78,18 @@ internal sealed class EngineClient : IDisposable
     }
     public Task<EngineHealth> Health() => Request<EngineHealth>("health");
     public Task<DrillSummary> DrillSummary() => Request<DrillSummary>("drill/summary");
+    public Task<WordbookSnapshot> GetWordbook() => Request<WordbookSnapshot>("wordbook");
+    public async Task<WordbookGrade> ReviewWord(string id, string word)
+    {
+        var review = new { id, word };
+        try { return await Post<WordbookGrade>("wordbook/review", review); }
+        catch (HttpRequestException)
+        {
+            // The engine may already have scheduled this recording before the response was lost.
+            return await Post<WordbookGrade>("wordbook/review", review);
+        }
+    }
+    public Task RemoveWord(string word) => Request<JsonElement>("wordbook/" + Uri.EscapeDataString(word), method: HttpMethod.Delete);
     public Task SaveDrillListen(string id, DrillTurn turn, string playedWord, bool correct) =>
         Post<JsonElement>("drill/result", new { id, setId = turn.Set.Id, word = playedWord, pairWord = turn.Pair.Target,
             contrastWord = turn.Pair.Contrast, turn.SessionId, turn.Slot, correct });

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace ReadAloudStudio;
@@ -7,7 +8,8 @@ internal enum HomeTaskKind { Finish, Retake, NewText, PhoneDrill, ReviewWords }
 internal sealed record HomeTarget(string Text, string? AttemptId = null, int Index = 0, string? FirstSentence = null);
 internal sealed record HomeExercise(HomeTaskKind Kind, HomeTarget Target, int Sentences, int TotalSections = 1,
     int Low = 0, int Pending = 0, double? Score = null, string Issue = "", string Phone = "", int Hits = 0,
-    string Sentence = "", string SetId = "");
+    string Sentence = "", string SetId = "", [property: JsonIgnore] int ReviewCount = 0,
+    [property: JsonIgnore] int ReviewedToday = 0);
 internal sealed record HomePlan(DateOnly Date, List<HomeExercise> Items, bool IncludesDrillCatalog=false);
 internal sealed record HomeReading(string Text, int Sentences, Dictionary<string, int> Phones)
 {
@@ -87,6 +89,14 @@ internal static class HomePractice
         return new(plan.Date,items,true);
     }
 
+    internal static HomePlan WithWordbook(HomePlan plan, WordbookSnapshot book)
+    {
+        var items = plan.Items.Where(item => item.Kind != HomeTaskKind.ReviewWords).ToList();
+        if (book.Due.Count > 0 || book.ReviewedToday > 0)
+            items.Add(new(HomeTaskKind.ReviewWords, new(""), 0, ReviewCount: book.Due.Count, ReviewedToday: book.ReviewedToday));
+        return plan with { Items = items };
+    }
+
     private static IEnumerable<HomeExercise> RetakeCandidates(Attempt take)
     {
         if (PassageReport.Available(take))
@@ -144,6 +154,7 @@ internal static class HomePractice
             return task.Kind switch
             {
                 HomeTaskKind.PhoneDrill => drills.Sets.Any(s=>s.Id==task.SetId && s.CompletedToday),
+                HomeTaskKind.ReviewWords => task.ReviewCount == 0 && task.ReviewedToday > 0,
                 HomeTaskKind.Retake => sections.Contains((key, task.Target.Index)) || standalone.Contains(Key(task.Sentence)),
                 HomeTaskKind.NewText or HomeTaskKind.Finish => texts.Contains(key) ||
                     Enumerable.Range(0, task.TotalSections).All(i => sections.Contains((key, i))),

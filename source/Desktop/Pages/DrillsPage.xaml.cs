@@ -13,6 +13,8 @@ public partial class DrillsPage : UserControl
     {
         Listen, Read, Finished
     }
+    private enum Tab { Pairs, Wordbook, Single }
+    private Tab tab;
     private (DrillSet Set, int Count)[] groups = [];
     private readonly Dictionary<string, Button> buttons = [];
     private DrillSet? selected;
@@ -20,35 +22,44 @@ public partial class DrillsPage : UserControl
     private Stage stage;
     private int slot, heardRight, readRight, revision;
     private string session = "", answerId = "";
-    private bool single, listened, playTarget, saved, working, recording, locked, hasMic;
+    private bool listened, playTarget, saved, working, recording, locked, hasMic;
     private bool? choice;
     private DrillGrade? grade;
     private string? loadError;
     internal string? TargetPhone { get; set; }
     internal string? RequestedSet { get; set; }
-    internal DrillTurn? ReadingTurn => !single && stage == Stage.Read && selected != null && pairs.Length > slot &&
+    internal DrillTurn? ReadingTurn => tab == Tab.Pairs && stage == Stage.Read && selected != null && pairs.Length > slot &&
         grade?.Reliable != true ? new(selected, pairs[slot], session, slot) : null;
-    internal bool CanUseSpace => Mic.IsEnabled && Mic.Visibility == Visibility.Visible && ReadingTurn != null;
+    internal string? ReviewWord => tab == Tab.Wordbook ? Book.ReviewWord : null;
+    internal bool ShowsWordbook => tab == Tab.Wordbook;
+    internal bool CanUseSpace => tab == Tab.Wordbook ? Book.CanUseSpace : Mic.IsEnabled && Mic.Visibility == Visibility.Visible && ReadingTurn != null;
     internal Func<string[], Task<bool>>? PlayWords { get; set; }
     internal Func<string, DrillTurn, string, bool, Task>? SaveAnswer { get; set; }
     internal event Action? RecordRequested, ReplayRequested, RefreshRequested, ReloadRequested, StopRequested;
-    public DrillsPage() => InitializeComponent();
+    public DrillsPage()
+    {
+        InitializeComponent();
+        Book.RecordRequested += () => RecordRequested?.Invoke();
+        Book.ReplayRequested += () => ReplayRequested?.Invoke();
+        Book.HearRequested += async word => await Play([word]);
+    }
     private static Visibility Show(bool on) => on ? Visibility.Visible : Visibility.Collapsed;
 
-    internal void BeginLoad()
+    internal void BeginLoad(bool openWordbook)
     {
         Leave();
-        single = false;
+        tab = openWordbook ? Tab.Wordbook : Tab.Pairs;
+        Book.Reset();
         loadError = null;
         NoticeText.Text = Tr("DrillLoading");
-        Notice.Visibility = Visibility.Visible;
+        Notice.Visibility = Show(tab == Tab.Pairs);
         Reload.Visibility = Visibility.Collapsed;
         Render();
     }
     internal void Fail(string message)
     {
         loadError = message;
-        Notice.Visibility = Visibility.Visible;
+        Notice.Visibility = Show(tab == Tab.Pairs);
         NoticeText.Text = Diagnostic(message);
         Reload.Visibility = Visibility.Visible;
     }
@@ -80,11 +91,12 @@ public partial class DrillsPage : UserControl
     }
     private void Start(DrillSet set)
     {
-        ++revision;
-        StopRequested?.Invoke();
+        if (tab == Tab.Pairs)
+        {
+            StopRequested?.Invoke();
+            working = false;
+        }
         selected = set;
-        single = false;
-        working = false;
         session = Guid.NewGuid().ToString();
         pairs = set.Pairs.Shuffle().Take(6).ToArray();
         slot = heardRight = readRight = 0;
@@ -95,7 +107,8 @@ public partial class DrillsPage : UserControl
     }
     private void ResetTurn()
     {
-        ++revision;
+        // The pair catalogue can arrive while the wordbook is already playing its example.
+        if (tab == Tab.Pairs) ++revision;
         answerId = Guid.NewGuid().ToString();
         choice = null;
         grade = null;
@@ -138,6 +151,7 @@ public partial class DrillsPage : UserControl
             BuildList();
         else
             NoticeText.Text = loadError == null ? Tr("DrillLoading") : Diagnostic(loadError);
+        Book.Render();
         Render();
     }
     internal void AudioState(bool idle, bool isRecording, bool mic)
@@ -147,7 +161,11 @@ public partial class DrillsPage : UserControl
         hasMic = mic;
         UpdateButtons();
     }
-    internal void SetLevel(double level) => Level.Value = level;
+    internal void SetLevel(double level)
+    {
+        if (tab == Tab.Wordbook) Book.SetLevel(level);
+        else Level.Value = level;
+    }
     internal void Graded(DrillGrade result)
     {
         grade = result;
@@ -158,17 +176,31 @@ public partial class DrillsPage : UserControl
     }
     internal void AudioFailed(string message)
     {
+        if (tab == Tab.Wordbook) { Book.AudioFailed(message); return; }
         ErrorText.Text = Diagnostic(message);
         UpdateButtons();
     }
     private void Render()
     {
-        PairTab.SetResourceReference(BackgroundProperty, single ? "Surface.Card" : "Brand.Highlight");
-        SingleTab.SetResourceReference(BackgroundProperty, single ? "Brand.Highlight" : "Surface.Card");
-        Soon.Visibility = Show(single);
-        Spread.Visibility = Show(!single && selected != null);
-        if (single || selected == null)
+        PairTab.SetResourceReference(BackgroundProperty, tab == Tab.Pairs ? "Brand.Highlight" : "Surface.Card");
+        SingleTab.SetResourceReference(BackgroundProperty, tab == Tab.Single ? "Brand.Highlight" : "Surface.Card");
+        BookTab.SetResourceReference(BackgroundProperty, tab == Tab.Wordbook ? "Brand.Highlight" : "Surface.Card");
+        UpdateBookLabel();
+        Soon.Visibility = Show(tab == Tab.Single);
+        Book.Visibility = Show(tab == Tab.Wordbook);
+        Spread.Visibility = Show(tab == Tab.Pairs && selected != null);
+        Notice.Visibility = Show(tab == Tab.Pairs && selected == null);
+        var host = tab == Tab.Wordbook ? Book.AudioSlot : PairContent;
+        if (AudioSettings.Parent is Panel old && old != host)
+        {
+            old.Children.Remove(AudioSettings);
+            host.Children.Add(AudioSettings);
+        }
+        if (tab != Tab.Pairs || selected == null)
+        {
+            UpdateButtons();
             return;
+        }
         var pair = pairs[slot];
         bool listening = stage == Stage.Listen, reading = stage == Stage.Read;
         PhoneticText.Render(PairHeading, selected.Label);
@@ -243,6 +275,7 @@ public partial class DrillsPage : UserControl
     private void UpdateButtons()
     {
         bool free = !locked && !working;
+        Book.AudioState(free, recording && tab == Tab.Wordbook, hasMic);
         Tabs.IsEnabled = Groups.IsEnabled = AudioSettings.IsEnabled = free;
         ListenPlay.IsEnabled = free && choice == null;
         bool choosing = free && listened && choice == null;
@@ -357,15 +390,19 @@ public partial class DrillsPage : UserControl
     private void ReloadClick(object sender, RoutedEventArgs e) => ReloadRequested?.Invoke();
     private void PairsClick(object sender, RoutedEventArgs e)
     {
-        single = false;
-        Render();
-        Notice.Visibility = Show(selected == null);
+        SelectTab(Tab.Pairs);
     }
+    private void BookClick(object sender, RoutedEventArgs e) => SelectTab(Tab.Wordbook);
     private void SingleClick(object sender, RoutedEventArgs e)
+        => SelectTab(Tab.Single);
+
+    internal void UpdateBookLabel() => BookTab.Content = Book.DueCountValue == 0
+        ? Tr("BookName") : Tr("BookTabDue", Book.DueCountValue);
+
+    private void SelectTab(Tab destination)
     {
         StopRequested?.Invoke();
-        single = true;
-        Notice.Visibility = Visibility.Collapsed;
+        tab = destination;
         Render();
     }
     private void AgainClick(object sender, RoutedEventArgs e)

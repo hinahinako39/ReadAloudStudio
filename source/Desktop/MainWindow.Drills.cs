@@ -11,6 +11,9 @@ public partial class MainWindow
     private string? drillDraft;
     private bool closeAfterDrill;
     private byte[]? drillReplay;
+    private byte[]? wordbookReplay;
+    private int wordbookRequest;
+    private DateOnly wordbookDay;
     private readonly Dictionary<(string Voice, string Word), Task<DemoAudio>> drillSamples = [];
     private void ConnectDrills()
     {
@@ -28,21 +31,24 @@ public partial class MainWindow
         DrillsPage.RecordRequested += () => _ = ToggleDrillRecording();
         DrillsPage.ReplayRequested += async () =>
         {
-            if (drillReplay is { } pcm && phase == Phase.Idle)
+            if ((DrillsPage.ShowsWordbook ? wordbookReplay : drillReplay) is { } pcm && phase == Phase.Idle)
                 await Safely(() => PlaySound(() => Tr("DrillMySound"), () => player.PlayPcm(pcm, StudioAudio.Format)));
         };
         DrillsPage.StopRequested += StopAudio;
         DrillsPage.RefreshRequested += () => _ = Safely(RefreshDevices);
         DrillsPage.ReloadRequested += () => _ = LoadDrills(DrillsPage.TargetPhone, DrillsPage.RequestedSet);
+        DrillsPage.Book.RemoveRequested += word => _ = RefreshWordbook(word);
+        DrillsPage.Book.RefreshRequested += () => _ = RefreshWordbook();
     }
     private void OpenDrills(string? phone, string? setId = null) =>
         SwitchPage(StudioPage.Drills, ProgressView.History, PracticeView.Textbook, phone, setId);
 
-    private async Task LoadDrills(string? phone, string? setId)
+    private async Task LoadDrills(string? phone, string? setId, bool openWordbook = false)
     {
         int version = pageRevision;
         bool Current() => !closing && page == StudioPage.Drills && version == pageRevision;
-        DrillsPage.BeginLoad();
+        DrillsPage.BeginLoad(openWordbook);
+        _ = RefreshWordbook();
         DrillsPage.TargetPhone = phone;
         DrillsPage.RequestedSet = setId;
         DrillsPage.DrillVoice.SelectedItem = SelectedVoice.Track == null ? SelectedVoice :
@@ -56,6 +62,24 @@ public partial class MainWindow
                 DrillsPage.LoadedGroups(await summary, await stats);
         }
         catch (Exception e) { if (Current()) DrillsPage.Fail(e.Message); }
+    }
+
+    private async Task RefreshWordbook(string? remove = null)
+    {
+        int request = ++wordbookRequest, version = pageRevision;
+        bool Current() => !closing && page == StudioPage.Drills && version == pageRevision && request == wordbookRequest;
+        wordbookDay = DateOnly.FromDateTime(DateTime.Now);
+        DrillsPage.Book.BeginLoad();
+        try
+        {
+            if (remove != null) await engine.RemoveWord(remove);
+            var book = await engine.GetWordbook();
+            if (!Current()) return;
+            DrillsPage.Book.LoadedBook(book);
+            DrillsPage.UpdateBookLabel();
+            wordbookDay = book.Date;
+        }
+        catch (Exception e) { if (Current()) DrillsPage.Book.Failed(e.Message); }
     }
     private async Task<bool> PlayDrillWords(string[] words)
     {
@@ -89,17 +113,18 @@ public partial class MainWindow
     }
     private async Task ToggleDrillRecording()
     {
-        if (page != StudioPage.Drills || closing || DrillsPage.ReadingTurn is not { } turn)
+        if (page != StudioPage.Drills || closing || DrillsPage.ReadingTurn == null && DrillsPage.ReviewWord == null)
             return;
         if (phase == Phase.Recording && drillDraft != null)
         {
-            await FinishDrillRecording(turn);
+            await FinishDrillRecording();
             return;
         }
         if (phase != Phase.Idle || MicBox.SelectedItem is not InputDevice mic)
             return;
         StopAudio();
-        drillReplay = null;
+        if (DrillsPage.ShowsWordbook) wordbookReplay = null;
+        else drillReplay = null;
         drillDraft = Guid.NewGuid().ToString();
         string path = StorePaths.Draft(drillDraft);
         phase = Phase.OpeningMic;
@@ -121,10 +146,12 @@ public partial class MainWindow
             DrillsPage.AudioFailed(e.Message);
         }
     }
-    private async Task FinishDrillRecording(DrillTurn turn)
+    private async Task FinishDrillRecording()
     {
         if (phase != Phase.Recording || capture is not { } session || drillDraft is not string id)
             return;
+        var turn = DrillsPage.ReadingTurn;
+        string? reviewWord = DrillsPage.ReviewWord;
         phase = Phase.Preparing;
         capture = null;
         Controls();
@@ -135,20 +162,38 @@ public partial class MainWindow
                 await session.StopAsync();
             using (var input = new WaveFileReader(path))
             {
-                drillReplay = new byte[checked((int)input.Length)];
-                input.ReadExactly(drillReplay);
+                var pcm = new byte[checked((int)input.Length)];
+                input.ReadExactly(pcm);
+                if (reviewWord != null) wordbookReplay = pcm;
+                else drillReplay = pcm;
             }
             phase = Phase.Assessing;
             activity.Restart();
             Controls();
-            var grade = await engine.AssessDrill(id, turn);
+            if (reviewWord != null)
+            {
+                var grade = await engine.ReviewWord(id, reviewWord);
+                if (!closing)
+                {
+                    DrillsPage.Book.Graded(grade);
+                    if (grade.Reliable) await RefreshWordbook();
+                }
+            }
+            else if (turn != null)
+            {
+                var grade = await engine.AssessDrill(id, turn);
+                if (!closing) DrillsPage.Graded(grade);
+            }
+            if (!closing) Message(() => Tr("DrillGraded"));
+        }
+        catch (Exception e)
+        {
             if (!closing)
             {
-                DrillsPage.Graded(grade);
-                Message(() => Tr("DrillGraded"));
+                if (reviewWord != null && phase == Phase.Assessing) await RefreshWordbook();
+                DrillsPage.AudioFailed(e.Message);
             }
         }
-        catch (Exception e) { if (!closing) DrillsPage.AudioFailed(e.Message); }
         finally
         {
             try
