@@ -5,7 +5,6 @@ import argparse
 import base64
 import binascii
 import difflib
-import functools
 import hmac
 import json
 import logging
@@ -18,13 +17,15 @@ import threading
 import time
 import uuid
 import wave
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 # The bundled interpreter runs in isolated mode and omits the script directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from passages import PUNCT, TOKEN, locate, split_reference, spoken_tokens, timed_words
-import live_reader
+import practice_stats
 import transcript_evidence
 import demo_voices
 import gb_reference
@@ -113,9 +114,17 @@ def configure_runtime(data):
     })
 
 
-@functools.lru_cache(maxsize=1)
+_runtime = None
+_runtime_lock = threading.Lock()
+
+
 def inference():
-    return Inference()
+    # History and statistics only need SQLite. Concurrent first speech/health requests share one runtime.
+    global _runtime
+    with _runtime_lock:
+        if _runtime is None:
+            _runtime = Inference()
+        return _runtime
 
 
 class Inference:
@@ -386,16 +395,22 @@ class PracticeStore:
         for sub in ("drafts", "recordings", "example-drafts", "examples"):
             (data / sub).mkdir(parents=True, exist_ok=True)
         self.assessment_lock = threading.Lock()
+        self._stats_lock = threading.Lock()
+        self._stats_signature = None
+        self._stats_cache = {}
         self.follow_warming = threading.Event()
-        with self.connect() as db:
+        with self._transaction() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("""CREATE TABLE IF NOT EXISTS attempts (
                 id TEXT PRIMARY KEY, reference TEXT NOT NULL, sentence_key TEXT NOT NULL,
                 created TEXT NOT NULL, result_json TEXT NOT NULL, raw_json TEXT NOT NULL)""")
             db.execute("CREATE INDEX IF NOT EXISTS sentence_history ON attempts(sentence_key, created DESC)")
+            db.execute("CREATE INDEX IF NOT EXISTS attempts_created ON attempts(created)")
             db.execute("""CREATE TABLE IF NOT EXISTS assessment_versions (
                 attempt_id TEXT NOT NULL REFERENCES attempts(id), profile TEXT NOT NULL,
                 result_json TEXT NOT NULL, raw_json TEXT NOT NULL, PRIMARY KEY(attempt_id, profile))""")
+            db.execute("""CREATE INDEX IF NOT EXISTS version_assessed_at ON assessment_versions
+                          (profile, json_extract(result_json,'$.assessedAt'))""")
             db.execute("""CREATE TABLE IF NOT EXISTS example_tracks (
                 id TEXT PRIMARY KEY, reference TEXT NOT NULL, created TEXT NOT NULL, track_json TEXT NOT NULL)""")
             db.execute("CREATE INDEX IF NOT EXISTS example_text ON example_tracks(reference,created DESC)")
@@ -416,8 +431,61 @@ class PracticeStore:
     def connect(self):
         return sqlite3.connect(self.db, timeout=10)
 
+    @contextmanager
+    def _transaction(self):
+        with closing(self.connect()) as db, db:
+            yield db
+
+    @staticmethod
+    def _midnight_utc(day):
+        # Resolve each local midnight independently (a DST day can be 23 or 25 hours).
+        # A seconds-only UTC prefix also compares correctly with stored fractions and 'Z'.
+        utc = datetime.combine(day, datetime.min.time()).astimezone(timezone.utc)
+        return utc.replace(tzinfo=None).isoformat(timespec="seconds")
+
+    def _earlier_days(self, db, start, upper):
+        day = start - practice_stats.DAY
+        while True:
+            lower = self._midnight_utc(day)
+            if not db.execute("SELECT 1 FROM attempts WHERE created >= ? AND created < ? LIMIT 1",
+                              (lower, upper)).fetchone():
+                return
+            yield day
+            day, upper = day - practice_stats.DAY, lower
+
+    def stats(self, days=30):
+        if type(days) is not int or not 7 <= days <= 365:
+            raise InputError("days 必须是 7 至 365 的整数。")
+        with self._stats_lock, self._transaction() as db:
+            now = datetime.now(timezone.utc)
+            local = now.astimezone()
+            today = local.date()
+            _, previous_start = practice_stats.window_starts(today, days)
+            lower = self._midnight_utc(previous_start)
+            upper = self._midnight_utc(today + practice_stats.DAY)
+            # Keep the revision and the reports in the same snapshot while a scoring worker commits.
+            db.execute("BEGIN")
+            revision = db.execute("""SELECT (SELECT count(*) FROM attempts), (SELECT max(created) FROM attempts),
+                (SELECT count(*) FROM assessment_versions),
+                (SELECT max(json_extract(result_json,'$.assessedAt')) FROM assessment_versions WHERE profile=?)""",
+                                  (gb_reference.PROFILE,)).fetchone()
+            signature = (revision, today, local.tzname(), time.tzname)
+            if signature != self._stats_signature:
+                self._stats_cache.clear()
+                self._stats_signature = signature
+            key = (days, lower, upper)
+            if key not in self._stats_cache:
+                rows = db.execute(f"""SELECT created, result_json FROM ({self._results})
+                                      WHERE created >= ? AND created < ?""", (gb_reference.PROFILE, lower, upper))
+                # Keep the recording date even when the selected assessment was produced later.
+                reports = (dict(json.loads(payload), created=created) for created, payload in rows)
+                self._stats_cache[key] = practice_stats.calculate_stats(
+                    reports, days, now, lambda stamp: stamp.astimezone().date(),
+                    earlier_days=self._earlier_days(db, previous_start, lower))
+            return self._stats_cache[key]
+
     def history(self):
-        with self.connect() as db:
+        with self._transaction() as db:
             rows = db.execute(f"""SELECT id, reference, sentence_key, created,
                 json_extract(result_json,'$.reliable'),json_extract(result_json,'$.scores.total'),
                 json_extract(result_json,'$.duration'), json_extract(result_json,'$.sentenceCount'),
@@ -430,7 +498,7 @@ class PracticeStore:
                      "referenceAccent": r[9] or "en-US", "sentencePractice":json.loads(r[10]) if r[10] else None} for r in rows]
 
     def get(self, attempt_id):
-        with self.connect() as db:
+        with self._transaction() as db:
             row = db.execute(f"SELECT result_json FROM ({self._results}) WHERE id=?",
                              (gb_reference.PROFILE, attempt_id)).fetchone()
         if row:
@@ -606,13 +674,20 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         try:
-            if self.path == "/health":
+            target = urlsplit(self.path)
+            if target.path == "/health":
                 self.send_json(200, {"engine": ENGINE, "offline": True, "device": inference().device})
                 self.server.store.warm_reader()
-            elif self.path == "/history":
+            elif target.path == "/history":
                 self.send_json(200, self.server.store.history())
-            elif self.path.startswith("/attempt/"):
-                item = self.server.store.get(canonical_id(self.path.split("/")[-1]))
+            elif target.path == "/stats":
+                values = parse_qs(target.query, keep_blank_values=True).get("days", ["30"])
+                digits = values[0].lstrip("0")
+                if len(values) != 1 or not re.fullmatch(r"[0-9]{1,3}", digits):
+                    raise InputError("days 必须是 7 至 365 的整数。")
+                self.send_json(200, self.server.store.stats(int(digits)))
+            elif target.path.startswith("/attempt/"):
+                item = self.server.store.get(canonical_id(target.path.split("/")[-1]))
                 self.send_json(200 if item else 404, item or {"error": "找不到这次练习。"})
             else:
                 self.send_json(404, {"error": "未知操作。"})
@@ -637,6 +712,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(request, dict):
                 raise InputError("请求格式无效。")
             if self.path == "/follow":
+                import live_reader
                 try:
                     result = live_reader.follow(request, checked_reference(request, allow_numbers=True), self.server.store, inference)
                 except ValueError as exc:
@@ -708,7 +784,6 @@ def main():
     threading.Thread(target=watch_parent, daemon=True).start()
     print(json.dumps({"port": server.server_port}), flush=True)
     try:
-        inference()
         server.serve_forever()
     finally:
         server.server_close()

@@ -86,6 +86,15 @@ engine\gb_reference.py 加载 engine\lexicons 中的英式词典，按单词组�
 应用携带的 OpenPronounce 1.1.0 已接入地区词典和对应的英语评分权重。若重新安装上游 Python 包，请在应用根目录运行 git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-GB.patch。该差异文件以未修改的 1.1.0 为基线。
 新结果包含 referenceAccent=en-GB 与 referenceProfile=en-GB-rp-v1。旧记录缺少版本字段时按 en-US 读取。POST /rescore 接受录音 id，读取同一 recordings WAV，在 SQLite 的 assessment_versions 表中按录音与参考版本保存结果和原始证据。练习日期、数量和原始 attempts 记录均保留，重复请求使用已保存的英式版本。历史列表和单条详情读取同一生效版本。
 
+练习统计
+GET /stats?days=30 返回本机练习统计，沿用 X-Session 会话验证。days 为 7 至 365 的整数，省略时取 30，空值、重复值或越界值返回 HTTP 400。桌面端可调用 EngineClient.GetStatsAsync(days)。
+窗口按本机日历划分。以今天为最后一天向前取 days 天，再向前取相同天数作对照。日期取自录音原始 UTC created，转换时使用该时刻的本地时区规则。每次已保存的录音计一次练习，时长取 duration 秒，包含待核对的录音。单句重练也是一次独立练习。英式重评覆盖同一条录音的评分证据，仍使用原练习日期和次数。
+practice.daily 从早到晚逐日返回 date、attempts、seconds，空白日补零。practice.attempts 为当前窗口的录音总数。streak 从今天向前数，今天尚未练习时从昨天向前数，可以超过统计窗口。averageTotal 和 previousAverageTotal 分别取各窗口内可靠整次评测的 scores.total 的算术平均，保留一位小数，至少需一个有效总分。仅部分分句可靠的整段仍有练习量，其可靠分句提供音素和单词证据。
+音素统计只取可靠单句或可靠分句 [firstWord, firstWord + wordCount) 内的词，忽略 guessed 和 missing。每个 phones 条目计一次 occurrence，risk ≥ 0.5 计一次 problem。只有 heard 非空且不同于原 expected 时，才对该 heard 的混淆次数加一。44 个 RP 音素固定在 practice_stats.py，同音素的记号 ɛ/e、g/ɡ、r/ɹ、iə/ɪə、ɛə/eə 分别归为 e、ɡ、ɹ、ɪə、eə。其余 expected 合并为 other。
+返回对象含 generated（UTC ISO 时间）、days、practice、phonemes、weakest、words。phonemes 每项含 phone、occurrences、problems、accuracy、previousAccuracy、delta、reliable、confusions、words。accuracy 为正确次数除以总次数，零次时为 null。当前至少出现 10 次才标为可靠。前窗少于 10 次时 previousAccuracy 和 delta 为 null，当前零次也无 delta。音素按准确度升序排列，同分优先出现较多者，再按音素排序。未出现的音素放在有数据者之后，有其他符号时 other 单列在末尾。weakest 取可靠 RP 音素中准确度最低的五项。
+每个音素的 confusions（heard、count）和 words（word、count）各列前五，分别按混淆次数和该词中该音素的问题次数排序，同次数按文字排序。顶层 words 列出当前窗口内所有被标记过的小写原词。seen 包括读对的次数。flagged 按词出现计数，一次出现即使有多个问题音也只计一次。词自身有 flagged 标记，或有达到阈值且 heard 不同的候选音时计入。lastFlagged 是最近标记的本地日期，phone 为最常出问题的目标音，缺少音素证据时为 null。词表按标记次数、最近日期、拼写排序。
+统计从与历史共用的生效版本查询中读取本窗和前窗内的评测。若连续练习延伸到更早日期，仅用 created 索引核对该日是否有录音。各天数的结果缓存在内存中。练习总数、最新 created、重评版本数或最新 assessedAt 变化时重新计算，跨本地午夜或时区变化时重新划窗。进程可以直接响应统计请求，首次设备查询或语音推理时才初始化共享的推理运行时。
+
 单句重练与范读
 单句重练复用 POST /assess。请求可包含 sentencePractice，其中 passage 是全文，sectionIndex 是从零开始的句子位置，parentId 是可选的整段练习 ID。服务校验句子与位置，再将这次独立录音和评分写入 attempts。历史、按英式重评和中断重试均保留这一关联。
 导入范读时，桌面将 WAV 转为 16 kHz 单声道 PCM，放在 example-drafts，再向 /examples/import 提交 id、reference 和 name。服务使用本地 ASR 时间戳匹配原文，确认的分句和词才有可播放的范围。导入成功的范读位于 examples 目录，元数据写入 example_tracks。/examples 接受原文并返回该篇的范读。/examples/timing 接受 reference、sampleRate 和以 Base64 编码的单声道 16 位 pcm，为内置声音生成的整句音频返回词时间。

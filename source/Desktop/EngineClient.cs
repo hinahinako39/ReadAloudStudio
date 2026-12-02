@@ -78,6 +78,8 @@ internal sealed class EngineClient : IDisposable
     }
     public Task<EngineHealth> Health() => Request<EngineHealth>("health");
     public Task<List<AttemptSummary>> History() => Request<List<AttemptSummary>>("history");
+    public Task<PracticeStats> GetStatsAsync(int days = 30) =>
+        Request<PracticeStats>(FormattableString.Invariant($"stats?days={days}"));
     public Task<Attempt> Get(string id) => Request<Attempt>("attempt/" + id);
     public Task<PreparedReference> Prepare(string reference,string exampleReference) =>
         Post<PreparedReference>("prepare",new {reference,exampleReference});
