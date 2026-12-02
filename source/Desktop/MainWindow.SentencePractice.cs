@@ -82,7 +82,9 @@ public partial class MainWindow
         finally { phase=Phase.Idle; if (!closing) Controls(); }
     });
 
-    private void ReturnPassageClick(object sender,RoutedEventArgs e)
+    private void ReturnPassageClick(object sender,RoutedEventArgs e) => ReturnToPassage();
+
+    private void ReturnToPassage()
     {
         if (phase!=Phase.Idle || sentenceSession is not { } session) return;
         StopAudio();
@@ -117,11 +119,9 @@ public partial class MainWindow
         string Detail(Attempt take,ReadingSection? section,Word? focus)
         {
             if (!(section?.Reliable ?? take.Reliable)) return Tr("RetakeUnscored");
-            var scores=section?.Scores ?? take.Scores;
-            string total=scores.TryGetValue("total",out double value) ? value.ToString("0") : "—";
             var words=section==null ? take.Words : take.Words.Where(w=>section.Contains(w.Index)).ToList();
             string pauses=PauseDescription(take,null,words);
-            var lines=new List<string> { Tr("RetakeTotal",total,take.AccentLabel) };
+            var lines=new List<string> { Tr("RetakeTotal",ScoreText.First,take.AccentLabel) };
             if (focus!=null)
             {
                 string finding=focus.Candidate is { } phone ? Tr("RetakeWordFinding",phone.Expected,phone.Heard) : Describe(take,focus);
@@ -131,9 +131,10 @@ public partial class MainWindow
             return string.Join(Environment.NewLine,lines);
         }
         var parent=session.Parent;
-        BaselineDetail.Text=parent==null ? Tr("OriginalNotRecorded") :
-            Detail(parent,session.Section,word<0 ? null : parent.Words.ElementAtOrDefault(session.Section.FirstWord+word));
-        RetakeDetail.Text=attempt==null ? Tr("SentenceNotRecorded") : Detail(attempt,null,SelectedWord());
+        ScoreText.Render(BaselineDetail, parent==null ? Tr("OriginalNotRecorded") :
+            Detail(parent,session.Section,word<0 ? null : parent.Words.ElementAtOrDefault(session.Section.FirstWord+word)),
+            ScoreText.Value(session.Section.Scores));
+        ScoreText.Render(RetakeDetail, attempt==null ? Tr("SentenceNotRecorded") : Detail(attempt,null,SelectedWord()), ScoreText.Value(attempt?.Scores));
     }
 
     private Task PlayBaselineSentence(SentenceSession session) =>

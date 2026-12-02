@@ -4,9 +4,23 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="AppName" xml:space="preserve"><value>Read Aloud</value></data>
-  <data name="WindowTitle" xml:space="preserve"><value>Read Aloud · Pronunciation Studio</value></data>
-  <data name="NavPractice" xml:space="preserve"><value>Practice</value></data>
+  <data name="AppName" xml:space="preserve"><value>Stefn</value></data>
+  <data name="WindowTitle" xml:space="preserve"><value>Stefn · Pronunciation Studio</value></data>
+  <data name="GrammarWindowTitle" xml:space="preserve"><value>Check grammar · Stefn</value></data>
+  <data name="SettingsWindowTitle" xml:space="preserve"><value>Model settings · Stefn</value></data>
+  <data name="LanguageWindowTitle" xml:space="preserve"><value>Interface language · Stefn</value></data>
+  <data name="NavHome" xml:space="preserve"><value>Home</value></data>
+  <data name="NavPractice" xml:space="preserve"><value>Read Aloud</value></data>
+  <data name="NavDrills" xml:space="preserve"><value>Drills</value></data>
+  <data name="NavProgress" xml:space="preserve"><value>Progress</value></data>
+  <data name="NavLibrary" xml:space="preserve"><value>Library</value></data>
+  <data name="HomeDescription" xml:space="preserve"><value>An overview of your reading practice.</value></data>
+  <data name="DrillsDescription" xml:space="preserve"><value>Practise individual pronunciation skills here.</value></data>
+  <data name="LibraryDescription" xml:space="preserve"><value>Find texts for your next reading session here.</value></data>
+  <data name="ComingSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="LibraryEditText" xml:space="preserve"><value>Choose a text in Read Aloud</value></data>
+  <data name="BackToProgress" xml:space="preserve"><value>Back to Progress</value></data>
+  <data name="OnDevice" xml:space="preserve"><value>On-device</value></data>
   <data name="NavCompare" xml:space="preserve"><value>Compare</value></data>
   <data name="NavHistory" xml:space="preserve"><value>History</value></data>
   <data name="LanguageTitle" xml:space="preserve"><value>Interface language</value></data>

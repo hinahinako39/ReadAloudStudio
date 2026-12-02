@@ -1,13 +1,13 @@
-<Window x:Class="ReadAloudStudio.CoachSettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="{DynamicResource Ui.CoachSettings}"
+<Window Icon="/ReadAloudStudio;component/Assets/stefn.ico" x:Class="ReadAloudStudio.CoachSettingsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="{DynamicResource Ui.SettingsWindowTitle}"
         Width="525" Height="580" MinWidth="385" MinHeight="365" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" Foreground="{StaticResource Ink}" Background="{StaticResource PageSurface}" UseLayoutRounding="True">
+        FontFamily="{DynamicResource Font.UI}" FontSize="{DynamicResource FontSize.Body}" Foreground="{DynamicResource Text.Primary}" Background="{DynamicResource Surface.Page}" UseLayoutRounding="True">
   <Grid Margin="18">
     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
       <Border Style="{StaticResource Card}" VerticalAlignment="Top">
         <StackPanel>
-          <TextBlock Text="{DynamicResource Ui.CoachSettings}" Style="{StaticResource PanelTitle}"/>
+          <TextBlock Text="{DynamicResource Ui.CoachSettings}" Style="{StaticResource PageTitle}"/>
           <TextBlock Text="{DynamicResource Ui.CoachPrivacy}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,12"/>
           <StackPanel x:Name="Fields">
             <TextBlock Text="{DynamicResource Ui.CoachProvider}" FontWeight="SemiBold"/>

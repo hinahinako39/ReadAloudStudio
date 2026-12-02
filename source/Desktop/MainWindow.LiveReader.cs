@@ -123,7 +123,6 @@ public partial class MainWindow
                 string prefix = reference[last..match.Index].Trim();
                 var button = TokenButton(prefix + reference[match.Index..end],false,false,true);
                 button.Tag = index;
-                button.FontSize = 29;
                 button.Margin = new Thickness(index > 0 && boundaries.Contains(index) ? 17 : 0,0,3,0);
                 button.Padding = new Thickness(3,2,3,3);
                 button.ToolTip = item?.Missing == true ? Tr("PossibleSkip") : Tr("WordHelp",match.Value);
@@ -135,7 +134,12 @@ public partial class MainWindow
                 last = end;
             }
             if (last < reference.Length && reference[last..].Trim() is { Length: >0 } suffix)
-                SentenceWords.Children.Add(new TextBlock {Text=suffix, FontFamily=new FontFamily("Georgia"), FontSize=29});
+            {
+                var ending = new TextBlock {Text=suffix};
+                ending.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Reading");
+                ending.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.ReaderWord");
+                SentenceWords.Children.Add(ending);
+            }
             // Replacing the buttons with equal-width translated controls need not resize the track.
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(() => PositionReader(false)));
         }
@@ -170,7 +174,7 @@ public partial class MainWindow
         bool flagged = item?.NeedsReview == true && (item.Missing || (attempt?.SectionFor(index)?.Reliable ?? attempt?.Reliable) == true);
         SetTokenStyle(readerTokens[index],selected,flagged,item?.Missing == true);
         if (phase == Phase.Recording && !selected && !flagged && index < highlighted)
-            readerTokens[index].Foreground = Color("Muted");
+            readerTokens[index].SetResourceReference(Control.ForegroundProperty, "Text.Secondary");
     }
 
     private void HighlightReader(int index,bool animate)

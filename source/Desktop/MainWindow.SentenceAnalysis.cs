@@ -48,10 +48,10 @@ public partial class MainWindow
 
     private void RenderSentenceReview(SentenceReview report)
     {
-        SentenceSummary.Text=report.Summary;
+        PhoneticText.Render(SentenceSummary,report.Summary);
         SentenceSummary.Visibility=report.Summary.Length==0 ? Visibility.Collapsed : Visibility.Visible;
         SentenceRows.ItemsSource=report.Findings;
-        SentenceRemainder.Text=report.Remaining;
+        PhoneticText.Render(SentenceRemainder,report.Remaining);
         SentenceRemainder.Visibility=report.Remaining.Length>0 ? Visibility.Visible : Visibility.Collapsed;
         SentenceNote.Text=Tr("SentenceAttribution",CurrentModelName());
     }
@@ -78,9 +78,9 @@ public partial class MainWindow
         catch (Exception ex)
         {
             SentenceSummary.Text=Tr("SentenceFallback");
-            SentenceRemainder.Text=string.Join(Environment.NewLine+Environment.NewLine,input.Changes.Select(s=>
+            PhoneticText.Render(SentenceRemainder,string.Join(Environment.NewLine+Environment.NewLine,input.Changes.Select(s=>
                 s.Quotation+Environment.NewLine+Tr("SentenceSupport",string.Join(Environment.NewLine,
-                    input.Bases(s,key.Language).Where(b=>b!=For(key.Language,"SpanTextOnly"))))));
+                    input.Bases(s,key.Language).Where(b=>b!=For(key.Language,"SpanTextOnly")))))));
             SentenceRemainder.Visibility=Visibility.Visible;
             SentenceNote.Text=ex.Message;
         }

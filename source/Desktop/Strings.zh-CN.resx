@@ -4,9 +4,23 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="AppName" xml:space="preserve"><value>英语跟读</value></data>
-  <data name="WindowTitle" xml:space="preserve"><value>英语跟读 · 本地发音精评</value></data>
-  <data name="NavPractice" xml:space="preserve"><value>跟读练习</value></data>
+  <data name="AppName" xml:space="preserve"><value>Stefn</value></data>
+  <data name="WindowTitle" xml:space="preserve"><value>Stefn · 本地发音精评</value></data>
+  <data name="GrammarWindowTitle" xml:space="preserve"><value>检查原文 · Stefn</value></data>
+  <data name="SettingsWindowTitle" xml:space="preserve"><value>模型设置 · Stefn</value></data>
+  <data name="LanguageWindowTitle" xml:space="preserve"><value>界面语言 · Stefn</value></data>
+  <data name="NavHome" xml:space="preserve"><value>首页</value></data>
+  <data name="NavPractice" xml:space="preserve"><value>跟读</value></data>
+  <data name="NavDrills" xml:space="preserve"><value>专项</value></data>
+  <data name="NavProgress" xml:space="preserve"><value>进步</value></data>
+  <data name="NavLibrary" xml:space="preserve"><value>文本库</value></data>
+  <data name="HomeDescription" xml:space="preserve"><value>在这里查看你的跟读练习概况。</value></data>
+  <data name="DrillsDescription" xml:space="preserve"><value>在这里集中练习某项发音技巧。</value></data>
+  <data name="LibraryDescription" xml:space="preserve"><value>在这里查找下一次跟读的文本。</value></data>
+  <data name="ComingSoon" xml:space="preserve"><value>即将推出</value></data>
+  <data name="LibraryEditText" xml:space="preserve"><value>到跟读页换句 / 换段</value></data>
+  <data name="BackToProgress" xml:space="preserve"><value>返回进步页</value></data>
+  <data name="OnDevice" xml:space="preserve"><value>本机处理</value></data>
   <data name="NavCompare" xml:space="preserve"><value>两次对比</value></data>
   <data name="NavHistory" xml:space="preserve"><value>练习记录</value></data>
   <data name="LanguageTitle" xml:space="preserve"><value>界面语言</value></data>

@@ -2,7 +2,6 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using static ReadAloudStudio.UiText;
 
 namespace ReadAloudStudio;
@@ -16,6 +15,7 @@ public partial class CoachSettingsWindow : Window
 
     public CoachSettingsWindow()
     {
+        SourceInitialized += ThemeManager.WindowSourceInitialized;
         InitializeComponent();
         ProviderBox.ItemsSource = CoachProvider.All;
         ProviderBox.SelectedItem = settings.CurrentProvider ?? CoachProvider.All[0];
@@ -24,7 +24,7 @@ public partial class CoachSettingsWindow : Window
 
     private void Status(string text, bool error = false)
     {
-        Notice.Foreground = (Brush)FindResource(error ? "PronunciationInk" : "Muted");
+        Notice.SetResourceReference(TextBlock.ForegroundProperty, error ? "Feedback.Error" : "Text.Secondary");
         Notice.Text = text;
     }
 
@@ -41,7 +41,7 @@ public partial class CoachSettingsWindow : Window
             ApiFields.Visibility = provider == CoachProvider.BuiltIn ? Visibility.Collapsed : Visibility.Visible;
             Endpoint.Text = provider.EditableAddress ? profile?.Address ?? "" : provider.BaseUrl;
             Endpoint.IsReadOnly = !provider.EditableAddress;
-            Endpoint.Background = (Brush)FindResource(provider.EditableAddress ? "PageSurface" : "SoftSurface");
+            Endpoint.SetResourceReference(Control.BackgroundProperty, provider.EditableAddress ? "Surface.Page" : "Surface.Soft");
             KeyLabel.Text = Tr(provider.RequiresKey ? "CoachKey" : "CoachOptionalKey");
             ModelBox.ItemsSource = null;
             ModelBox.Text = profile?.Model ?? provider.SuggestedModel;

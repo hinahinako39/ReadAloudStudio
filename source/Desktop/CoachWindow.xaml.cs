@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using System.Windows.Media;
 using static ReadAloudStudio.UiText;
 
 namespace ReadAloudStudio;
@@ -19,11 +18,11 @@ public partial class CoachWindow : Window
     internal CoachWindow(string source)
     {
         this.source = source;
+        SourceInitialized += ThemeManager.WindowSourceInitialized;
         InitializeComponent();
-        Title = Heading.Text = Tr("CoachGrammar");
-        RunButton.Content = Title;
+        Title = Tr("GrammarWindowTitle");
+        Heading.Text = Tr("CoachGrammar");
         SourceLabel.Text = Tr("CoachDraft");
-        Source.Text = source;
         RefreshConnection();
         Loaded += async (_, _) => { if (connection != null) await Run(); };
         Closed += (_, _) => { lifetime.Cancel(); lifetime.Dispose(); };
@@ -35,10 +34,10 @@ public partial class CoachWindow : Window
         review = null;
         chosen.Clear();
         Suggestions.ItemsSource = null;
-        Source.Text = source;
+        PhoneticText.Render(Source,source);
         SourceLabel.Text = Tr("CoachDraft");
         ApplyButton.Visibility = Visibility.Collapsed;
-        Notice.Foreground = (Brush)FindResource("Muted");
+        Notice.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
         Notice.Visibility = Visibility.Visible;
         Notice.Text = Tr("CoachSetupFirst");
         try { connection = CoachSettings.Read().Current(); }
@@ -46,7 +45,7 @@ public partial class CoachWindow : Window
         Destination.Text = connection == null ? Tr("CoachUnconfigured") : connection.Provider == CoachProvider.BuiltIn ?
             connection.Provider.Label : Tr("CoachDestination", connection.Provider.Label, connection.Model, connection.ApiAddress.Authority);
         RunButton.Visibility = connection == null ? Visibility.Collapsed : Visibility.Visible;
-        RunButton.Content = Title;
+        RunButton.Content = Heading.Text;
         if (connection != null) Notice.Text = Tr("CoachDraftScope");
     }
 
@@ -60,7 +59,7 @@ public partial class CoachWindow : Window
         running = true;
         RunButton.Visibility = Visibility.Collapsed;
         BusyBar.Visibility = Notice.Visibility = Visibility.Visible;
-        Notice.Foreground = (Brush)FindResource("Muted");
+        Notice.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
         Notice.Text = Tr("CoachChecking");
         if (connection.Provider == CoachProvider.BuiltIn) Notice.Text += " " + Tr("CoachLoadingBuiltIn");
         try
@@ -80,7 +79,7 @@ public partial class CoachWindow : Window
         {
             if (token.IsCancellationRequested) return;
             Notice.Text = ex.Message;
-            Notice.Foreground = (Brush)FindResource("PronunciationInk");
+            Notice.SetResourceReference(TextBlock.ForegroundProperty, "Feedback.Error");
             RunButton.Content = Tr("CoachRetry");
             RunButton.Visibility = Visibility.Visible;
         }
@@ -105,16 +104,16 @@ public partial class CoachWindow : Window
         int cursor = 0;
         foreach (var edit in review.Edits)
         {
-            Source.Inlines.Add(new Run(source[cursor..edit.Start]));
+            PhoneticText.Append(Source.Inlines,source[cursor..edit.Start]);
             bool apply = chosen.Contains(edit);
-            Source.Inlines.Add(new Run(apply ? edit.Replacement : edit.Original) {
-                Foreground = (Brush)FindResource(apply ? "Accent" : "ReviewInk"),
-                Background = (Brush)FindResource(apply ? "AccentSoft" : "ReviewFill"),
-                TextDecorations = TextDecorations.Underline
-            });
+            var run = PhoneticText.Fragment(apply ? edit.Replacement : edit.Original);
+            run.TextDecorations = TextDecorations.Underline;
+            run.SetResourceReference(TextElement.ForegroundProperty, apply ? "Feedback.Good" : "Feedback.Review");
+            run.SetResourceReference(TextElement.BackgroundProperty, apply ? "Feedback.GoodSoft" : "Feedback.ReviewSoft");
+            Source.Inlines.Add(run);
             cursor = edit.Start + edit.Original.Length;
         }
-        Source.Inlines.Add(new Run(source[cursor..]));
+        PhoneticText.Append(Source.Inlines,source[cursor..]);
         ApplyButton.IsEnabled = chosen.Count > 0;
     }
 

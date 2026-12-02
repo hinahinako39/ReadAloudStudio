@@ -1,12 +1,12 @@
-<Window x:Class="ReadAloudStudio.CoachWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="650" Height="590" MinWidth="400" MinHeight="370"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
-        Foreground="{StaticResource Ink}" Background="{StaticResource PageSurface}" UseLayoutRounding="True">
+<Window Icon="/ReadAloudStudio;component/Assets/stefn.ico" x:Class="ReadAloudStudio.CoachWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ReadAloudStudio" Width="650" Height="590" MinWidth="400" MinHeight="370"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="{DynamicResource Font.UI}" FontSize="{DynamicResource FontSize.Body}"
+        Foreground="{DynamicResource Text.Primary}" Background="{DynamicResource Surface.Page}" UseLayoutRounding="True">
   <Grid Margin="18">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <DockPanel Margin="0,0,0,12">
       <StackPanel>
-        <TextBlock x:Name="Heading" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="Heading" Style="{StaticResource PageTitle}" TextWrapping="Wrap"/>
         <TextBlock x:Name="Destination" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,3,0,0"/>
       </StackPanel>
     </DockPanel>
@@ -14,26 +14,26 @@
       <Border Style="{StaticResource Card}" VerticalAlignment="Top">
         <StackPanel>
           <TextBlock x:Name="SourceLabel" Style="{StaticResource Caption}" Margin="0,0,0,4"/>
-          <Border Background="{StaticResource SoftSurface}" CornerRadius="6" Padding="12,9">
+          <Border Background="{DynamicResource Surface.Soft}" CornerRadius="6" Padding="12,9">
             <ScrollViewer MaxHeight="165" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <TextBlock x:Name="Source" FontFamily="Georgia, Microsoft YaHei UI" FontSize="19" TextWrapping="Wrap"/>
+              <TextBlock x:Name="Source" FontFamily="{DynamicResource Font.Reading}" FontSize="{DynamicResource FontSize.Lead}" TextWrapping="Wrap"/>
             </ScrollViewer>
           </Border>
           <TextBlock x:Name="Notice" Style="{StaticResource Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,12,0,0"/>
-          <ProgressBar x:Name="BusyBar" Height="3" IsIndeterminate="True" Visibility="Collapsed" Foreground="{StaticResource Accent}" Margin="0,6,0,0"/>
+          <ProgressBar x:Name="BusyBar" Style="{StaticResource BusyIndicator}" Height="3" IsIndeterminate="True" Visibility="Collapsed" Margin="0,6,0,0"/>
           <Button x:Name="RunButton" Style="{StaticResource TintButton}" HorizontalAlignment="Left" Click="RunClick" Margin="0,10,0,0"/>
           <ItemsControl x:Name="Suggestions">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,9,0,2" Margin="0,9,0,0">
+                <Border BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,1,0,0" Padding="0,9,0,2" Margin="0,9,0,0">
                   <CheckBox HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Padding="6,0,2,0"
                             AutomationProperties.Name="{Binding Original}" Checked="ChoiceChanged" Unchecked="ChoiceChanged">
                     <StackPanel>
-                      <TextBlock TextWrapping="Wrap"><Run Text="{Binding Original, Mode=OneWay}" TextDecorations="Strikethrough"/><Run Text="  →  "/><Run Foreground="{StaticResource Accent}" FontWeight="SemiBold"><Run.Style><Style TargetType="Run">
-                        <Setter Property="Text" Value="{Binding Replacement, Mode=OneWay}"/>
-                        <Style.Triggers><DataTrigger Binding="{Binding Replacement}" Value=""><Setter Property="Text" Value="{DynamicResource Ui.CoachDelete}"/></DataTrigger></Style.Triggers>
-                      </Style></Run.Style></Run></TextBlock>
-                      <TextBlock Text="{Binding Reason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                      <TextBlock TextWrapping="Wrap"><Span local:PhoneticText.Text="{Binding Original}" FontFamily="{DynamicResource Font.Reading}" TextDecorations="Strikethrough"/><Run Text="  →  "/><Span Foreground="{DynamicResource Feedback.Good}" FontFamily="{DynamicResource Font.Reading}" FontWeight="SemiBold"><Span.Style><Style TargetType="Span">
+                        <Setter Property="local:PhoneticText.Text" Value="{Binding Replacement}"/>
+                        <Style.Triggers><DataTrigger Binding="{Binding Replacement}" Value=""><Setter Property="local:PhoneticText.Text" Value="{DynamicResource Ui.CoachDelete}"/></DataTrigger></Style.Triggers>
+                      </Style></Span.Style></Span></TextBlock>
+                      <TextBlock local:PhoneticText.Text="{Binding Reason}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                     </StackPanel>
                   </CheckBox>
                 </Border>

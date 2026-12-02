@@ -175,7 +175,9 @@ internal static class StorePaths
 
 internal sealed class Preferences
 {
+    public static Preferences Current { get; } = Read();
     public string UiLanguage { get; set; } = UiText.English;
+    public string UiTheme { get; set; } = nameof(ThemeMode.System);
     public string MicrophoneId { get; set; } = "";
     public string DemoVoiceId { get; set; } = DemoVoice.Default.Id;
     public string Reference { get; set; } = "I think it’s worth it.";
@@ -193,8 +195,17 @@ internal sealed class Preferences
     }
     public void Save()
     {
+        Directory.CreateDirectory(StorePaths.Root);
         var tmp = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(this, StorePaths.Json));
         File.Move(tmp, FilePath, true);
+    }
+
+    public void SaveTheme(ThemeMode mode)
+    {
+        string previous = UiTheme;
+        UiTheme = mode.ToString();
+        try { Save(); }
+        catch { UiTheme = previous; throw; }
     }
 }

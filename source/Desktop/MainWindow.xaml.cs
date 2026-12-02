@@ -18,8 +18,11 @@ using static ReadAloudStudio.UiText;
 
 namespace ReadAloudStudio;
 
+public enum StudioPage { Home, Practice, Drills, Progress, Library }
+
 public partial class MainWindow : Window
 {
+    private enum ProgressView { History, Compare }
     private enum Phase { Preparing, Idle, OpeningMic, Recording, Assessing, AligningExample }
     private static readonly Regex Tokens = new(@"[A-Za-z0-9]+(?:['’‘ʼ＇][A-Za-z0-9]+)*", RegexOptions.Compiled);
     private static readonly (string Text, string File, string TitleKey)[] Examples = [
@@ -42,7 +45,9 @@ public partial class MainWindow : Window
     private string reference;
     private Attempt? attempt, left, right;
     private int word = -1, compareWord = -1, pageRevision, compareRevision, playbackRevision;
-    private string page = "practice";
+    private StudioPage page = StudioPage.Practice;
+    private ProgressView progressView = ProgressView.History;
+    private bool IsComparing => page == StudioPage.Progress && progressView == ProgressView.Compare;
     private Phase phase = Phase.Preparing;
     private string? pendingId;
     private CaptureSession? capture;
@@ -56,7 +61,9 @@ public partial class MainWindow : Window
     private string? preparedText, preparedOwner;
     private int sectionIndex, comparisonIndex, prepareRevision;
     private const int EntireRecording = -1, CurrentSentence = -2;
-    private const double CollapsedPreviewHeight = 140;
+    private const double MinPreviewHeight = 140;
+    private readonly ScaleTransform workspaceScale = new();
+    private double collapsedPreviewHeight = MinPreviewHeight;
     private bool previewExpanded;
 
     public MainWindow() : this(new AudioPlayer()) { }
@@ -65,12 +72,15 @@ public partial class MainWindow : Window
         this.player=player;
         Directory.CreateDirectory(StorePaths.Root);
         Directory.CreateDirectory(System.IO.Path.Combine(StorePaths.Root, "drafts"));
-        prefs = Preferences.Read();
+        prefs = Preferences.Current;
         UiText.SetLanguage(prefs.UiLanguage);
+        SourceInitialized += ThemeManager.WindowSourceInitialized;
         InitializeComponent();
+        Masthead.LayoutTransform = BodyScroll.LayoutTransform = StatusBar.LayoutTransform = workspaceScale;
         Language = XmlLanguage.GetLanguage(UiText.LanguageCode);
+        UpdateNavigation();
         RefreshModelLabel();
-        PreviewScroll.MaxHeight = CollapsedPreviewHeight;
+        PreviewScroll.MaxHeight = collapsedPreviewHeight;
         reference = string.IsNullOrWhiteSpace(prefs.Reference) ? Examples[0].Text : prefs.Reference;
         builtinVoices = WordVoice.Choices();
         SetSources(reference,[]);
@@ -87,7 +97,6 @@ public partial class MainWindow : Window
         CompareNavigator.Step += MoveCompareSection;
         timer.Tick += TimerTick;
     }
-    private Brush Color(string key) => (Brush)FindResource(key);
     private static string SentenceKey(string phrase) =>
         string.Join(" ", Tokens.Matches(phrase).Select(x => x.Value.Replace('’','\'').Replace('‘','\'').Replace('ʼ','\'').Replace('＇','\'').ToLowerInvariant()));
     private DemoVoice SelectedVoice => VoiceBox.SelectedItem as DemoVoice ?? DemoVoice.Default;
@@ -125,8 +134,8 @@ public partial class MainWindow : Window
         UpdateMicLabel();
         SetPreviewExpanded(previewExpanded);
         ConfigurePassage(word >= 0 ? word : null);
-        if (page == "history") RenderHistory(Math.Max(35,historyVisibleCount));
-        if (page == "compare")
+        if (page == StudioPage.Progress && progressView == ProgressView.History) RenderHistory(Math.Max(35,historyVisibleCount));
+        if (IsComparing)
         {
             UpdateCompareNotice();
             if (CompareControls.Visibility == Visibility.Visible && left != null && right != null &&
@@ -145,7 +154,7 @@ public partial class MainWindow : Window
 
     private async void WindowLoaded(object sender, RoutedEventArgs e)
     {
-        ShowPage("practice"); RenderAttempt(null);
+        RenderAttempt(null);
         timer.Start();
         await Safely(async () => {
             try
@@ -184,7 +193,6 @@ public partial class MainWindow : Window
             Phase.Assessing => Tr("Assessing"), _ => sentenceSession!=null ? Tr("RecordThisSentence") :
                 attempt == null ? Tr("StartRecording") : Tr("ReadAgain") };
         RecordButton.Tag=FindResource(phase==Phase.Recording ? "IconStop" : "IconMic");
-        RecordButton.Background = RecordButton.BorderBrush = Color(phase == Phase.Recording ? "PronunciationInk" : "Accent");
         MicMeter.Visibility = phase == Phase.Recording ? Visibility.Visible : Visibility.Collapsed;
         PlayWhole.IsEnabled = idle && attempt != null;
         PlayWhole.Visibility = attempt == null ? Visibility.Collapsed : Visibility.Visible;
@@ -193,7 +201,7 @@ public partial class MainWindow : Window
         VoiceBox.IsEnabled = idle;
         PlayExample.Content = practiceSections.Count>1 ? Tr("ExamplePassage") : Tr("ExampleSentence");
         ImportButton.IsEnabled = ChangeSentence.IsEnabled = MicBox.IsEnabled = RefreshMic.IsEnabled = idle;
-        Navigation.IsEnabled = Editor.IsEnabled = idle;
+        Navigation.IsEnabled = HistoryPage.IsEnabled = ComparePage.IsEnabled = LibraryPage.IsEnabled = Editor.IsEnabled = idle;
         CoachSettingsButton.IsEnabled = idle;
         UpdateAnalysisControls();
         PlayWord.IsEnabled = idle && SelectedWord()?.CanPlay == true;
@@ -244,41 +252,73 @@ public partial class MainWindow : Window
     {
         if (device == null) return;
         currentDevice = device;
-        DeviceLabel.Text = device.Kind == "cuda" ? Tr("LocalGpu",device.Name.Replace("NVIDIA GeForce ", "")) : Tr("LocalCpu");
-        DeviceLabel.ToolTip = string.IsNullOrWhiteSpace(device.Note) ? device.Name : Diagnostic(device.Note);
+        string details = device.Kind == "cuda" ? Tr("LocalGpu", device.Name) : Tr("LocalCpu");
+        if (device.Kind != "cuda" && !string.IsNullOrWhiteSpace(device.Name) && device.Name != "CPU")
+            details += " · " + device.Name;
+        DeviceLabel.ToolTip = string.IsNullOrWhiteSpace(device.Note) ? details : details + Environment.NewLine + Diagnostic(device.Note);
     }
-    private void ShowPage(string destination)
+    private bool ShowPage(StudioPage destination, ProgressView view = ProgressView.History)
     {
+        if (phase != Phase.Idle) return false;
         StopAudio();
         pageRevision++; compareRevision++;
         page = destination;
-        if (page != "practice") { CancelAnalysis(); analysisKey=null; }
+        progressView = view;
+        if (page != StudioPage.Practice) { CancelAnalysis(); analysisKey=null; }
         else RefreshAnalysis();
-        PracticePage.Visibility = page == "practice" ? Visibility.Visible : Visibility.Collapsed;
-        ComparePage.Visibility = page == "compare" ? Visibility.Visible : Visibility.Collapsed;
-        HistoryPage.Visibility = page == "history" ? Visibility.Visible : Visibility.Collapsed;
+        HomePage.Visibility = page == StudioPage.Home ? Visibility.Visible : Visibility.Collapsed;
+        PracticePage.Visibility = page == StudioPage.Practice ? Visibility.Visible : Visibility.Collapsed;
+        DrillsPage.Visibility = page == StudioPage.Drills ? Visibility.Visible : Visibility.Collapsed;
+        HistoryPage.Visibility = page == StudioPage.Progress && view == ProgressView.History ? Visibility.Visible : Visibility.Collapsed;
+        ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
+        LibraryPage.Visibility = page == StudioPage.Library ? Visibility.Visible : Visibility.Collapsed;
         BodyScroll.ScrollToTop();
         UpdateNavigation();
+        return true;
     }
     private void UpdateNavigation()
     {
-        foreach (var (button, name) in new[] {(PracticeNav,"practice"),(CompareNav,"compare"),(HistoryNav,"history")})
+        foreach (Button button in Navigation.Children)
         {
-            bool active = page == name;
-            button.Background = active ? Color("AccentSoft") : Brushes.Transparent;
-            button.Foreground = active ? Color("Masthead") : Color("HeaderText");
+            bool active = Equals(button.Tag, page);
+            button.SetResourceReference(Control.BackgroundProperty, active ? "Brand.Highlight" : "Surface.Transparent");
+            button.SetResourceReference(Control.ForegroundProperty, active ? "Text.Primary" : "Brand.HeaderText");
             button.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
             AutomationProperties.SetItemStatus(button, active ? Tr("ActivePage") : "");
         }
     }
-    private void PracticeClick(object s, RoutedEventArgs e) { ShowPage("practice"); Message(() => Tr("NavPractice")); }
+    private async void NavigateClick(object sender, RoutedEventArgs e) => await Safely(async () => {
+        var destination = (StudioPage)((Button)sender).Tag;
+        if (!ShowPage(destination)) return;
+        if (destination == StudioPage.Progress)
+        {
+            if (!await LoadPageHistory()) return;
+            RenderHistory(35);
+            Message(() => Tr("HistoryStatus"));
+        }
+        else Message(() => Tr($"Nav{destination}"));
+    });
+    private void LibraryEditText(object sender, RoutedEventArgs e)
+    {
+        if (!ShowPage(StudioPage.Practice)) return;
+        if (sentenceSession != null) ReturnToPassage();
+        OpenEditor();
+        Message(() => Tr("EditTitle"));
+    }
     private void EditSentenceClick(object s, RoutedEventArgs e)
     {
-        Editor.Visibility = Editor.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
-        if (Editor.IsVisible)
+        if (Editor.Visibility == Visibility.Visible) Editor.Visibility = Visibility.Collapsed;
+        else OpenEditor();
+    }
+    private void OpenEditor()
+    {
+        if (Editor.Visibility != Visibility.Visible)
         {
-            SentenceBox.Text=reference; SentenceBox.Focus(); SentenceBox.CaretIndex=reference.Length;
+            Editor.Visibility = Visibility.Visible;
+            SentenceBox.Text = reference;
+            SentenceBox.CaretIndex = reference.Length;
         }
+        SentenceBox.Focus();
     }
     private void SentenceKeyDown(object s, KeyEventArgs e)
     {
@@ -328,16 +368,35 @@ public partial class MainWindow : Window
         }
         CloseEditor(); Message(() => Tr("TextReady"));
     }
+    private void WorkspaceSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // WPF reports client space in DIPs after the current monitor's DPI scaling.
+        double width = e.NewSize.Width, height = e.NewSize.Height;
+        double room = Math.Clamp(Math.Min((width - 1440) / 960, (height - 900) / 450), 0, 1);
+        double scale = 1 + 0.25 * room;
+        workspaceScale.ScaleX = workspaceScale.ScaleY = scale;
+
+        double gutter = Math.Round(20 + 0.08 * Math.Max(0, width / scale - 1200));
+        Masthead.Padding = new Thickness(gutter, 10, gutter, 10);
+        PageFrame.Margin = new Thickness(gutter, 16, gutter, 16);
+        StatusBar.Padding = new Thickness(gutter, 6, gutter, 6);
+    }
+    private void MastheadSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!e.WidthChanged) return;
+        bool compact = e.NewSize.Width < 930;
+        Grid.SetRow(Navigation, compact ? 1 : 0);
+        Grid.SetColumn(Navigation, compact ? 0 : 1);
+        Grid.SetColumnSpan(Navigation, compact ? 3 : 1);
+        Navigation.Margin = compact ? new Thickness(0,5,0,0) : new Thickness(0);
+        Grid.SetColumn(ModelTools, compact ? 1 : 2);
+        Grid.SetColumnSpan(ModelTools, compact ? 2 : 1);
+    }
     private void PageFrameSizeChanged(object s, SizeChangedEventArgs e)
     {
         if (!e.WidthChanged) return;
-        bool compactHeader = e.NewSize.Width < 920;
-        Grid.SetRow(ModelTools, compactHeader ? 1 : 0);
-        Grid.SetColumn(ModelTools, compactHeader ? 0 : 2);
-        Grid.SetColumnSpan(ModelTools, compactHeader ? 3 : 1);
-        ModelTools.Margin = compactHeader ? new Thickness(0,5,0,0) : new Thickness(0);
         bool narrow = e.NewSize.Width < 875;
-        PracticeGrid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : 16);
+        PracticeGrid.ColumnDefinitions[1].Width = new GridLength(narrow ? 0 : e.NewSize.Width >= 1400 ? 24 : 16);
         PracticeGrid.ColumnDefinitions[2].Width = narrow ? new(0) : new(1,GridUnitType.Star);
         Grid.SetColumn(FeedbackColumn, narrow ? 0 : 2);
         Grid.SetRow(FeedbackColumn, narrow ? 1 : 0);
@@ -401,8 +460,9 @@ public partial class MainWindow : Window
         ReviewLegend.Visibility=result!=null && practiceSections.Any(s=>!s.Reliable) ? Visibility.Visible : Visibility.Collapsed;
         PlaySentence.Visibility=FullDetails.Visibility=passage && result!=null ? Visibility.Visible : Visibility.Collapsed;
         PlayWhole.Content=result==null ? Tr("PlayOriginal") : passage ? Tr("PlayPassage") : Tr("PlaySentence");
-        PassageSummary.Text=passage && result!=null ? Tr("ScoredCount",result.AssessedCount,practiceSections.Count) + "  ·  " +
-            (result.Reliable ? Tr("PassageScoreValue",result.Score("total")) : Tr("PassageReview")) : "";
+        string summary = passage && result!=null ? Tr("ScoredCount",result.AssessedCount,practiceSections.Count) + "  ·  " +
+            (result.Reliable ? Tr("PassageScoreValue",ScoreText.First) : Tr("PassageReview")) : "";
+        ScoreText.Render(PassageSummary, summary, ScoreText.Value(result?.Scores));
         PassageSummary.ToolTip=result?.Reliable==true ? Tr("WeightedHelp") : Reasons(result?.Reasons ?? []);
         FullText.Text=passage && result!=null ? (result.Transcript.Length>0 ? result.Transcript : Tr("NoSpeech"))+
             (result.TextDiff.Count>0 ? Environment.NewLine+string.Join("  ·  ",result.TextDiff.Select(Diagnostic)) : "") : "";
@@ -449,13 +509,24 @@ public partial class MainWindow : Window
     private void SetPreviewExpanded(bool expanded)
     {
         previewExpanded = expanded;
-        PreviewScroll.MaxHeight = expanded ? double.PositiveInfinity : CollapsedPreviewHeight;
+        PreviewScroll.MaxHeight = expanded ? double.PositiveInfinity : collapsedPreviewHeight;
         ExpandPreview.Content = expanded ? Tr("CollapseText") : Tr("ExpandText");
     }
-    private void PreviewScrollChanged(object sender, ScrollChangedEventArgs e)
+    private void PreviewLayoutUpdated(object? sender, EventArgs e)
     {
-        if (e.OriginalSource == PreviewScroll)
-            ExpandPreview.Visibility = e.ExtentHeight > CollapsedPreviewHeight + 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (PracticePage.Visibility != Visibility.Visible || PreviewPanel.Visibility != Visibility.Visible ||
+            !PreviewScroll.IsArrangeValid || BodyScroll.ViewportHeight <= 0) return;
+
+        // Measure from the start of the page, so scrolling it never resizes the preview.
+        double top = PreviewScroll.TranslatePoint(new Point(), PageFrame).Y;
+        double insets = PageFrame.Margin.Top + PageFrame.Margin.Bottom + PreviewPanel.Padding.Bottom + PreviewPanel.BorderThickness.Bottom;
+        double available = Math.Floor(BodyScroll.ViewportHeight - top - insets);
+        collapsedPreviewHeight = Grid.GetRow(FeedbackColumn) == 0 ? Math.Max(MinPreviewHeight, available) : MinPreviewHeight;
+        if (!previewExpanded && PreviewScroll.MaxHeight != collapsedPreviewHeight)
+            PreviewScroll.MaxHeight = collapsedPreviewHeight;
+
+        var visibility = PreviewScroll.ExtentHeight > collapsedPreviewHeight + 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (ExpandPreview.Visibility != visibility) ExpandPreview.Visibility = visibility;
     }
     private void NextMarkedClick(object sender, RoutedEventArgs e)
     {
@@ -525,9 +596,10 @@ public partial class MainWindow : Window
     private void StylePreviewWord(int position, bool selected)
     {
         if (!markedPreviewWords.TryGetValue(position,out var mark)) return;
-        Brush ink=Color(mark.Word.Missing ? "ReviewInk" : "PronunciationInk");
-        mark.Link.Foreground=selected ? Brushes.White : ink;
-        mark.Link.Background=selected ? ink : Color(mark.Word.Missing ? "ReviewFill" : "PronunciationFill");
+        string ink = mark.Word.Missing ? "Feedback.Review" : "Feedback.Error";
+        string fill = mark.Word.Missing ? "Feedback.ReviewSoft" : "Feedback.ErrorSoft";
+        mark.Link.SetResourceReference(TextElement.ForegroundProperty, selected ? "Feedback.OnMark" : ink);
+        mark.Link.SetResourceReference(TextElement.BackgroundProperty, selected ? ink : fill);
     }
     private void SelectSection(int index, int? selectedWord=null)
     {
@@ -548,8 +620,10 @@ public partial class MainWindow : Window
         {
             var span=previewSentences[i];
             bool review=attempt!=null && !practiceSections[i].Reliable;
-            span.Background=i==sectionIndex ? Color(review ? "ReviewFill" : "AccentSoft") : Brushes.Transparent;
-            span.Foreground=Color(review ? "ReviewInk" : i==sectionIndex ? "Accent" : "Ink");
+            span.SetResourceReference(TextElement.BackgroundProperty, i != sectionIndex ? "Surface.Transparent" :
+                review ? "Feedback.ReviewSoft" : "Brand.Soft");
+            span.SetResourceReference(TextElement.ForegroundProperty, review ? "Feedback.Review" :
+                i == sectionIndex ? "Text.Primary" : i < sectionIndex ? "Text.Secondary" : "Text.Tertiary");
             span.FontWeight=i==sectionIndex ? FontWeights.Bold : FontWeights.Normal;
         }
         var active=previewSentences[sectionIndex];
@@ -590,7 +664,7 @@ public partial class MainWindow : Window
             ? result.Created.ToLocalTime().ToString("MM-dd HH:mm") + "  ·  " + Tr("ElapsedScore",result.Elapsed)
             : Reasons(section?.Reasons ?? result.Reasons);
         if ((section==null ? result?.Device : section.Device) is { } used) ScoreNote.Text += "  ·  " + used.Processor;
-        ScoreNote.Foreground = Color(result != null && !reliable ? "ReviewInk" : "Muted");
+        ScoreNote.SetResourceReference(TextBlock.ForegroundProperty, result != null && !reliable ? "Feedback.Review" : "Text.Secondary");
         ScoresPanel.Visibility = reliable ? Visibility.Visible : Visibility.Collapsed;
         var scores = section?.Scores ?? result?.Scores;
         void Metric(string key, TextBlock value, ProgressBar? bar = null)
@@ -598,7 +672,13 @@ public partial class MainWindow : Window
             double score = scores?.GetValueOrDefault(key, double.NaN) ?? double.NaN;
             bool available = double.IsFinite(score);
             value.Text = available ? score.ToString("0") : "—";
-            if (bar == null) return;
+            value.SetResourceReference(TextBlock.ForegroundProperty, ScoreText.Ink(score));
+            value.SetResourceReference(TextBlock.FontFamilyProperty, available ? "Font.Hand" : "Font.UI");
+            if (bar == null)
+            {
+                TotalBadge.SetResourceReference(Border.BackgroundProperty, ScoreText.Fill(score));
+                return;
+            }
             bar.Visibility = available ? Visibility.Visible : Visibility.Hidden;
             bar.Value = available ? score : 0;
         }
@@ -631,19 +711,21 @@ public partial class MainWindow : Window
     private Button TokenButton(string text, bool selected, bool flagged, bool large, bool missing=false)
     {
         var b = new Button { Content=new TextBlock { Text=text, TextWrapping=TextWrapping.Wrap },
-            FontFamily=new FontFamily("Georgia, Microsoft YaHei UI"), FontSize=large ? 33 : 18,
             Margin=new Thickness(0,0,2,2), Padding=large ? new Thickness(3,1,3,2) : new Thickness(8,3,8,3) };
+        b.SetResourceReference(Control.FontFamilyProperty, "Font.Reading");
+        b.SetResourceReference(Control.FontSizeProperty, large ? "FontSize.ReaderWord" : "FontSize.Heading");
         SetTokenStyle(b, selected, flagged, missing);
         AutomationProperties.SetName(b, text);
         return b;
     }
     private void SetTokenStyle(Button button, bool selected, bool flagged, bool missing)
     {
-        var ink = Color(flagged ? (missing ? "ReviewInk" : "PronunciationInk") : "Accent");
-        var fill = Color(flagged ? (missing ? "ReviewFill" : "PronunciationFill") : "AccentSoft");
-        button.Foreground = flagged || selected ? ink : Color("Ink");
-        button.Background = selected ? fill : Brushes.Transparent;
-        button.BorderBrush = flagged || selected ? ink : Brushes.Transparent;
+        string ink = flagged ? (missing ? "Feedback.Review" : "Feedback.Error") : "Brand.Primary";
+        string fill = flagged ? (missing ? "Feedback.ReviewSoft" : "Feedback.ErrorSoft") : "Brand.Soft";
+        button.SetResourceReference(Control.ForegroundProperty, flagged || selected ? ink : "Text.Primary");
+        button.SetResourceReference(Control.BackgroundProperty, selected ? fill : "Surface.Transparent");
+        button.SetResourceReference(Control.BorderBrushProperty, flagged && !missing ? "Feedback.ErrorMark" :
+            flagged || selected ? ink : "Surface.Transparent");
         button.BorderThickness = new(0,0,0,2);
         if (button.Content is TextBlock label) label.TextDecorations = flagged && missing ? TextDecorations.Strikethrough : null;
     }
@@ -701,22 +783,22 @@ public partial class MainWindow : Window
         string? scoringIpa=attempt==null ? target?.Ipa : w?.Ipa;
         bool british = SelectedVoice.British;
         string? demoIpa = SelectedVoice.Track!=null ? null : british ? target?.BritishIpa : target?.AmericanIpa;
-        FocusIpa.Text = string.IsNullOrEmpty(demoIpa) ? "" : $"{(british ? Tr("UKExample") : Tr("USExample"))} /{demoIpa}/";
+        PhoneticText.Render(FocusIpa, string.IsNullOrEmpty(demoIpa) ? "" : $"{(british ? Tr("UKExample") : Tr("USExample"))} /{demoIpa}/");
         FocusIpa.Visibility = FocusIpa.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         bool showTarget=attempt==null ? scoringIpa!=demoIpa : (section?.Reliable ?? attempt.Reliable);
-        ScoringIpa.Text = showTarget && !string.IsNullOrEmpty(scoringIpa)
-            ? Tr("ScoringIpa",attempt?.AccentLabel ?? Tr("British"),scoringIpa) : "";
+        PhoneticText.Render(ScoringIpa, showTarget && !string.IsNullOrEmpty(scoringIpa)
+            ? Tr("ScoringIpa",attempt?.AccentLabel ?? Tr("British"),scoringIpa) : "");
         ScoringIpa.Visibility = ScoringIpa.Text.Length>0 ? Visibility.Visible : Visibility.Collapsed;
-        FeedbackText.Text = attempt==null ? (w?.Guessed==true ? Tr("UnknownBefore") :
+        PhoneticText.Render(FeedbackText, attempt==null ? (w?.Guessed==true ? Tr("UnknownBefore") :
             Tr("ListenBefore")) :
-            w==null && section?.Reasons.Count>0 ? Reasons(section.Reasons) : Describe(attempt,w);
+            w==null && section?.Reasons.Count>0 ? Reasons(section.Reasons) : Describe(attempt,w));
         RangeText.Text = w?.CanPlay==true ? w.Text + " · " + Tr("TimeRange",w.Start,w.End) :
             attempt==null ? "" : section!=null ? (section.CanPlay ? Tr("TimeRange",section.Start,section.End) : Tr("NotLocated")) : Tr("Seconds",attempt.Duration);
         bool reliable = section?.Reliable ?? attempt?.Reliable ?? false;
         bool review = attempt != null && (!reliable || w?.Missing == true);
         bool pronunciation = reliable && w?.NeedsReview == true && !review;
-        FeedbackCallout.Background = Color(review ? "ReviewFill" : pronunciation ? "PronunciationFill" : "SoftSurface");
-        FeedbackCallout.BorderBrush = Color(review ? "ReviewInk" : pronunciation ? "PronunciationInk" : "Line");
+        FeedbackCallout.SetResourceReference(Border.BackgroundProperty, review ? "Feedback.ReviewSoft" : pronunciation ? "Feedback.ErrorSoft" : "Surface.Soft");
+        FeedbackCallout.SetResourceReference(Border.BorderBrushProperty, review ? "Feedback.Review" : pronunciation ? "Feedback.ErrorMark" : "Border.Default");
         PhoneDetails.Children.Clear();
         RenderRetake();
         PhoneDetails.Visibility = reliable && w is {Missing:false, Phones.Count:>0} ? Visibility.Visible : Visibility.Collapsed;
@@ -726,9 +808,11 @@ public partial class MainWindow : Window
             bool marked = !w.Guessed && p.HasAlternative;
             string hint = marked ? Tr("PhoneAlternative",p.Expected,p.Heard) : Tr("TargetPhone",p.Expected);
             if (p.End > p.Start) hint += " · " + Tr("TimeRange",p.Start,p.End);
-            var tag = new Border { Background=Color(marked ? "PronunciationFill" : "SoftSurface"),
-                CornerRadius=new(4), Padding=new(6,2,6,2), Margin=new(0,0,4,2), ToolTip=hint,
-                Child=new TextBlock { Text="/"+p.Expected+"/", Foreground=Color(marked ? "PronunciationInk" : "Muted") } };
+            var phone = new TextBlock { Text="/"+p.Expected+"/" };
+            phone.SetResourceReference(TextBlock.FontFamilyProperty, "Font.IPA");
+            phone.SetResourceReference(TextBlock.ForegroundProperty, marked ? "Feedback.Error" : "Text.Secondary");
+            var tag = new Border { CornerRadius=new(8), Padding=new(6,2,6,2), Margin=new(0,0,4,2), ToolTip=hint, Child=phone };
+            tag.SetResourceReference(Border.BackgroundProperty, marked ? "Feedback.ErrorSoft" : "Surface.Soft");
             AutomationProperties.SetName(tag, hint);
             PhoneDetails.Children.Add(tag);
         }
@@ -744,19 +828,21 @@ public partial class MainWindow : Window
         if (width<2 || height<2) return;
         if (peaks == null || peaks.Count==0)
         {
-            var baseline=new Rectangle {Width=width, Height=1, Fill=Color("Line")};
+            var baseline=new Rectangle {Width=width, Height=1};
+            baseline.SetResourceReference(Shape.FillProperty, "Feedback.WaveBaseline");
             Canvas.SetTop(baseline,height*.5); Wave.Children.Add(baseline); return;
         }
         var w = SelectedWord();
+        bool problem = w is { NeedsReview: true, Missing: false } && (section?.Reliable ?? attempt?.Reliable) == true;
+        string selectedInk = problem ? "Feedback.ErrorMark" : "Feedback.WaveActive";
         double step=width/peaks.Count;
-        Brush selectedInk=Color("Accent"), waveInk=Color("WaveInk");
         for(int i=0;i<peaks.Count;i++)
         {
             double t=(section?.Start ?? 0)+(i+.5)/peaks.Count*((section?.End-section?.Start) ?? attempt!.Duration),
                    h=Math.Clamp(peaks[i]*height*.9,2,height);
             bool selected=w?.CanPlay==true && t>=w.Start && t<=w.End;
-            var bar=new Rectangle {Width=Math.Max(1,step-1.5),Height=h,RadiusX=1.3,RadiusY=1.3,
-                Fill=selected ? selectedInk : waveInk};
+            var bar=new Rectangle {Width=Math.Max(1,step-1.5),Height=h,RadiusX=1.3,RadiusY=1.3};
+            bar.SetResourceReference(Shape.FillProperty, selected ? selectedInk : "Feedback.Wave");
             Canvas.SetLeft(bar,i*step);Canvas.SetTop(bar,(height-h)*.5);Wave.Children.Add(bar);
         }
     }
@@ -934,11 +1020,14 @@ public partial class MainWindow : Window
         if (attempt!=null && extra!=null) await Play(StorePaths.Audio(attempt.Id),() => Tr("ExtraSpeech"),extra.Start,extra.End);
     });
 
-    private async void HistoryClick(object s,RoutedEventArgs e) => await Safely(async () => {
-        ShowPage("history");int revision=pageRevision;
-        await LoadHistory(); if (revision!=pageRevision) return;
-        RenderHistory(35); Message(() => Tr("HistoryStatus"));
-    });
+    private async Task<bool> LoadPageHistory()
+    {
+        int revision = pageRevision;
+        var rows = await engine.History();
+        if (closing || revision != pageRevision) return false;
+        history = rows;
+        return true;
+    }
     private void RenderHistory(int count)
     {
         HistoryRows.Children.Clear();
@@ -953,25 +1042,37 @@ public partial class MainWindow : Window
             content.ColumnDefinitions.Add(new ColumnDefinition {Width=new(1,GridUnitType.Star)});
             content.ColumnDefinitions.Add(new ColumnDefinition {Width=GridLength.Auto});
             var text=new StackPanel();
-            text.Children.Add(new TextBlock {Text=row.Reference,FontFamily=new FontFamily("Georgia, Microsoft YaHei UI"),FontSize=20,TextWrapping=TextWrapping.Wrap,
-                MaxHeight=52,TextTrimming=TextTrimming.CharacterEllipsis});
+            var title = new TextBlock {Text=row.Reference, TextWrapping=TextWrapping.Wrap,
+                MaxHeight=52, TextTrimming=TextTrimming.CharacterEllipsis};
+            title.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Reading");
+            title.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Title");
+            text.Children.Add(title);
             string coverage=row.SentenceCount>0 ? "  ·  " + Tr("ScoredCount",row.AssessedCount,row.SentenceCount) : "";
             if (row.SentencePractice is { } origin) coverage+="  ·  "+Tr("RetakeNumber",origin.SectionIndex+1);
-            text.Children.Add(new TextBlock {Text=row.Created.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + "  ·  " + Tr("ShortSeconds",row.Duration) + coverage+"  ·  "+row.AccentLabel,
-                Foreground=Color("Muted"),FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new(0,4,0,0)});
+            var detail = new TextBlock {Text=row.Created.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") + "  ·  " + Tr("ShortSeconds",row.Duration) + coverage+"  ·  "+row.AccentLabel,
+                TextWrapping=TextWrapping.Wrap, Margin=new(0,4,0,0)};
+            detail.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
+            detail.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Meta");
+            text.Children.Add(detail);
             content.Children.Add(text);
-            var badge=new Border { Background=Color(row.Reliable?"AccentSoft":"ReviewFill"), CornerRadius=new(5),
-                VerticalAlignment=VerticalAlignment.Center, Margin=new(12,0,0,0), Padding=new(8,4,8,4),
-                Child=new TextBlock {Text=row.Reliable ? Tr(row.SentenceCount>0 ? "ReferenceScoreValue" : "OverallValue",row.Total?.ToString("0") ?? "—") : Tr("NeedsReview"),
-                    FontWeight=FontWeights.SemiBold, Foreground=Color(row.Reliable?"Accent":"ReviewInk")} };
+            var score = new TextBlock { FontWeight=FontWeights.SemiBold };
+            double? value = row.Reliable ? row.Total : null;
+            string label = row.Reliable ? Tr(row.SentenceCount>0 ? "ReferenceScoreValue" : "OverallValue",ScoreText.First) : Tr("NeedsReview");
+            ScoreText.Render(score, label, value);
+            score.SetResourceReference(TextBlock.ForegroundProperty, ScoreText.Ink(value));
+            var badge = new Border {Child=score, CornerRadius=new(5), VerticalAlignment=VerticalAlignment.Center,
+                Margin=new(12,0,0,0), Padding=new(8,4,8,4)};
+            badge.SetResourceReference(Border.BackgroundProperty, ScoreText.Fill(value));
             Grid.SetColumn(badge,1);content.Children.Add(badge);
             var button=new Button {Content=content,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new(15,10,15,10),Margin=new(0,0,0,7)};
             AutomationProperties.SetName(button, row.Reference + " " + row.Label);
             button.Click+=async (_,_)=>await Safely(async ()=>{
-                int rev=++pageRevision;var item=await engine.Get(row.Id);if(rev!=pageRevision) return;
+                if (phase != Phase.Idle) return;
+                int rev=++pageRevision;var item=await engine.Get(row.Id);if(closing || rev!=pageRevision) return;
                 phase=Phase.Preparing; Controls();
-                try { await OpenAttempt(item); ShowPage("practice"); Message(() => Tr("HistoryOpened",item.Engine)); }
+                try { await OpenAttempt(item); }
                 finally { phase=Phase.Idle; Controls(); }
+                if (!closing && ShowPage(StudioPage.Practice)) Message(() => Tr("HistoryOpened",item.Engine));
             });
             HistoryRows.Children.Add(button);
         }
@@ -984,8 +1085,9 @@ public partial class MainWindow : Window
         }
     }
     private async void CompareClick(object s,RoutedEventArgs e) => await Safely(async () => {
-        ShowPage("compare");int rev=pageRevision; CompareReference.Text=reference; CompareControls.Visibility=Visibility.Collapsed;
-        await LoadHistory(); if(rev!=pageRevision) return;
+        if (!ShowPage(StudioPage.Progress, ProgressView.Compare)) return;
+        CompareReference.Text=reference; CompareControls.Visibility=Visibility.Collapsed;
+        if (!await LoadPageHistory()) return;
         var matching=history.Where(x=>x.SentenceKey==SentenceKey(reference)).ToList();
         if (matching.Count<2)
         {
@@ -999,14 +1101,14 @@ public partial class MainWindow : Window
         comparisonIndex=sectionIndex; compareWord=word; await RefreshCompare();
     });
     private async void CompareSelectionChanged(object s,SelectionChangedEventArgs e)
-    {if(!settingComparison && page=="compare") await Safely(RefreshCompare);}
+    {if(!settingComparison && IsComparing) await Safely(RefreshCompare);}
     private async Task RefreshCompare()
     {
         if (CompareA.SelectedItem is not AttemptSummary a || CompareB.SelectedItem is not AttemptSummary b) return;
         StopAudio();int rev=++compareRevision;
         APlay.IsEnabled=BPlay.IsEnabled=PlayPair.IsEnabled=false;
         var pair=await Task.WhenAll(engine.Get(a.Id),engine.Get(b.Id));
-        if(page!="compare" || rev!=compareRevision) return;
+        if(!IsComparing || rev!=compareRevision) return;
         left=pair[0];right=pair[1];
         if(compareWord>=left.Words.Count) compareWord=-1;
         comparisonSections=left.Sections.Count>0 ? left.Sections : right.Sections;
@@ -1031,7 +1133,7 @@ public partial class MainWindow : Window
     private void MoveCompareSection(int delta)
     {
         int next=comparisonIndex+delta;
-        if(page!="compare" || next<0 || next>=comparisonSections.Count) return;
+        if(!IsComparing || next<0 || next>=comparisonSections.Count) return;
         StopAudio(); comparisonIndex=next; compareWord=CurrentSentence; RenderCompare();
     }
     private ReadingSection? CompareSection(Attempt a) => comparisonSections.ElementAtOrDefault(comparisonIndex) is ReadingSection chosen
@@ -1059,12 +1161,16 @@ public partial class MainWindow : Window
             title.Text=compareWord==EntireRecording ? (chosen==null?Tr("WholeSentence"):Tr("WholePassage")) :
                        compareWord==CurrentSentence ? Tr("SentenceNumber",chosen!.Index+1) : w?.Text;
             string line=compareWord switch {
-                EntireRecording => a.Reliable ? Tr("ScoreAndAccuracy",a.Score("total"),a.Score("accuracy")) : Reasons(a.Reasons),
+                EntireRecording => a.Reliable ? Tr("ScoreAndAccuracy",ScoreText.First,ScoreText.Second) : Reasons(a.Reasons),
                 CurrentSentence => section==null ? Tr("NoCorrespondingSection") : section.Reliable ?
-                    Tr("ComparedSection",section.Scores.GetValueOrDefault("total"),section.Start,section.End) : Reasons(section.Reasons),
+                    Tr("ComparedSection",ScoreText.First,section.Start,section.End) : Reasons(section.Reasons),
                 _ => Describe(a,w)};
             string transcript=section?.Transcript ?? (compareWord==CurrentSentence ? "" : a.Transcript);
-            detail.Text=line+(transcript.Length>0 ? Environment.NewLine+Tr("TranscriptLine",transcript) : "");
+            string description = line+(transcript.Length>0 ? Environment.NewLine+Tr("TranscriptLine",transcript) : "");
+            if (compareWord == EntireRecording || compareWord == CurrentSentence)
+                ScoreText.Render(detail, description, section == null ? ScoreText.Value(a.Scores) : section.Scores.GetValueOrDefault("total"),
+                    ScoreText.Value(a.Scores,"accuracy"));
+            else PhoneticText.Render(detail, description);
             play.IsEnabled=compareWord==EntireRecording || (compareWord==CurrentSentence ? section?.CanPlay==true : w?.CanPlay==true);
         }
         Side(left,AWord,ADetail,APlay);Side(right,BWord,BDetail,BPlay);
@@ -1088,7 +1194,7 @@ public partial class MainWindow : Window
         int revision=playbackRevision+1;
         await PlaySide(left,"TakeA");
         await Task.Delay(220);
-        if(page=="compare" && revision==playbackRevision) await PlaySide(right,"TakeB");
+        if(IsComparing && revision==playbackRevision) await PlaySide(right,"TakeB");
     });
     private void WindowClosing(object? s, CancelEventArgs e)
     {

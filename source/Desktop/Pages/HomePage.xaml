@@ -1,0 +1,11 @@
+<UserControl x:Class="ReadAloudStudio.Pages.HomePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+    <StackPanel>
+      <TextBlock Text="{DynamicResource Ui.NavHome}" Style="{StaticResource PageTitle}"/>
+      <TextBlock Text="{DynamicResource Ui.HomeDescription}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+      <TextBlock Text="{DynamicResource Ui.ComingSoon}" Style="{StaticResource Caption}" Margin="0,12,0,0"/>
+    </StackPanel>
+  </Border>
+</UserControl>

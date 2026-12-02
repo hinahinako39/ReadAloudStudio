@@ -52,6 +52,7 @@ public partial class MainWindow
 
     private void RefreshAnalysis()
     {
+        if (page != StudioPage.Practice) return;
         var provider = coachSettings.CurrentProvider;
         var profile = provider == null ? null : coachSettings.Profiles.GetValueOrDefault(provider.Id);
         var key = attempt == null ? null : new AnalysisKey(attempt,CurrentSection?.Index ?? -1,LanguageCode,
@@ -117,14 +118,15 @@ public partial class MainWindow
         advice=adviceCache.GetValueOrDefault(activeAdviceKey);
         hasSoundContrast=SoundContrast.For(selected,key.Language).CanExplain;
         findingFocus = selected.Index;
-        AnalysisBody.Text = selected.Description;
+        string description = selected.Description;
         if (advice != null)
         {
             string comparison=selected.Alternative.Length>0 ? "/"+selected.Alternative+"/" : Tr("CoachAbsentForm");
-            AnalysisBody.Text += Environment.NewLine + "/"+selected.Target+"/ · " + advice.Target +
+            description += Environment.NewLine + "/"+selected.Target+"/ · " + advice.Target +
                 Environment.NewLine+comparison+" · "+advice.Contrast+
                 Environment.NewLine+Tr("CoachTryLine",advice.Practice ?? selected.PracticeCue);
         }
+        PhoneticText.Render(AnalysisBody, description);
         AnalysisNote.Text = advice != null ? Tr(advice.Practice==null ? "CoachLocalDrill" : "CoachGroundedBy",CurrentModelName()) :
             !hasSoundContrast ? Tr("CoachEvidenceOnly") :
             coachSettings.CurrentProvider == null ? Tr("CoachSetupFirst") :
@@ -179,10 +181,10 @@ public partial class MainWindow
             var f=findings[findingIndex];
             var sounds=SoundContrast.For(f,key.Language);
             string? feature=sounds.Differences.FirstOrDefault();
-            AnalysisBody.Text=f.Description;
+            string description=f.Description;
             if (feature!=null && f.Alternative.Length>0)
-                AnalysisBody.Text+=Environment.NewLine+Tr("CoachFallbackCompare",f.Target,sounds.Target[feature],f.Alternative,sounds.Other[feature]);
-            AnalysisBody.Text+=Environment.NewLine+Tr("CoachTryLine",f.PracticeCue);
+                description+=Environment.NewLine+Tr("CoachFallbackCompare",f.Target,sounds.Target[feature],f.Alternative,sounds.Other[feature]);
+            PhoneticText.Render(AnalysisBody,description+Environment.NewLine+Tr("CoachTryLine",f.PracticeCue));
             AnalysisNote.Text=Tr("AnalysisFallback",ex.Message);
         }
         finally { if (!token.IsCancellationRequested) { analysisBusy=false; UpdateAnalysisControls(); } }

@@ -4,6 +4,51 @@
 界面语言
 英文字符串位于 Desktop\Strings.resx，简体中文位于 Desktop\Strings.zh-CN.resx。XAML 通过 DynamicResource Ui.* 更新静态文字，动态反馈通过 UiText 格式化。preferences.json 的 uiLanguage 保存 en-GB 或 zh-CN。历史记录中的诊断文字在显示时翻译，原文、转写和录音继续使用原数据。
 
+界面主题与导航
+Stefn 是两种界面语言共用的显示名。可执行文件仍为 ReadAloudStudio.exe，数据目录仍为 %LOCALAPPDATA%\ReadAloudStudio。Desktop\Assets\stefn.ico 同时用于可执行文件和四个窗口。顶栏的 30px 标志使用 Assets\StefnMark.xaml，来自 stefn-icon-mid.svg 的外框、气泡和 St 字形路径。
+
+Desktop\Theme.Light.xaml 和 Desktop\Theme.Dark.xaml 均使用 Stefn 纸色主题，Dark 当前是占位字典。Brand.* 表示操作和位置。Surface.*、Text.*、Border.* 分别用于表面、文字和描边。Feedback.* 表示评测或音频反馈。键盘焦点使用 Windows 的系统高亮画刷。
+
+App.OnStartup 在创建主窗口前调用 ThemeManager.Initialize()。preferences.json 的 uiTheme 保存 System、Light 或 Dark，旧文件缺少该字段时按 System 启动。System 读取当前用户的 Windows 应用主题（Personalize 下的 AppsUseLightTheme），收到 WM_SETTINGCHANGE 或 WM_THEMECHANGED 后在界面线程重新读取。跟随系统变化时保留 System 选择。主题字典与语言字典独立替换。
+
+调试时依次调用 ThemeManager.Apply(ThemeMode.Dark) 和 ThemeManager.Apply(ThemeMode.Light) 即可检查已打开的窗口。调用 ThemeManager.Apply(ThemeMode.System) 可恢复跟随系统。Apply 会保存所选模式。窗口创建原生句柄时，以及有效主题变化时，ThemeManager 通过 DwmSetWindowAttribute 的 DWMWA_USE_IMMERSIVE_DARK_MODE 同步标题栏。
+
+XAML 属性、样式 Setter 和按钮模板的悬停边框使用 DynamicResource。代码创建的词、音素、波形、历史记录和讲解标注使用 SetResourceReference。评分条模板通过 TemplateBinding 继承当前画刷。共享图标 Geometry 只保存形状，Path.Stroke 绑定按钮前景，因此冻结的几何对象也能随按钮换色。
+
+Stefn 新增资源键及用途
+Brand.Highlight  #F7D046，选中的导航与录音键外圈。Brand.SoftInk  #1B1B1B，浅黄色次级按钮文字。
+Text.Tertiary  #6E6B64，全文预览中尚未读到的句子。Text.Faint  #8F8C84，预留给至少 24px 的弱读提示。
+Border.Strong  #1B1B1B，用于纸面、卡片、按钮和顶栏底边的 1.5px 描边。Border.Default 保留给分隔线。
+Shadow.Offset  #1B1B1B，PaperCard 用同尺寸、圆角为 12 的后置 Border 向右下偏移 4px，仅用于跟读页的主卡片。
+Feedback.ErrorMark  #D9472B，用于发音偏差的描边和选中的问题波形。小字使用 Feedback.Error。可靠分数达到 80 时用 Feedback.Good，低于 80 时用 Feedback.Error，待核对用 Feedback.Review。分数条统一使用 Feedback.Good 和 Feedback.GoodSoft。这里的阈值只决定显示色。
+Font.IPA 对应包内 Charis SIL 的 Regular / Bold，包含词典读音、音素、提示和讲解。PhoneticText 将 /s/、[ð] 等音标从中英文说明中分出，保留周围文字的字体。Font.Hand 对应包内 Caveat 的 SemiBold / Bold，现用于分数数字。Font.Reading 对应包内 Literata 的 Regular / SemiBold / Bold / Italic，供原文、标题和字标使用。Font.UI 使用 Segoe UI 和 Microsoft YaHei UI，中文由系统字体显示。八个 TTF 都以 WPF Resource 编入程序集，三个 OFL 许可证位于 source\licenses。
+FontSize.PageTitle 为 24px，供页面标题使用。PageTitle 与 PanelTitle 分别用于页面和区块。ScoreNumber 用于成绩卡中的数字，Record 模板用圆形按钮面、麦克风或停止图形及现有操作文字呈现录音状态。
+Input 提供输入控件的前景、底色、描边和焦点样式。PaperInput 为文本框和密码框保留 WPF 的编辑宿主。BusyIndicator 用于讲解期间的不定进度。Stefn.Frame、Stefn.Bubble、Stefn.Letters 是顶栏标志的三段几何资源。
+
+初版画刷键                当前对应资源及用途
+Ink                      Text.Primary。分项分数使用 Feedback.Good / Error。
+Muted                    Text.Secondary、Text.Tertiary
+Line                     Border.Default（分隔线）、Border.Strong（外框）、Feedback.WaveBaseline（空波形）
+PageSurface              Surface.Page
+SoftSurface              Surface.Soft
+Masthead                 Brand.Strong。总分使用 Feedback.Good / Error。
+HeaderText               Brand.HeaderText
+Accent                   Brand.Primary（主操作）、Text.Emphasis（引文和示范读音）、Feedback.Good（成绩）、Feedback.WaveActive（选中波段与输入电平）
+AccentSoft               Brand.Soft（次级操作）、Brand.Highlight（选中导航）、Feedback.GoodSoft（分数条轨道）、Feedback.WaveTrack（输入电平底色）
+WaveInk                  Feedback.Wave
+ReviewInk / ReviewFill   Feedback.Review / Feedback.ReviewSoft
+PronunciationInk         Feedback.Error（问题文字）、Feedback.ErrorMark（问题描边）。录音键使用 Brand.Primary。
+PronunciationFill        Feedback.ErrorSoft
+
+白色按用途使用 Surface.Card、Brand.OnPrimary 或 Feedback.OnMark。透明表面使用 Surface.Transparent。标志框内的浅纸色使用 Brand.LogoFill，语言按钮使用普通按钮样式。
+上一版的 Brand.ToolFill 归入普通按钮的 Surface.Card，Brand.StopRecording 归入录音键的 Brand.Primary。原 Feedback.ScoreStrong、Feedback.ScoreText 由 ScoreText 根据数值选用 Feedback.Good、Feedback.Error 或 Feedback.Review。
+
+顶部模块按首页、跟读、专项、进步、文本库排列，启动时进入跟读。首页、专项和文本库的占位控件位于 Desktop\Pages。文本库的按钮会打开跟读页的换句 / 换段编辑区，保留已打开的草稿。从单句重练进入时会先恢复原段，避免把新原文关联到旧重练。进步页显示练习记录，从“两次对比”进入同一文本的 A/B 视图，返回按钮回到记录列表。两个视图共用“进步”的选中状态。
+
+MainWindow 用 StudioPage 表示模块，ProgressView 区分记录与对比。仅空闲时允许切换，打开麦克风、录音与实时跟读、停止录音、评测和范读对齐期间会锁定导航。切页会停止播放、递增页面和对比请求的版本号并滚动到顶部。离开跟读时取消分析，返回时刷新。顶栏宽度不足时五个模块独占第二行。设备标签显示“本机处理”，悬停可查看设备名称与诊断说明。
+
+主窗口按实际可用的宽高排版，尺寸使用当前显示器的 WPF 设备无关单位。工作区宽高充足时，文字与控件平滑放大，最高为基础尺寸的 125%。顶栏、正文与状态栏共用侧边距。跟读页将额外宽度优先分给原文，右侧反馈栏最多宽 600 个布局单位。回听和录音两组按钮能放下时同排，宽度不足时换行。双栏时，折叠状态的整段预览按转写和编辑区下方的剩余高度显示。窄窗口保留单栏和紧凑预览，长文仍可展开或滚动。
+
 Python 和模型
 runtime\python 是应用自带的 Python 3.11 环境。从应用目录运行 runtime\python\python.exe -I -B -m pip check 可以核对依赖，source\runtime-lock.txt 记录实际安装版本。PyTorch 2.8.0+cu128 来自官方 Windows CUDA 12.8 wheel。运行时会探测 CUDA 并在显卡上执行一次运算，随后将词识别模型、音素模型和投影层放在选定设备上。音频处理、对齐和统计评分使用 CPU。可将 READALOUD_DEVICE 设置为 cpu 后启动应用以强制使用 CPU，auto 为默认值。
 engine\models\hub 含识别、评测和英音示范的 Hugging Face 本地缓存。source\models.json 记录模型提交、文件大小和权重 SHA-256。需要检查或补回文件时，运行 source\Fetch-Models.ps1。可用 -Group voices 单独修复示范模型。日常运行时开启 HF_HUB_OFFLINE 和 TRANSFORMERS_OFFLINE。

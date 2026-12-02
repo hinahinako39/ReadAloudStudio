@@ -7,11 +7,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>ReadAloudStudio</AssemblyName>
     <RootNamespace>ReadAloudStudio</RootNamespace>
+    <AssemblyTitle>Stefn</AssemblyTitle>
+    <Product>Stefn</Product>
+    <ApplicationIcon>Assets/stefn.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
     <Version>1.0.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="Assets/stefn.ico" />
+    <Resource Include="Fonts/*.ttf" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
   </ItemGroup>
 </Project>
