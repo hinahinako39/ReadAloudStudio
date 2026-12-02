@@ -9,7 +9,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    "ReadAloudStudio.exe", "Install-Stefn.ps1", "使用说明.txt", "README.md", "README.en.md", "THIRD_PARTY_NOTICES.md",
+    "ReadAloudStudio.exe", "Install-Stefn.ps1", "使用说明.txt", "README.md", "README.en.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
     "source/Fetch-Models.ps1", "source/install_runtime.py", "source/models.json",
     "source/requirements.txt", "source/runtime-lock.txt", "source/OpenPronounce-en-GB.patch",
 )

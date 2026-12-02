@@ -72,6 +72,8 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 
 ## 授权范围
 
-Stefn 的桌面界面、练习流程、本地服务和可选 AI 教练接口尚未获得项目级许可证。拟采用的 `AGPL-3.0-or-later` 将在依赖兼容性核实后另行公布。OpenPronounce 1.1.0 及其英式评分补丁按上游 AGPL 条款提供。第三方代码及数据保留各自的许可和署名。[第三方声明及复核状态](THIRD_PARTY_NOTICES.md) · [随附的许可文本](source/licenses)
+**Stefn 自有代码采用 GNU Affero 通用公共许可证第 3 版或任何后续版本，由你选择（`AGPL-3.0-or-later`）。** 授权覆盖桌面应用、练习流程、本地评分服务、可选 AI 教练接口，以及项目编写的构建脚本和测试。你可以按许可证使用、Fork、修改和再分发这些代码，包括商业使用。[许可证全文](LICENSE) · [适用文件范围](THIRD_PARTY_NOTICES.md#stefn-authored-source-code)
 
-独立转写与音素评分使用不同的模型。两款 Piper 范读按需下载，Qwen 是可选教练，云端服务使用各自的 API 条款。Qwen 3B 权重的研究许可证限制用途。字体、词库、练习数据、录音、截图及商标也有各自的权利来源。本仓库没有为这些材料作统一授权。[模型及固定版本](source/models.json)
+分发受许可的程序时，请保留版权和许可声明，并按适用条款提供对应源码。如果你运行修改版，且用户通过网络与它交互，请按第 13 条向这些用户提供该版本的对应源码。
+
+OpenPronounce 1.1.0 及其英式评分补丁沿用上游 AGPL。首次安装时，Transformers 的依赖 `regex` 从上游单独下载，其许可适用于该包。再分发完整运行环境时仍需核对组合分发条件。模型权重、词库、练习文本、字体、录音、图像和商标各有权利来源；可选 Qwen 3B 权重受研究用途许可约束，云端服务按提供商条款使用。[第三方声明](THIRD_PARTY_NOTICES.md) · [模型及固定版本](source/models.json)
