@@ -14,6 +14,14 @@
 /drafts/
 /examples/
 /example-drafts/
+# Local copies of the seven withdrawn recordings.
+/samples/after-the-rain.wav
+/samples/message.wav
+/samples/station.wav
+/samples/tea.wav
+/samples/think-as-sink.wav
+/samples/tickets.wav
+/samples/worth-it.wav
 preferences.json
 coach-settings.json*
 *.sqlite3

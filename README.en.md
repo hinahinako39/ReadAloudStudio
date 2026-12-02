@@ -70,6 +70,8 @@ To run the optional **Qwen2.5-3B-Instruct Q4_K_M** example on your CPU, run `.\s
 
 When a cloud model is selected, **Analyse the sentence** and **Explain this sound pair** send the current sentence, its transcript and relevant pronunciation evidence to that service. Audio, live tracking and scoring stay local. **Check grammar** in the text editor sends the draft for a separate proofreading task and lets you choose which edits to apply.
 
-## Third-party components
+## Licensing scope
 
-Local practice uses OpenPronounce 1.1.0 with a British English scoring patch, British pronunciation dictionaries, Piper voices and NAudio. The optional Qwen 3B coach uses llama.cpp. Its weights use the Qwen Research License, which includes a non-commercial-use condition. See the [third-party licences and credits](source/licenses) and the [model manifest](source/models.json).
+Stefn has yet to grant a project-wide licence for its desktop interface, practice workflows, local service or optional AI coach adapters. The proposed licence for Stefn's own code is `AGPL-3.0-or-later`, pending dependency compatibility review. OpenPronounce 1.1.0 and the British English scoring patch are provided under the upstream AGPL terms. Third-party code and data retain their own licences and credits. [Third-party notices and review status](THIRD_PARTY_NOTICES.md) · [Included licence texts](source/licenses)
+
+Independent transcription and phoneme scoring use separate models. Both Piper reading voices are optional downloads. Qwen is an optional coach, and the Qwen 3B weights carry a research-use licence. Cloud services apply their own API terms. Fonts, dictionaries, exercise data, recordings, images and trademarks have separate rights holders and terms. [Model sources and pinned revisions](source/models.json)

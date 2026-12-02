@@ -70,6 +70,8 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 
 使用云模型时，点击「分析整句」或「解释这对音」会将当前句原文、转写及相关发音线索发送给所选服务。录音、实时定位和评分在本机处理。「换句 / 换段」中的「检查原文」单独检查编辑中的草稿，由你勾选要采用的修改。
 
-## 第三方组件
+## 授权范围
 
-本地练习使用 OpenPronounce 1.1.0 和英式评分补丁、Piper 语音、NAudio 及英式词典。可选的 Qwen 3B 教练使用 llama.cpp，3B 权重采用 Qwen Research License，包含非商用条款。组件署名与许可见[许可证目录](source/licenses)，模型来源和校验值见[模型清单](source/models.json)。
+Stefn 的桌面界面、练习流程、本地服务和可选 AI 教练接口尚未获得项目级许可证。拟采用的 `AGPL-3.0-or-later` 将在依赖兼容性核实后另行公布。OpenPronounce 1.1.0 及其英式评分补丁按上游 AGPL 条款提供。第三方代码及数据保留各自的许可和署名。[第三方声明及复核状态](THIRD_PARTY_NOTICES.md) · [随附的许可文本](source/licenses)
+
+独立转写与音素评分使用不同的模型。两款 Piper 范读按需下载，Qwen 是可选教练，云端服务使用各自的 API 条款。Qwen 3B 权重的研究许可证限制用途。字体、词库、练习数据、录音、截图及商标也有各自的权利来源。本仓库没有为这些材料作统一授权。[模型及固定版本](source/models.json)
