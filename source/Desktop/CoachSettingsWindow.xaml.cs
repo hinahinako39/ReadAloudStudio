@@ -17,8 +17,8 @@ public partial class CoachSettingsWindow : Window
     {
         SourceInitialized += ThemeManager.WindowSourceInitialized;
         InitializeComponent();
-        ProviderBox.ItemsSource = CoachProvider.All;
-        ProviderBox.SelectedItem = settings.CurrentProvider ?? CoachProvider.All[0];
+        ProviderBox.ItemsSource = CoachProvider.All.Prepend(CoachProvider.Off);
+        ProviderBox.SelectedItem = settings.CurrentProvider ?? CoachProvider.Off;
         Closed += (_, _) => { lifetime.Cancel(); lifetime.Dispose(); };
     }
 
@@ -37,8 +37,17 @@ public partial class CoachSettingsWindow : Window
         try
         {
             Status("");
+            bool off = provider == CoachProvider.Off;
+            ApiFields.Visibility = off || provider == CoachProvider.BuiltIn ? Visibility.Collapsed : Visibility.Visible;
+            ConnectionActions.Visibility = off ? Visibility.Collapsed : Visibility.Visible;
+            SaveButton.Content = Tr(off ? "CoachKeepOff" : "CoachSave");
+            KeyBox.Clear();
+            if (off)
+            {
+                ProviderHint.Text = Tr("CoachOffHint");
+                return;
+            }
             var profile = settings.Profiles.GetValueOrDefault(provider.Id);
-            ApiFields.Visibility = provider == CoachProvider.BuiltIn ? Visibility.Collapsed : Visibility.Visible;
             Endpoint.Text = provider.EditableAddress ? profile?.Address ?? "" : provider.BaseUrl;
             Endpoint.IsReadOnly = !provider.EditableAddress;
             Endpoint.SetResourceReference(Control.BackgroundProperty, provider.EditableAddress ? "Surface.Page" : "Surface.Soft");
@@ -49,7 +58,6 @@ public partial class CoachSettingsWindow : Window
             ProviderHint.Text = Tr(provider.Id switch { "builtin" => BuiltInCoach.Available ? "CoachBuiltInHint" : "CoachMissingBuiltIn",
                 "ollama" => "CoachOllamaHint", "lmstudio" => "CoachLmHint",
                 "qwen" => "CoachQwenHint", "custom" => "CoachCustomHint", _ => "CoachCloudHint" });
-            KeyBox.Clear();
             if (profile != null) KeyBox.Password = CoachSettings.Unlock(provider, profile);
         }
         catch (InvalidOperationException ex) { Status(ex.Message, true); }
@@ -101,7 +109,12 @@ public partial class CoachSettingsWindow : Window
 
     private void SaveClick(object sender, RoutedEventArgs e)
     {
-        try { settings.Save(ReadForm()); DialogResult = true; }
+        try
+        {
+            if (Provider == CoachProvider.Off) settings.Disable();
+            else settings.Save(ReadForm());
+            DialogResult = true;
+        }
         catch (InvalidOperationException ex) { Status(ex.Message, true); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
         { Status(Tr("CoachSaveFailed"), true); }

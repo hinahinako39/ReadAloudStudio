@@ -362,7 +362,9 @@
   <data name="CoachDraft" xml:space="preserve"><value>原文草稿</value></data>
   <data name="CoachDraftPreview" xml:space="preserve"><value>选中修改后的草稿</value></data>
   <data name="CoachDestination" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
-  <data name="CoachUnconfigured" xml:space="preserve"><value>尚未选择模型</value></data>
+  <data name="CoachUnconfigured" xml:space="preserve"><value>AI 教练已关闭</value></data>
+  <data name="CoachKeepOff" xml:space="preserve"><value>保存</value></data>
+  <data name="CoachOffHint" xml:space="preserve"><value>装好语音模型即可离线转写和评分。如需 AI 讲解，请选择本地模型或云端服务并保存。</value></data>
   <data name="CoachSetupFirst" xml:space="preserve"><value>可以在顶栏选择模型，再使用 AI 分析。</value></data>
   <data name="CoachDraftScope" xml:space="preserve"><value>模型将收到上方的原文草稿。</value></data>
   <data name="CoachChecking" xml:space="preserve"><value>正在检查草稿中的语法、拼写和标点…</value></data>

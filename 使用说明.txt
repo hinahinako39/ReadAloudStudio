@@ -5,7 +5,7 @@
 To change the interface language, choose “English / 中文” in the top right, select your language and choose “Apply”. Your selection is saved on this device.
 
 开始练习
-双击同一目录下的 ReadAloudStudio.exe。程序自带 Windows x64 运行环境、英语识别与评测模型，以及两款英国示范声音。断网也能练习。移动到其他位置时，请一起移动整个 ReadAloudStudio 文件夹。
+首次安装时，按 README 完成 Windows x64 运行环境、英语语音模型和英音范读的联网设置。装好后，双击 ReadAloudStudio.exe 即可断网练习。移动到其他位置时，请一起移动整个 ReadAloudStudio 文件夹。
 
 1. 在「跟读练习」里点「换句 / 换段」。可以选择五个单句或三句范文「雨后的公园」，也可以粘贴自己的英文段落，再点「使用这段文本」。支持多行和最多 6000 个字符。Enter 换行，Ctrl+Enter 应用文本。「听整句示范」或「听整段示范」可用选中的声音朗读原文。
 2. 在跟读文本下点麦克风按钮开始录音，读完点「结束并评测」。已有自己的朗读录音时，点「导入练习录音」。展开「录音设备」可切换或刷新麦克风。录音和导入 WAV 均支持最多 5 分钟。
@@ -49,7 +49,7 @@ To change the interface language, choose “English / 中文” in the top right
 整段录音时，当前词随朗读高亮，下一句从右侧进入。停顿时高亮暂停，文末停止滚动。也可用分句箭头或全文预览重新定位。录完后会用完整录音独立转写并评分。
 本句转写旁的「分析整句」会把完整原文和独立转写交给模型，推测哪段连读、分词或词内发音可能影响了识别。先看模型指出的原文与转写片段，再看推测及下方的本地依据。未能解释的差异单独列出。整句吻合时会说明单凭转写无法指出错音。
 展开「单词与音素线索」，点「解释这对音」可查看一个目标音和候选音的具体差别及练法。「下一条线索」切换到本句另一个词。AI 的解释不参与评分。
-顶栏设备与语言之间的「模型」默认使用内置 Qwen2.5 3B 四位量化模型，在 CPU 上按需运行。也支持 OpenRouter、DeepSeek、通义千问、Ollama、LM Studio、OpenAI、Gemini、Claude 和自定义兼容服务。模型设置可填写相应的接口地址与密钥、获取模型列表并测试连接。Windows 按当前用户加密保存密钥。
+新安装默认关闭 AI 教练。语音模型就绪后，即可离线转写和评分，无需大语言模型或密钥。想要 AI 讲解，可在顶栏「模型」中选择 Ollama、LM Studio、OpenRouter、DeepSeek、通义千问、OpenAI、Gemini、Claude 或自定义服务，选好模型后点「使用此模型」。如需本地 Qwen 示例，先运行 source\Fetch-Models.ps1 -Group coach，再在顶栏选用。升级保留原先选好的模型。选「AI 教练已关闭」并保存可以暂停教练，原连接设置仍会保留。Windows 按当前用户加密保存密钥。
 点击 AI 分析时，所选云服务会收到本句原文、转写和相关线索。录音和评分保存在本机。编辑草稿时仍可点「检查原文」，勾选想采用的修改后带回草稿。
 
 技术与来源

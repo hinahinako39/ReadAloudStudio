@@ -2,6 +2,7 @@
 from base64 import b64encode
 from functools import lru_cache
 from pathlib import Path
+import os
 import re
 import threading
 import unicodedata
@@ -37,7 +38,11 @@ def _load(voice_id):
     name = VOICES[voice_id]
     revision = (_CACHE / "refs" / "main").read_text(encoding="utf-8").strip()
     folder = _CACHE / "snapshots" / revision / "en" / "en_GB" / name / "medium"
-    return PiperVoice.load(folder / f"en_GB-{name}-medium.onnx")
+    model = folder / f"en_GB-{name}-medium.onnx"
+    if os.name == "nt" and len(str(model)) + len(".json") >= 260:
+        path = str(model.absolute())
+        model = Path("\\\\?\\UNC\\" + path[2:] if path.startswith("\\\\") else "\\\\?\\" + path)
+    return PiperVoice.load(model)
 
 
 def synthesize(voice_id, text):

@@ -12,6 +12,20 @@ Stefn 是一款 Windows 英语跟读工具，支持单句和整段朗读，提�
 - **今日练习单。** 首页会推荐值得重练的句子，也会从没读过的示例中挑一篇，让你练到最近的薄弱音。当天的顺序固定，完成的项目会打勾。每日目标默认 20 句，可在「调整目标」中设为 5–100 句。整段按获得可靠评分的句数累计，单句重练也计入。已保存但仍待核对的录音计入练习次数和连续天数。
 - **进步。** 按近 7 天、30 天或一年查看平均分趋势和每天的录音分钟数。音素地图覆盖 44 个英式音素，每个音至少有 10 次有效记录才显示掌握程度，准确率达到 85% 记为已掌握。选一个音可查看常被读成什么音，以及哪些词里出现过这个问题。下方的练习记录可打开原练习、查看整段报告或对比同一文本的两次录音。
 
+## 安装或更新 Windows 版
+
+从 [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest) 下载 `Stefn-版本号-win-x64-update.zip`，选择 Assets 中的更新包。包内有桌面程序、英语练习引擎、词典、文本库和范读音频。首次安装会下载 PyTorch 和语音模型。默认不下载、不启用 Qwen；语音模型装好后，不用大语言模型或 API 密钥即可离线转写和打分。
+
+**已有 Stefn**：关闭程序，把 ZIP 的内容解压覆盖到原安装目录（能看到 `ReadAloudStudio.exe` 的那一层），再启动程序。原有运行环境、模型和本地练习记录会保留。
+
+**首次安装**：在 Windows x64 上将整个 ZIP 解压到可写目录，例如 `C:\Stefn`。在该目录打开 PowerShell，联网执行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Stefn.ps1
+```
+
+看到 `Setup complete` 后打开 `ReadAloudStudio.exe`。默认安装 CPU 版，安装过程会下载数 GB 文件。需要 NVIDIA 加速可在命令末尾加 `-Cuda`，需要下载可选的 Qwen 讲解模型可加 `-WithCoach`，安装后再到顶栏「模型」手动选用，也可同时使用。重复运行时请沿用所选的 CPU/CUDA 选项。中断后可重新执行，脚本会复用已安装的依赖和校验通过的模型文件。
+
 ## 从源码运行
 
 需要 Windows x64、Git、.NET 10 SDK，以及带 pip 的 Windows x64 CPython 3.11。将一份独立的 Python 安装放在项目的 `runtime\python` 下，使 `runtime\python\python.exe` 可直接运行。以下命令在仓库根目录的 PowerShell 中执行。
@@ -44,7 +58,9 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 
 要细看某个词，可以展开「单词与音素线索」并点「解释这对音」，查看目标音与候选音的差别和练法。即使转写吻合，录音也可能留下音素线索。AI 的解释不参与评分。
 
-顶栏「模型」可选择本地或云端服务。内置 **Qwen2.5-3B-Instruct Q4_K_M** 通过 llama.cpp 在 CPU 上按需运行，无需密钥。旧版 1.5B 的安装也受支持。源码安装可运行 `.\source\Fetch-Models.ps1 -Group coach` 获取 3B 权重与运行组件。[千问官方模型](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
+新安装默认关闭 AI 教练。装好语音模型后，无需大语言模型或 API 密钥即可离线转写和评分。需要讲解时，在顶栏「模型」选择本地模型或云端服务，然后点「使用此模型」。升级会沿用已保存的选择。在同一处选「AI 教练已关闭」并保存，可以暂停教练并保留连接设置。
+
+如需在本机使用 **Qwen2.5-3B-Instruct Q4_K_M**，可运行 `.\source\Fetch-Models.ps1 -Group coach` 下载示例模型和 llama.cpp，再在顶栏选用。旧版 1.5B 仍受支持。使用 Ollama、LM Studio 或云端服务可以跳过这一步。[千问官方模型](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
 
 - **OpenRouter** 预填 `qwen/qwen3.6-plus`，填入 OpenRouter 密钥即可使用。也可通过「获取模型」改选。[模型页面](https://openrouter.ai/qwen/qwen3.6-plus)
 - **DeepSeek** 直连预填 `deepseek-flash`。**通义千问** 直连预填 `qwen-plus`，使用百炼工作空间的兼容接口地址和同区域密钥。[DeepSeek 接口](https://api-docs.deepseek.com/api/create-chat-completion/) · [百炼接口](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
@@ -54,4 +70,4 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 
 ## 第三方组件
 
-本项目使用 OpenPronounce 1.1.0 和英式评分补丁、Piper 语音、NAudio、英式词典、llama.cpp 和 Qwen2.5。内置 3B 权重采用 Qwen Research License，包含非商用条款。组件署名与许可见[许可证目录](source/licenses)，模型来源和校验值见[模型清单](source/models.json)。
+本地练习使用 OpenPronounce 1.1.0 和英式评分补丁、Piper 语音、NAudio 及英式词典。可选的 Qwen 3B 教练使用 llama.cpp，3B 权重采用 Qwen Research License，包含非商用条款。组件署名与许可见[许可证目录](source/licenses)，模型来源和校验值见[模型清单](source/models.json)。

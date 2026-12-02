@@ -362,7 +362,9 @@
   <data name="CoachDraft" xml:space="preserve"><value>Your draft</value></data>
   <data name="CoachDraftPreview" xml:space="preserve"><value>Draft with selected changes</value></data>
   <data name="CoachDestination" xml:space="preserve"><value>{0} · {1} · {2}</value></data>
-  <data name="CoachUnconfigured" xml:space="preserve"><value>No model selected</value></data>
+  <data name="CoachUnconfigured" xml:space="preserve"><value>AI coach off</value></data>
+  <data name="CoachKeepOff" xml:space="preserve"><value>Save</value></data>
+  <data name="CoachOffHint" xml:space="preserve"><value>You can transcribe and score recordings offline with the speech models. For AI explanations, choose a local model or a cloud service and save your selection.</value></data>
   <data name="CoachSetupFirst" xml:space="preserve"><value>Choose a model in the top bar to request AI help.</value></data>
   <data name="CoachDraftScope" xml:space="preserve"><value>The model will receive the draft shown above.</value></data>
   <data name="CoachChecking" xml:space="preserve"><value>Checking the draft for grammar, spelling and punctuation…</value></data>

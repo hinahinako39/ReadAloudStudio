@@ -1,15 +1,25 @@
-param([ValidateSet('phones','asr','voices','coach','coach-legacy','all')][string]$Group = 'all')
+param([ValidateSet('core','phones','asr','voices','coach','coach-legacy','all')][string]$Group = 'core')
 $ErrorActionPreference = 'Stop'
 $base = Join-Path (Split-Path $PSScriptRoot) 'engine/models/hub'
 $manifest = Get-Content -Raw (Join-Path $PSScriptRoot 'models.json') | ConvertFrom-Json
+$coreGroups = @('phones','asr','voices')
+$selectedGroups = switch ($Group) {
+    'core' { $coreGroups }
+    'all'  { $coreGroups + 'coach' }
+    default { $Group }
+}
 foreach ($m in $manifest) {
-    if ($Group -eq 'all' -and $m.group -eq 'coach-legacy') { continue }
-    if ($Group -ne 'all' -and $Group -ne $m.group) { continue }
+    if ($m.group -notin $selectedGroups) { continue }
     $cache = Join-Path $base ('models--' + $m.id.Replace('/','--'))
     $snapshot = Join-Path $cache ('snapshots/' + $m.revision)
     [void](New-Item -Type Directory -Path $snapshot -Force)
     foreach ($file in $m.files) {
         $dest = Join-Path $snapshot $file.name
+        # Windows PowerShell 5.1 needs an extended path for deep voice snapshots.
+        if ($env:OS -eq 'Windows_NT' -and ($dest.Length + 5) -ge 260) {
+            $dest = [IO.Path]::GetFullPath($dest)
+            $dest = if ($dest.StartsWith('\\')) { '\\?\UNC\' + $dest.Substring(2) } else { '\\?\' + $dest }
+        }
         [void](New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force)
         if (Test-Path -LiteralPath $dest) {
             $ok = (Get-Item -LiteralPath $dest).Length -eq $file.bytes
@@ -32,7 +42,7 @@ foreach ($m in $manifest) {
     }
 }
 
-if ($Group -in @('all','coach')) {
+if ('coach' -in $selectedGroups) {
     $runner = Join-Path (Split-Path $PSScriptRoot) 'runtime/llama'
     $archive = 'llama-b7700-bin-win-cpu-x64.zip'
     $hash = '33be28730fb2d6e16782870c6411b055b52fb4ffb025a28b52f0e74a0d714851'

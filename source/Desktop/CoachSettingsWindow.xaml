@@ -25,7 +25,7 @@
                 <ComboBox x:Name="ModelBox" IsEditable="True" IsTextSearchEnabled="False" AutomationProperties.Name="{DynamicResource Ui.CoachModel}"/>
               </DockPanel>
             </StackPanel>
-            <WrapPanel Margin="0,12,0,0">
+            <WrapPanel x:Name="ConnectionActions" Margin="0,12,0,0">
               <Button Content="{DynamicResource Ui.CoachTest}" Click="TestClick" ToolTip="{DynamicResource Ui.CoachTestHint}" Margin="0,0,7,3"/>
               <Button x:Name="ForgetButton" Content="{DynamicResource Ui.CoachForget}" Click="ForgetClick" Margin="0,0,0,3"/>
             </WrapPanel>

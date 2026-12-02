@@ -12,6 +12,20 @@ Stefn is a Windows app for reading English sentences and passages aloud. Speech 
 - **Today's practice list.** Home suggests sentences to revisit and picks an unread sample that gives you practice with your weaker sounds. The list keeps its order for the day and ticks off completed items. The daily goal starts at 20 sentences. Use **Adjust goal** to choose 5–100. Each reliably scored sentence counts, including a retake. Saved recordings awaiting review still count towards your recording total and practice streak.
 - **Progress.** Choose 7 days, 30 days or a year to see daily average scores and minutes recorded. The sound map covers 44 British English sounds. A sound needs at least 10 observations for a rating and counts as mastered at 85% accuracy. Select a sound to see what it was confused with and in which words. The recording history lets you reopen a reading, view a passage report or compare two takes of the same text.
 
+## Install or update on Windows
+
+Download the `Stefn-<version>-win-x64-update.zip` asset from [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest). It includes the desktop app, practice engine, dictionary, library and sample recordings. First-time setup downloads PyTorch and the speech models. Qwen is an optional download and starts disabled. Once the speech models are installed, transcription and scoring work offline without a language model or API key.
+
+**Existing installation.** Close Stefn and extract the contents over the folder containing `ReadAloudStudio.exe`. Reopen the app to use your existing runtime, models and practice history.
+
+**First installation.** On Windows x64, extract the entire ZIP to a writable folder. Open PowerShell in that folder and run the following command while connected to the internet.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Stefn.ps1
+```
+
+When you see `Setup complete`, open `ReadAloudStudio.exe`. Setup downloads several GB and defaults to CPU scoring. Append `-Cuda` for NVIDIA acceleration or `-WithCoach` to download Qwen, then explicitly select it in the app for local AI explanations. The options can be combined. Use the same CPU/CUDA option when retrying. Setup reuses installed dependencies and verified model files.
+
 ## Build and run from source
 
 You need Windows x64, Git, the .NET 10 SDK and a standalone 64-bit installation of CPython 3.11 with pip. Place the Python installation in `runtime\python` so that `runtime\python\python.exe` runs directly. Run these commands in PowerShell from the repository root.
@@ -44,7 +58,9 @@ After recording, choose **Analyse the sentence** beside the transcript. The mode
 
 Open **Word and sound evidence** and choose **Explain this sound pair** to explore one sound and its practice cue. Even when both texts match, the recording can contain a separate acoustic clue. AI explanations do not affect the scores.
 
-Open **Model** in the top bar. The built-in **Qwen2.5-3B-Instruct Q4_K_M** loads on demand on the CPU through llama.cpp and needs no API key. Existing installations with the older 1.5B model also remain supported. For a source installation, `.\source\Fetch-Models.ps1 -Group coach` downloads the 3B weights and runtime. [Official Qwen model card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
+The AI coach is off on a new installation. Once the speech models are installed, you can transcribe and score recordings offline without a language model or an API key. For AI explanations, open **Model** in the top bar, choose a local model or cloud service, and select **Use this model**. Updates retain your saved choice. To pause coaching and keep your connection settings, select **AI coach off** and save.
+
+To run the optional **Qwen2.5-3B-Instruct Q4_K_M** example on your CPU, run `.\source\Fetch-Models.ps1 -Group coach` to download its weights and llama.cpp, then select it in the app. Existing 1.5B installations remain supported. You can skip this download when using Ollama, LM Studio or a cloud service. [Official Qwen model card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
 
 - **OpenRouter** starts with `qwen/qwen3.6-plus`. Enter an OpenRouter key to use it, or select **Find models** for alternatives. [Model page](https://openrouter.ai/qwen/qwen3.6-plus)
 - **DeepSeek** starts with `deepseek-flash`. **Qwen Model Studio** starts with `qwen-plus` and uses the compatible address and region-specific key for your workspace. [DeepSeek API](https://api-docs.deepseek.com/api/create-chat-completion/) · [Model Studio endpoints](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
@@ -54,4 +70,4 @@ When a cloud model is selected, **Analyse the sentence** and **Explain this soun
 
 ## Third-party components
 
-Stefn uses OpenPronounce 1.1.0 with a British English scoring patch, British pronunciation dictionaries, Piper voices, NAudio, llama.cpp and Qwen2.5. The bundled 3B weights use the Qwen Research License, which includes a non-commercial-use condition. See the [third-party licences and credits](source/licenses) and the [model manifest](source/models.json).
+Local practice uses OpenPronounce 1.1.0 with a British English scoring patch, British pronunciation dictionaries, Piper voices and NAudio. The optional Qwen 3B coach uses llama.cpp. Its weights use the Qwen Research License, which includes a non-commercial-use condition. See the [third-party licences and credits](source/licenses) and the [model manifest](source/models.json).

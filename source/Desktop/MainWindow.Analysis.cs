@@ -26,7 +26,8 @@ public partial class MainWindow
         string name = provider == CoachProvider.BuiltIn ? Tr("LocalQwen") :
             provider == null ? Tr("CoachUnconfigured") : coachSettings.Profiles.GetValueOrDefault(provider.Id)?.Model ?? provider.Label;
         ModelLabel.Text = Tr("ModelMenu",name);
-        CoachSettingsButton.ToolTip = Tr("CoachSettings") + " · " + (provider?.Label ?? name) + " · " + name;
+        CoachSettingsButton.ToolTip = provider == null ? Tr("CoachOffHint") :
+            Tr("CoachSettings") + " · " + provider.Label + " · " + name;
     }
 
     private void CancelAnalysis()

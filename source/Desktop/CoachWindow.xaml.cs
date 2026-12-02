@@ -40,9 +40,10 @@ public partial class CoachWindow : Window
         Notice.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
         Notice.Visibility = Visibility.Visible;
         Notice.Text = Tr("CoachSetupFirst");
-        try { connection = CoachSettings.Read().Current(); }
+        var settings = CoachSettings.Read();
+        try { connection = settings.Current(); }
         catch (InvalidOperationException ex) { Notice.Text = ex.Message; }
-        Destination.Text = connection == null ? Tr("CoachUnconfigured") : connection.Provider == CoachProvider.BuiltIn ?
+        Destination.Text = connection == null ? settings.CurrentProvider?.Label ?? Tr("CoachUnconfigured") : connection.Provider == CoachProvider.BuiltIn ?
             connection.Provider.Label : Tr("CoachDestination", connection.Provider.Label, connection.Model, connection.ApiAddress.Authority);
         RunButton.Visibility = connection == null ? Visibility.Collapsed : Visibility.Visible;
         RunButton.Content = Heading.Text;

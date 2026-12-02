@@ -85,7 +85,7 @@ engine\models\hub 含识别、评测和英音示范的 Hugging Face 本地缓存
 录音期间，桌面端保留最近 4 秒的 16 kHz 单声道 PCM，同时写入完整 WAV。POST /follow 接收 reference、pcm（Base64）、offset（窗口起点秒数）、cursor 和 end（上次确认的词序号和语音终点）。窗口中的拼写和英式音素序列分别与原文做局部序列对齐，重用前半段的声音作上下文。远距离跳转需要多个词提供可区分的依据。手动定位会清除之前的音频窗口。停顿不推动光标。录音结束后的独立转写和评分从完整 WAV 重新计算。
 POST /transcript-evidence 接收本句 reference 和独立 transcript，默认返回逐词英式词典对照。传入 includeSentence=true 时还返回按原文顺序排列的完整差异片段、英式读音和可核对的词界变化。SentenceCoach 将两份整句文本和所有差异一起交给所选模型，由模型选择片段并作出推测。仅在可靠的英式评测中附带录音候选音。桌面端核对引用片段、依据与音标，保留可核对的回答，并标记未解释的差异。两份文本吻合时无需请求模型。缓存区分录音、分句、模型、接口、语言及依据。
 逐词入口由 ReadingCoach 和 SoundContrast 处理。模型根据已定位的一对音选择可比较的发音特征，解释目标音与候选音并给出练法。发音评分使用本地评测结果。
-内置解释模型为 Qwen2.5-3B-Instruct 四位量化 Q4_K_M，通过 llama.cpp b7700 在 CPU 上按需执行。source\Fetch-Models.ps1 -Group coach 校验并安装模型与 Windows x64 运行组件。coach-legacy 可单独安装旧 1.5B 后端。API 配置写入当前用户的 coach-settings.json，密钥由 Windows DPAPI 按提供方及地址加密。tests\test_reading_evidence.py 包含跳词、重复短语、拆词及独立转写差异的回归样例。
+Fetch-Models.ps1 默认安装 core 组，只包含 phones、asr 和 voices。离线转写和评分使用本机语音引擎。AI 教练仅在用户明确选择后启用。可选的 Qwen2.5-3B-Instruct Q4_K_M 通过 llama.cpp b7700 在 CPU 上按需执行。source\Fetch-Models.ps1 -Group coach 校验并安装该示例模型与 Windows x64 运行组件。coach-legacy 可单独安装旧 1.5B 后端。桌面端从 coach-settings.json 的 active 字段读取已选服务，关闭教练会保留 profiles。密钥由 Windows DPAPI 按提供方及地址加密。tests\test_reading_evidence.py 包含跳词、重复短语、拆词及独立转写差异的回归样例。
 
 连续段落
 录音和导入的上限均为 300 秒，reference 最长 6000 字符。engine\passages.py 先按标点和换行分句，超过 42 词的分句优先按从句切开。词转写模型每次分析 12 秒的核心音频，两侧各取最多 2 秒上下文。丢弃重叠边缘的预测后，整段连续解码出带时间的词，再用词级编辑距离将原文按次序定位到音频。每个定位区间复用单句音素评测，结果中的词和音素时间均相对于整段录音开头。明显缺少或无法可靠区分的分句保留为空区间。

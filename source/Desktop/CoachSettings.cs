@@ -8,7 +8,8 @@ namespace ReadAloudStudio;
 
 internal sealed record CoachProvider(string Id, string Name, string BaseUrl, bool RequiresKey = true)
 {
-    public static readonly CoachProvider BuiltIn = new("builtin", BuiltInCoach.Model, "", false);
+    public static readonly CoachProvider Off = new("off", "", "", false);
+    public static readonly CoachProvider BuiltIn = new("builtin", "Qwen", "", false);
     public static readonly CoachProvider[] All = [
         BuiltIn,
         new("ollama", "Ollama", "http://127.0.0.1:11434/v1", false),
@@ -21,11 +22,13 @@ internal sealed record CoachProvider(string Id, string Name, string BaseUrl, boo
         new("claude", "Anthropic Claude", "https://api.anthropic.com/v1"),
         new("custom", "", "", false)
     ];
-    public string Label => Id switch { "builtin" => Tr("CoachBuiltIn",BuiltInCoach.Model), "custom" => Tr("CoachCustom"), "qwen" => Tr("CoachQwen"), _ => Name };
+    public string Label => Id switch { "off" => Tr("CoachUnconfigured"),
+        "builtin" => Tr("CoachBuiltIn", BuiltInCoach.Available ? BuiltInCoach.Model : Name),
+        "custom" => Tr("CoachCustom"), "qwen" => Tr("CoachQwen"), _ => Name };
     public string SuggestedModel => Id switch {
         "openrouter" => "qwen/qwen3.6-plus", "deepseek" => "deepseek-flash", "qwen" => "qwen-plus", _ => ""
     };
-    public bool EditableAddress => BaseUrl.Length == 0 && this != BuiltIn;
+    public bool EditableAddress => BaseUrl.Length == 0 && this != BuiltIn && this != Off;
 
     public Uri Address(string? entered)
     {
@@ -59,8 +62,7 @@ internal sealed class CoachSettings
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new(); }
     }
 
-    public CoachProvider? CurrentProvider => CoachProvider.All.FirstOrDefault(p => p.Id == Active) ??
-        (BuiltInCoach.Available ? CoachProvider.BuiltIn : null);
+    public CoachProvider? CurrentProvider => CoachProvider.All.FirstOrDefault(p => p.Id == Active);
     private static byte[] Entropy(CoachProvider provider, Uri address) =>
         Encoding.UTF8.GetBytes("ReadAloudStudio\n" + provider.Id + "\n" + address.AbsoluteUri);
 
@@ -123,6 +125,8 @@ internal sealed class CoachSettings
         latest.Profiles.Remove(provider);
         Write(latest.Active == provider ? null : latest.Active, latest.Profiles);
     }
+
+    public void Disable() => Write(null, Read().Profiles);
 
     private void Write(string? active, Dictionary<string, CoachProfile> profiles)
     {
