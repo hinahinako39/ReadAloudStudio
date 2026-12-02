@@ -32,16 +32,31 @@ def british_ipa(word):
     return ipa
 
 
+def model_path(voice_id):
+    name = VOICES[voice_id]
+    for ref in (name, "main"):  # Older installations share one revision for both voices.
+        try:
+            revision = (_CACHE / "refs" / ref).read_text(encoding="utf-8").strip()
+        except FileNotFoundError:
+            continue
+        if not re.fullmatch(r"[a-fA-F0-9]{40}", revision):
+            continue
+        folder = _CACHE / "snapshots" / revision / "en" / "en_GB" / name / "medium"
+        model = folder / f"en_GB-{name}-medium.onnx"
+        if os.name == "nt" and len(str(model)) + len(".json") >= 260:
+            path = str(model.absolute())
+            model = Path("\\\\?\\UNC\\" + path[2:] if path.startswith("\\\\") else "\\\\?\\" + path)
+        if model.is_file() and Path(str(model) + ".json").is_file():
+            return model
+    return None
+
+
 @lru_cache(maxsize=len(VOICES))
 def _load(voice_id):
     from piper import PiperVoice
-    name = VOICES[voice_id]
-    revision = (_CACHE / "refs" / "main").read_text(encoding="utf-8").strip()
-    folder = _CACHE / "snapshots" / revision / "en" / "en_GB" / name / "medium"
-    model = folder / f"en_GB-{name}-medium.onnx"
-    if os.name == "nt" and len(str(model)) + len(".json") >= 260:
-        path = str(model.absolute())
-        model = Path("\\\\?\\UNC\\" + path[2:] if path.startswith("\\\\") else "\\\\?\\" + path)
+    model = model_path(voice_id)
+    if model is None:
+        raise FileNotFoundError("The selected British voice has not been downloaded.")
     return PiperVoice.load(model)
 
 

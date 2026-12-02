@@ -217,6 +217,11 @@
   <data name="TranscriptLine" xml:space="preserve"><value>转写：{0}</value></data>
   <data name="ExitConfirm" xml:space="preserve"><value>退出会中断正在进行的这次练习。确定退出吗？</value></data>
   <data name="VoiceCori" xml:space="preserve"><value>英音 · Cori 女声</value></data>
+  <data name="VoiceDownloadTitle" xml:space="preserve"><value>下载范读声音</value></data>
+  <data name="VoiceDownloadAsk" xml:space="preserve"><value>从 Hugging Face 下载「{0}」，供离线范读使用？转写和评分无需下载此声音。</value></data>
+  <data name="VoiceDownloadWait" xml:space="preserve"><value>正在下载「{0}」…</value></data>
+  <data name="VoiceDownloadBusy" xml:space="preserve"><value>另一款声音正在下载，请在完成后重试。</value></data>
+  <data name="VoiceDownloadFailed" xml:space="preserve"><value>声音下载失败。可以重新点播放，或运行 .\source\Fetch-Models.ps1 -Group {0}。</value></data>
   <data name="VoiceNorthern" xml:space="preserve"><value>英音 · 英格兰北部男声</value></data>
   <data name="VoiceUSMale" xml:space="preserve"><value>美音 · {0} 男声</value></data>
   <data name="VoiceUSFemale" xml:space="preserve"><value>美音 · {0} 女声</value></data>

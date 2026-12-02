@@ -1,19 +1,22 @@
-param([ValidateSet('core','phones','asr','voices','coach','coach-legacy','all')][string]$Group = 'core')
+param([ValidateSet('core','phones','asr','voices','cori','northern','coach','coach-legacy','all')][string]$Group = 'core')
 $ErrorActionPreference = 'Stop'
 $base = Join-Path (Split-Path $PSScriptRoot) 'engine/models/hub'
 $manifest = Get-Content -Raw (Join-Path $PSScriptRoot 'models.json') | ConvertFrom-Json
-$coreGroups = @('phones','asr','voices')
+$coreGroups = @('phones','asr')
+$voiceName = switch ($Group) { 'cori' { 'cori' }; 'northern' { 'northern_english_male' } }
 $selectedGroups = switch ($Group) {
     'core' { $coreGroups }
-    'all'  { $coreGroups + 'coach' }
+    'all'  { $coreGroups + @('voices','coach') }
+    'cori' { 'voices' }
+    'northern' { 'voices' }
     default { $Group }
 }
-foreach ($m in $manifest) {
-    if ($m.group -notin $selectedGroups) { continue }
+function Install-Model($m) {
     $cache = Join-Path $base ('models--' + $m.id.Replace('/','--'))
     $snapshot = Join-Path $cache ('snapshots/' + $m.revision)
     [void](New-Item -Type Directory -Path $snapshot -Force)
     foreach ($file in $m.files) {
+        if ($voiceName -and !$file.name.StartsWith("en/en_GB/$voiceName/medium/")) { continue }
         $dest = Join-Path $snapshot $file.name
         # Windows PowerShell 5.1 needs an extended path for deep voice snapshots.
         if ($env:OS -eq 'Windows_NT' -and ($dest.Length + 5) -ge 260) {
@@ -36,10 +39,29 @@ foreach ($m in $manifest) {
         Move-Item -Force -LiteralPath $part -Destination $dest
     }
     [void](New-Item -Type Directory -Force -Path (Join-Path $cache 'refs'))
-    [IO.File]::WriteAllText((Join-Path $cache 'refs/main'), $m.revision)
+    $mainRef = Join-Path $cache 'refs/main'
+    if ($m.group -eq 'voices') {
+        $names = if ($voiceName) { $voiceName } else { 'cori','northern_english_male' }
+        foreach ($name in $names) {
+            [IO.File]::WriteAllText((Join-Path $cache "refs/$name"), $m.revision)
+        }
+    }
+    if (!$voiceName -or !(Test-Path -LiteralPath $mainRef)) {
+        [IO.File]::WriteAllText($mainRef, $m.revision)
+    }
     if ($m.group -eq 'coach') {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'licenses/Notice.txt') -Destination $snapshot -Force
     }
+}
+
+foreach ($m in $manifest) {
+    if ($m.group -notin $selectedGroups) { continue }
+    if ($m.group -ne 'voices') { Install-Model $m; continue }
+    # Desktop requests and manual installers share the .part files and revision pointers.
+    $voiceCache = Join-Path $base ('models--' + $m.id.Replace('/','--'))
+    [void](New-Item -ItemType Directory -Force -Path $voiceCache)
+    $lock = [IO.File]::Open((Join-Path $voiceCache 'install.lock'), 'OpenOrCreate', 'Write', 'None')
+    try { Install-Model $m } finally { $lock.Dispose() }
 }
 
 if ('coach' -in $selectedGroups) {

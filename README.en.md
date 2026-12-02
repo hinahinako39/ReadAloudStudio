@@ -14,7 +14,7 @@ Stefn is a Windows app for reading English sentences and passages aloud. Speech 
 
 ## Install or update on Windows
 
-Download the `Stefn-<version>-win-x64-update.zip` asset from [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest). It includes the desktop app, practice engine, dictionary, library and sample recordings. First-time setup downloads PyTorch and the speech models. Qwen is an optional download and starts disabled. Once the speech models are installed, transcription and scoring work offline without a language model or API key.
+Download the `Stefn-<version>-win-x64-update.zip` asset from [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest). It includes the desktop app, practice engine, dictionary and text library. First-time setup downloads PyTorch and the two speech models for transcription and pronunciation scoring. Qwen is an optional download and starts disabled. Once the speech models are installed, transcription and scoring work offline without a language model or API key.
 
 **Existing installation.** Close Stefn and extract the contents over the folder containing `ReadAloudStudio.exe`. Reopen the app to use your existing runtime, models and practice history.
 
@@ -38,13 +38,15 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 .\ReadAloudStudio.exe
 ```
 
-Apply the British English scoring patch once to a fresh installation of OpenPronounce 1.1.0. The model download script fetches pinned versions of the speech recognition, pronunciation assessment and British voice models. It checks the model weights and stores them in `engine/models`. After setup, you can practise offline. The app uses an NVIDIA GPU when available and can also run on the CPU.
+Apply the British English scoring patch once to a fresh installation of OpenPronounce 1.1.0. The model download script fetches pinned versions of the speech recognition and pronunciation assessment models. It checks the model weights and stores them in `engine/models`. After setup, you can practise offline. The app uses an NVIDIA GPU when available and can also run on the CPU.
 
-## Try a sample recording
+## Score your own WAV recording
 
-1. In **Read Aloud**, choose **Change text**, select **After the rain (3 sentences)**, then click **Use this text**.
-2. On the recording desk below the text, choose **More** → **Import my recording** and open [after-the-rain.wav](samples/after-the-rain.wav) to score the sample.
+1. In **Read Aloud**, choose **Change text**, select or enter the text you recorded, then click **Use this text**.
+2. On the recording desk below the text, choose **More** → **Import my recording** and open your own WAV file to see its independent transcript and scores.
 3. To use the same WAV as a model reading, choose **Import model WAV** from the same menu. Select a word, then choose **Hear in context** to hear it with its neighbours.
+
+To hear Cori or the Northern English voice, choose it and start playback. Confirm the first download for that voice. Installed voices remain available offline. For manual installation, run `.\source\Fetch-Models.ps1 -Group cori` or `.\source\Fetch-Models.ps1 -Group northern`.
 
 By default, your recordings, imported model readings and practice history are stored in `%LOCALAPPDATA%\ReadAloudStudio`. More detail is available in the Chinese-language [user guide](使用说明.txt) and [developer notes on the engine API and scoring](source/开发说明.txt).
 

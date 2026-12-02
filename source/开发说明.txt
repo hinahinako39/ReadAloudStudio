@@ -75,7 +75,7 @@ POST /prepare 的 words 每项含 role（content / function）、weak、stressIp
 
 Python 和模型
 runtime\python 是应用自带的 Python 3.11 环境。从应用目录运行 runtime\python\python.exe -I -B -m pip check 可以核对依赖，source\runtime-lock.txt 记录实际安装版本。PyTorch 2.8.0+cu128 来自官方 Windows CUDA 12.8 wheel。运行时会探测 CUDA 并在显卡上执行一次运算，随后将词识别模型、音素模型和投影层放在选定设备上。音频处理、对齐和统计评分使用 CPU。可将 READALOUD_DEVICE 设置为 cpu 后启动应用以强制使用 CPU，auto 为默认值。
-engine\models\hub 含识别、评测和英音示范的 Hugging Face 本地缓存。source\models.json 记录模型提交、文件大小和权重 SHA-256。需要检查或补回文件时，运行 source\Fetch-Models.ps1。可用 -Group voices 单独修复示范模型。日常运行时开启 HF_HUB_OFFLINE 和 TRANSFORMERS_OFFLINE。
+engine\models\hub 含识别、评测和英音示范的 Hugging Face 本地缓存。source\models.json 记录模型提交、文件大小和权重 SHA-256。需要检查或补回文件时，运行 source\Fetch-Models.ps1。可用 -Group cori 或 -Group northern 单独安装对应范读及模型卡，-Group voices 安装两款；旧版共享 refs/main 的安装仍可读取。日常运行时开启 HF_HUB_OFFLINE 和 TRANSFORMERS_OFFLINE。
 
 本地接口
 桌面端用随机会话令牌启动 engine\service.py --data <数据目录>，将令牌放在子进程环境变量 READALOUD_SESSION_TOKEN。服务在 127.0.0.1 自动选端口，首行标准输出返回含 port 的 JSON。客户端保留子进程的标准输入管道，管道关闭时服务退出。启动和请求的完整示例在 Desktop\EngineClient.cs。
@@ -85,7 +85,7 @@ engine\models\hub 含识别、评测和英音示范的 Hugging Face 本地缓存
 录音期间，桌面端保留最近 4 秒的 16 kHz 单声道 PCM，同时写入完整 WAV。POST /follow 接收 reference、pcm（Base64）、offset（窗口起点秒数）、cursor 和 end（上次确认的词序号和语音终点）。窗口中的拼写和英式音素序列分别与原文做局部序列对齐，重用前半段的声音作上下文。远距离跳转需要多个词提供可区分的依据。手动定位会清除之前的音频窗口。停顿不推动光标。录音结束后的独立转写和评分从完整 WAV 重新计算。
 POST /transcript-evidence 接收本句 reference 和独立 transcript，默认返回逐词英式词典对照。传入 includeSentence=true 时还返回按原文顺序排列的完整差异片段、英式读音和可核对的词界变化。SentenceCoach 将两份整句文本和所有差异一起交给所选模型，由模型选择片段并作出推测。仅在可靠的英式评测中附带录音候选音。桌面端核对引用片段、依据与音标，保留可核对的回答，并标记未解释的差异。两份文本吻合时无需请求模型。缓存区分录音、分句、模型、接口、语言及依据。
 逐词入口由 ReadingCoach 和 SoundContrast 处理。模型根据已定位的一对音选择可比较的发音特征，解释目标音与候选音并给出练法。发音评分使用本地评测结果。
-Fetch-Models.ps1 默认安装 core 组，只包含 phones、asr 和 voices。离线转写和评分使用本机语音引擎。AI 教练仅在用户明确选择后启用。可选的 Qwen2.5-3B-Instruct Q4_K_M 通过 llama.cpp b7700 在 CPU 上按需执行。source\Fetch-Models.ps1 -Group coach 校验并安装该示例模型与 Windows x64 运行组件。coach-legacy 可单独安装旧 1.5B 后端。桌面端从 coach-settings.json 的 active 字段读取已选服务，关闭教练会保留 profiles。密钥由 Windows DPAPI 按提供方及地址加密。tests\test_reading_evidence.py 包含跳词、重复短语、拆词及独立转写差异的回归样例。
+Fetch-Models.ps1 默认安装 core 组，只包含 phones 和 asr。离线转写和评分使用本机语音引擎。AI 教练仅在用户明确选择后启用。可选的 Qwen2.5-3B-Instruct Q4_K_M 通过 llama.cpp b7700 在 CPU 上按需执行。source\Fetch-Models.ps1 -Group coach 校验并安装该示例模型与 Windows x64 运行组件。coach-legacy 可单独安装旧 1.5B 后端。桌面端从 coach-settings.json 的 active 字段读取已选服务，关闭教练会保留 profiles。密钥由 Windows DPAPI 按提供方及地址加密。tests\test_reading_evidence.py 包含跳词、重复短语、拆词及独立转写差异的回归样例。
 
 连续段落
 录音和导入的上限均为 300 秒，reference 最长 6000 字符。engine\passages.py 先按标点和换行分句，超过 42 词的分句优先按从句切开。词转写模型每次分析 12 秒的核心音频，两侧各取最多 2 秒上下文。丢弃重叠边缘的预测后，整段连续解码出带时间的词，再用词级编辑距离将原文按次序定位到音频。每个定位区间复用单句音素评测，结果中的词和音素时间均相对于整段录音开头。明显缺少或无法可靠区分的分句保留为空区间。
@@ -176,7 +176,7 @@ MainWindow.SentencePractice.cs 管理原段、重练和历史切换。MainWindow
 
 文本库
 
-作者清单位于 engine/data/library.json。顶层 version 为整数 1，texts 是有序数组。应用每次读取清单时校验各段，在 engine.log 记录有误条目的序号、id 与原因，继续提供其余条目和用户文本。作者可在版本之间增删文章；已发布的 id 应保持稳定。当前前六段沿用旧示例的原文和 samples/ 录音，其后为本次提供的 24 段正文。
+作者清单位于 engine/data/library.json。顶层 version 为整数 1，texts 是有序数组。应用每次读取清单时校验各段，在 engine.log 记录有误条目的序号、id 与原因，继续提供其余条目和用户文本。作者可在版本之间增删文章；已发布的 id 应保持稳定。30 段原文保留原 id，默认清单的 sample 均为 null。用户导入的范读仍按原文匹配。
 
 每段的八个字段
   id           唯一标识，允许小写英文字母、数字和连字符。

@@ -9,7 +9,7 @@
       },
       "category": "daily",
       "level": 1,
-      "sample": "worth-it.wav",
+      "sample": null,
       "focus": [],
       "source": null,
       "text": "I think it’s worth it."
@@ -22,7 +22,7 @@
       },
       "category": "daily",
       "level": 1,
-      "sample": "message.wav",
+      "sample": null,
       "focus": [],
       "source": null,
       "text": "Please leave a message after the tone."
@@ -35,7 +35,7 @@
       },
       "category": "daily",
       "level": 1,
-      "sample": "tickets.wav",
+      "sample": null,
       "focus": [],
       "source": null,
       "text": "She bought three tickets for the show."
@@ -48,7 +48,7 @@
       },
       "category": "daily",
       "level": 1,
-      "sample": "station.wav",
+      "sample": null,
       "focus": [],
       "source": null,
       "text": "We can meet at the station."
@@ -61,7 +61,7 @@
       },
       "category": "daily",
       "level": 1,
-      "sample": "tea.wav",
+      "sample": null,
       "focus": [],
       "source": null,
       "text": "Would you like a cup of tea?"
@@ -74,7 +74,7 @@
       },
       "category": "story",
       "level": 1,
-      "sample": "after-the-rain.wav",
+      "sample": null,
       "focus": [],
       "source": null,
       "text": "The rain stopped just before lunch. I put on my jacket and walked to the park. By the time I got there, the sun was shining."

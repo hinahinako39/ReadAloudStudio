@@ -13,7 +13,7 @@ FILES = (
     "source/Fetch-Models.ps1", "source/install_runtime.py", "source/models.json",
     "source/requirements.txt", "source/runtime-lock.txt", "source/OpenPronounce-en-GB.patch",
 )
-GROUPS = ("engine/*.py", "engine/data/*.json", "engine/lexicons/*", "samples/*.wav", "source/licenses/*.txt")
+GROUPS = ("engine/*.py", "engine/data/*.json", "engine/lexicons/*", "source/licenses/*.txt")
 
 
 def build(output):

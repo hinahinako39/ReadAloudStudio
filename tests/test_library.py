@@ -24,9 +24,10 @@ class LibraryTests(unittest.TestCase):
         self.lib = self.store.library
 
     def test_author_catalog(self):
-        rows, errors = library.read_catalog()
+        rows, errors = library.read_catalog(samples=self.root / "no-bundled-audio")
         self.assertEqual(errors, [])
         self.assertTrue(rows)
+        self.assertTrue(all(row["sample"] is None for row in rows))
         for row in rows:
             with self.subTest(row=row["id"]):
                 self.assertTrue(split_reference(row["text"]))

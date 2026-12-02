@@ -217,6 +217,11 @@
   <data name="TranscriptLine" xml:space="preserve"><value>Transcript · {0}</value></data>
   <data name="ExitConfirm" xml:space="preserve"><value>Closing the app will interrupt this practice session. Do you want to exit?</value></data>
   <data name="VoiceCori" xml:space="preserve"><value>UK · Cori (female)</value></data>
+  <data name="VoiceDownloadTitle" xml:space="preserve"><value>Download example voice</value></data>
+  <data name="VoiceDownloadAsk" xml:space="preserve"><value>Download {0} from Hugging Face for offline playback? Transcription and scoring already work without it.</value></data>
+  <data name="VoiceDownloadWait" xml:space="preserve"><value>Downloading {0}…</value></data>
+  <data name="VoiceDownloadBusy" xml:space="preserve"><value>Another voice is downloading. Try again when it finishes.</value></data>
+  <data name="VoiceDownloadFailed" xml:space="preserve"><value>The voice download failed. Retry playback, or run .\source\Fetch-Models.ps1 -Group {0}.</value></data>
   <data name="VoiceNorthern" xml:space="preserve"><value>UK · Northern England (male)</value></data>
   <data name="VoiceUSMale" xml:space="preserve"><value>US · {0} (male)</value></data>
   <data name="VoiceUSFemale" xml:space="preserve"><value>US · {0} (female)</value></data>

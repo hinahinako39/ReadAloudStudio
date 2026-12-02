@@ -873,7 +873,7 @@ public partial class MainWindow : Window
     private async void ImportClick(object s, RoutedEventArgs e) => await Safely(async () => {
         if (phase!=Phase.Idle) return;
         var pick=new OpenFileDialog {Title=Tr("ImportTitle"), Filter=Tr("WavFiles")+"|*.wav", CheckFileExists=true,
-            InitialDirectory=Directory.Exists(prefs.ImportDirectory) ? prefs.ImportDirectory : System.IO.Path.Combine(StorePaths.Base,"samples")};
+            InitialDirectory=Directory.Exists(prefs.ImportDirectory) ? prefs.ImportDirectory : Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)};
         if (pick.ShowDialog(this)!=true) return;
         await ImportLearnerFile(pick.FileName);
     });
@@ -979,6 +979,7 @@ public partial class MainWindow : Window
         StopAudio();
         int revision=playbackRevision+1;
         var voice=SelectedVoice;
+        if (!await EnsureDemoVoice(voice, revision-1)) return;
         bool Current() => !closing && phase==Phase.Idle && revision==playbackRevision;
         await PlaySound(() => voice.Label+" · "+description(), async () => {
             for (int i=0; i<phrases.Length && Current(); i++)

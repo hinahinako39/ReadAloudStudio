@@ -16,7 +16,7 @@ GROUPS = ("phones", "asr", "voices", "coach", "coach-legacy")
 
 @unittest.skipUnless(POWERSHELL, "PowerShell is required to test the model installer")
 class ModelInstallTests(unittest.TestCase):
-    def check_groups(self, expected, group=None):
+    def check_groups(self, expected, group=None, expected_voices=()):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source"
@@ -28,12 +28,18 @@ class ModelInstallTests(unittest.TestCase):
                  "files": [{"name": "fixture", "bytes": 1, "sha256": digest}]}
                 for group in GROUPS
             ]
+            voices = next(m for m in manifest if m["group"] == "voices")
+            voices["files"] = [
+                {"name": f"en/en_GB/{name}/medium/{file}", "bytes": 1, "sha256": digest}
+                for name in ("cori", "northern_english_male")
+                for file in ("voice.onnx", "voice.onnx.json", "MODEL_CARD")
+            ]
             (source / "models.json").write_text(json.dumps(manifest), encoding="ascii")
             # Redirect every download to a one-byte fixture. Unexpected runner requests fail.
             script = """
 $ErrorActionPreference = 'Stop'
 function curl.exe {
-    if ($args[-1] -notlike 'https://huggingface.co/test/*/resolve/abc/fixture') {
+    if ($args[-1] -notlike 'https://huggingface.co/test/*/resolve/abc/*') {
         throw 'Unexpected download'
     }
     $dest = $args[[array]::IndexOf($args, '--output') + 1]
@@ -54,9 +60,19 @@ function curl.exe {
             hub = root / "engine/models/hub"
             self.assertEqual({p.name for p in hub.iterdir()}, {"models--test--" + g for g in expected})
             self.assertFalse((root / "runtime/llama").exists())
+            voice_root = hub / "models--test--voices/snapshots/abc/en/en_GB"
+            self.assertEqual({p.name for p in voice_root.glob("*")}, set(expected_voices))
+            for name in expected_voices:
+                self.assertEqual(len(list((voice_root / name / "medium").iterdir())), 3)
 
     def test_default_downloads_only_speech_models(self):
-        self.check_groups({"asr", "phones", "voices"})
+        self.check_groups({"asr", "phones"})
+
+    def test_voices_are_individually_installable(self):
+        for group, voices in (("cori", ["cori"]), ("northern", ["northern_english_male"]),
+                              ("voices", ["cori", "northern_english_male"])):
+            with self.subTest(group=group):
+                self.check_groups({"voices"}, group, voices)
 
     def test_legacy_coach_remains_an_explicit_separate_download(self):
         self.check_groups({"coach-legacy"}, group="coach-legacy")

@@ -675,6 +675,8 @@ class Handler(BaseHTTPRequestHandler):
             if target.path == "/health":
                 self.send_json(200, {"engine": ENGINE, "offline": True, "device": inference().device})
                 self.server.store.warm_reader()
+            elif target.path == "/demo/voices":
+                self.send_json(200, [v for v in demo_voices.VOICES if demo_voices.model_path(v) is not None])
             elif target.path == "/history":
                 self.send_json(200, self.server.store.history())
             elif target.path == "/library":

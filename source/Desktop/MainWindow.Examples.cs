@@ -1,4 +1,5 @@
 using System.IO;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
@@ -135,6 +136,61 @@ public partial class MainWindow
     private readonly Dictionary<(string Voice,string Text),SentenceAudio> sampleCache=[];
     private readonly Queue<(string Voice,string Text)> sampleOrder=[];
 
+    private Task? voiceDownload;
+    private string? downloadingVoice;
+
+    private async Task<bool> EnsureDemoVoice(DemoVoice voice, int revision)
+    {
+        bool Current() => !closing && phase == Phase.Idle && playbackRevision == revision;
+        if (!voice.British) return Current();
+        var installed = await engine.InstalledVoices();
+        if (!Current()) return false;
+        if (installed.Contains(voice.Id)) return true;
+
+        if (voiceDownload is { } pending)
+        {
+            if (downloadingVoice != voice.Id)
+            {
+                Message(() => Tr("VoiceDownloadBusy"));
+                return false;
+            }
+            await pending;
+            return Current();
+        }
+        if (MessageBox.Show(this, Tr("VoiceDownloadAsk", voice.Label), Tr("VoiceDownloadTitle"),
+            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+            return false;
+
+        downloadingVoice = voice.Id;
+        Message(() => Tr("VoiceDownloadWait", voice.Label));
+        try
+        {
+            voiceDownload = DownloadVoice(voice);
+            await voiceDownload;
+            return Current();
+        }
+        finally { voiceDownload = null; downloadingVoice = null; }
+    }
+
+    private static async Task DownloadVoice(DemoVoice voice)
+    {
+        string group = voice.Id switch { "gb-cori" => "cori", "gb-northern" => "northern", _ => throw new ArgumentOutOfRangeException(nameof(voice)) };
+        var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"))
+        {
+            WorkingDirectory = StorePaths.Base, UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardError = true
+        };
+        info.Environment.Remove("PSModulePath");
+        foreach (string arg in new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
+            Path.Combine(StorePaths.Base, "source", "Fetch-Models.ps1"), "-Group", group })
+            info.ArgumentList.Add(arg);
+        using var process = Process.Start(info) ?? throw new IOException(Tr("VoiceDownloadFailed", group));
+        var error = process.StandardError.ReadToEndAsync();
+        await process.WaitForExitAsync();
+        string detail = (await error).Trim();
+        if (process.ExitCode != 0) throw new IOException(Tr("VoiceDownloadFailed", group) + Environment.NewLine + detail);
+    }
+
     private SentenceAudio SentenceSample(DemoVoice voice,string phrase)
     {
         var key=(voice.Id,phrase);
@@ -177,6 +233,7 @@ public partial class MainWindow
         int local=WordInSentence;
         StopAudio();
         int revision=playbackRevision+1;
+        if (!await EnsureDemoVoice(voice, revision-1)) return;
         bool Current() => !closing && phase==Phase.Idle && playbackRevision==revision;
         await PlaySound(() => Tr("ContextExcerpt",text),async () => {
             try

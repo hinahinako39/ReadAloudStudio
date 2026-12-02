@@ -88,6 +88,7 @@ public partial class MainWindow
         var voice = DrillsPage.DrillVoice.SelectedItem as DemoVoice ?? DemoVoice.Default;
         StopAudio();
         int version = playbackRevision + 1;
+        if (!await EnsureDemoVoice(voice, version-1)) return false;
         bool Current() => version == playbackRevision && page == StudioPage.Drills && phase == Phase.Idle && !closing;
         await PlaySound(() => Tr("DrillModelAudio"), async () =>
         {

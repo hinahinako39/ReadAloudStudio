@@ -14,7 +14,7 @@ Stefn 是一款 Windows 英语跟读工具，支持单句和整段朗读，提�
 
 ## 安装或更新 Windows 版
 
-从 [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest) 下载 `Stefn-版本号-win-x64-update.zip`，选择 Assets 中的更新包。包内有桌面程序、英语练习引擎、词典、文本库和范读音频。首次安装会下载 PyTorch 和语音模型。默认不下载、不启用 Qwen；语音模型装好后，不用大语言模型或 API 密钥即可离线转写和打分。
+从 [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest) 下载 `Stefn-版本号-win-x64-update.zip`，选择 Assets 中的更新包。包内有桌面程序、英语练习引擎、词典和文本库。首次安装会下载 PyTorch、独立转写和音素评分模型。默认不下载、不启用 Qwen；语音模型装好后，不用大语言模型或 API 密钥即可离线转写和打分。
 
 **已有 Stefn**：关闭程序，把 ZIP 的内容解压覆盖到原安装目录（能看到 `ReadAloudStudio.exe` 的那一层），再启动程序。原有运行环境、模型和本地练习记录会保留。
 
@@ -38,13 +38,15 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 .\ReadAloudStudio.exe
 ```
 
-英式评分补丁适用于全新安装的 OpenPronounce 1.1.0，只需应用一次。模型脚本按固定版本下载识别、评分和英音示范模型，校验权重后写入 `engine/models`。准备完成后可以离线练习。默认探测 NVIDIA GPU，也支持 CPU。
+英式评分补丁适用于全新安装的 OpenPronounce 1.1.0，只需应用一次。模型脚本按固定版本下载识别和评分模型，校验权重后写入 `engine/models`。准备完成后可以离线练习。默认探测 NVIDIA GPU，也支持 CPU。
 
-## 试一段录音
+## 给自己的 WAV 录音评分
 
-1. 打开「跟读」→「换句 / 换段」，选择「雨后的公园（3 句）」，点「使用这段文本」。
-2. 在纸面下方的录音台打开「更多」→「导入练习录音」，选择 [after-the-rain.wav](samples/after-the-rain.wav) 进行评分。
+1. 打开「跟读」→「换句 / 换段」，选择或输入与录音对应的原文，点「使用这段文本」。
+2. 在纸面下方的录音台打开「更多」→「导入练习录音」，打开自己的 WAV 文件，即可查看独立转写和评分。
 3. 想用它做范读时，从同一菜单选「导入自己的范读」。随后选中原文中的一个词，点「听句中读法」，就能听到它和相邻词怎样连起来。
+
+英音范读按声音下载。首次播放 Cori 或英格兰北部男声时，点「是」下载所选声音；已安装的声音可直接离线播放。也可分别运行 `.\source\Fetch-Models.ps1 -Group cori` 或 `-Group northern` 的对应命令。
 
 个人录音、范读和练习历史默认保存在 `%LOCALAPPDATA%\ReadAloudStudio`。完整操作见[使用说明](使用说明.txt)，引擎接口和评分实现见[开发说明](source/开发说明.txt)。
 

@@ -86,6 +86,7 @@ internal sealed class EngineClient : IDisposable
         }
     }
     public Task<EngineHealth> Health() => Read<EngineHealth>("health");
+    public Task<string[]> InstalledVoices() => Read<string[]>("demo/voices");
     public Task<DrillSummary> DrillSummary() => Read<DrillSummary>("drill/summary");
     public Task<WordbookSnapshot> GetWordbook() => Read<WordbookSnapshot>("wordbook");
     public Task<List<LibraryText>> Library() => Read<List<LibraryText>>("library");
