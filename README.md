@@ -1,6 +1,6 @@
 # Stefn
 
-**[Download for Windows x64 (ZIP · v1.0.0-r2)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.0.0-r2/Stefn-1.0.0-win-x64-update.zip)** · [Install or update](#install-or-update-on-windows) · [Latest release](https://github.com/hinahinako39/ReadAloudStudio/releases/latest)
+**[Download for Windows x64 (ZIP · v1.0.0-r2)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.0.0-r2/Stefn-1.0.0-win-x64-update.zip?sha=a07321ec)** · [Install or update](#install-or-update-on-windows) · [Latest release](https://github.com/hinahinako39/ReadAloudStudio/releases/latest)
 
 [简体中文](README.zh-CN.md) · **English**
 
