@@ -1,14 +1,14 @@
 # Stefn
 
-**[下载 Windows x64 版（ZIP · v1.0.0-r2）](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.0.0-r2/Stefn-1.0.0-win-x64-update.zip?sha=a07321ec)** · [首次安装与更新](#安装或更新-windows-版) · [最新发布](https://github.com/hinahinako39/ReadAloudStudio/releases/latest)
+**[下载 Windows x64 版（ZIP · v1.1.0）](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip)** · [SHA-256 校验文件](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip.sha256) · [首次安装与更新](#安装或更新-windows-版) · [更新说明](https://github.com/hinahinako39/ReadAloudStudio/releases/tag/v1.1.0)
 
 **简体中文** · [English](README.md)
 
 **读一段英语，看看哪一句值得再练。** Stefn 在 Windows 上逐句转写、逐词批改。首次联网装好语音模型后，就能离线跟读和打分，无需大语言模型或 API 密钥。
 
-![真实跟读批改：第二句中的 think 被标出，右侧显示音素反馈，麦克风下方可选择「只重练这一句」](docs/images/feedback-zh-CN.png)
+![一次真实的整段批改，第二句选中了 think，右侧显示词首发音反馈，纸面和分数卡都能打开本段报告](docs/images/feedback-zh-CN.png)
 
-这次录音里，转写认出了 *think*，发音反馈提示它开头的 /θ/ 可能更接近 /s/。点这个词可以回听自己的读法，再点「只重练这一句」，从第二句重新开始。
+这次录音里，独立转写认出了 *think*，发音反馈提示词首的 /θ/ 听起来更接近 /s/。点这个词可以回听录音、对照单词示范，也可以点「只重练这一句」再练第二句。
 
 ## 从首页开始
 
@@ -50,7 +50,7 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 
 1. 打开「跟读」→「换句 / 换段」，选择或输入与录音对应的原文，点「使用这段文本」。
 2. 在纸面下方的录音台打开「更多」→「导入练习录音」，打开自己的 WAV 文件，即可查看独立转写和评分。
-3. 想用它做范读时，从同一菜单选「导入自己的范读」。随后选中原文中的一个词，点「听句中读法」，就能听到它和相邻词怎样连起来。
+3. 想用它做范读时，选「导入自己的范读」。「听句中读法」播放这个词和相邻词，片段无法可靠定位时播放整句。「听单词独立发音」会用上次选定的内置声音读出完整单词。
 
 英音范读按声音下载。首次播放 Cori 或英格兰北部男声时，点「是」下载所选声音；已安装的声音可直接离线播放。也可分别运行 `.\source\Fetch-Models.ps1 -Group cori` 或 `-Group northern` 的对应命令。
 
@@ -60,7 +60,11 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 
 跟读页把整段排成带行号的课文。朗读时，黄色高亮随当前词移动，读到下一句时纸面纵向跟随。程序用最近几秒的声音和原文定位，停顿时保持当前位置，跳词后可根据后续读出的词重新定位。录完后，程序从音频独立生成转写并评分。
 
-点行号可以跳句，点标记词可以回听。红色波浪线表示发音可能有偏差，删除线表示可能漏读，页边问号表示该句评分待核对。评测完含两句及以上的整段后，点纸面页脚的「本段报告」可逐句回听、重练低分句。若之前可靠地评过同一段，还能对照上次的分数。
+点行号可以跳句，点标记词可以回听。红色波浪线标出值得核对的发音，删除线表示可能漏读，页边问号表示该句评分待核对。较不确定的音素差异可以在单词详情中回听。可能改变词义的读法，例如把 *think* 的词首读得像 *sink*，即使转写认出了原词，也可能标红。
+
+练习两句及以上的整段时，纸面页脚显示已有几句获得可靠评分。全部评完并得到整段分数后，点黄色横幅里的「查看本段报告 →」，或分数卡里的「本段报告」，即可逐句回听、重练低分句。之前可靠地评过同一段时，还能对照两次的分数。
+
+分数卡会汇总本段标记了几个词，以及最常需要复习的音。展开「评分说明」可查看停顿、时长和处理设备。整句转写与分析在录音台下方。需要关闭动效时，在顶栏「模型」的设置中打开「减少动画」即可。Stefn 也会遵循 Windows 的动画设置。
 
 录完后，在本句转写旁点 **「分析整句」**。模型同时看到完整原文与独立转写，可以把几个词放在一起，推测识别器为什么写成了另一种说法。例如 `an ice cream` 被写成 `a nice cream`，两边连起来可以同音，识别器可能把 `an` 词尾的 /n/ 划到了 `nice` 的开头。每条推测都附上对应片段和本地依据。未能解释的差异会单独列出。转写吻合时，界面会说明单凭文字无法指出具体的发音错误。
 

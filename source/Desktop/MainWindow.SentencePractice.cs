@@ -119,22 +119,30 @@ public partial class MainWindow
 
     private void RenderRetake()
     {
+        BaselinePauses.Visibility = Visibility.Collapsed;
         if (sentenceSession is not { } session) return;
         string Detail(Attempt take,ReadingSection? section,Word? focus)
         {
             if (!(section?.Reliable ?? take.Reliable)) return Tr("RetakeUnscored");
-            var words=section==null ? take.Words : take.Words.Where(w=>section.Contains(w.Index)).ToList();
-            string pauses=PauseDescription(take,null,words);
             var lines=new List<string> { Tr("RetakeTotal",ScoreText.First,take.AccentLabel) };
             if (focus!=null)
             {
                 string finding=focus.Candidate is { } phone ? Tr("RetakeWordFinding",phone.Expected,phone.Heard) : Describe(take,focus);
                 lines.Add(focus.Text+" · "+finding);
             }
-            if (pauses.Length>0) lines.Add(pauses);
             return string.Join(Environment.NewLine,lines);
         }
         var parent=session.Parent;
+        if (parent != null && session.Section.Reliable)
+        {
+            var words = parent.Words.Where(w => session.Section.Contains(w.Index)).ToList();
+            string pauses = PauseDescription(parent,session.Section,words);
+            if (pauses.Length > 0)
+            {
+                BaselinePauses.Text = Tr("OriginalTakeLabel") + " · " + pauses;
+                BaselinePauses.Visibility = Visibility.Visible;
+            }
+        }
         ScoreText.Render(BaselineDetail, parent==null ? Tr("OriginalNotRecorded") :
             Detail(parent,session.Section,word<0 ? null : parent.Words.ElementAtOrDefault(session.Section.FirstWord+word)),
             ScoreText.Value(session.Section.Scores));

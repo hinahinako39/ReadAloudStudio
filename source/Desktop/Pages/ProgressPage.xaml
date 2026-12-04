@@ -1,6 +1,7 @@
 <UserControl x:Class="ReadAloudStudio.Pages.ProgressPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:ReadAloudStudio"
     xmlns:pages="clr-namespace:ReadAloudStudio.Pages"
     SizeChanged="PageSizeChanged">
   <UserControl.Resources>
@@ -69,7 +70,8 @@
                          Foreground="{DynamicResource Feedback.Good}" AutomationProperties.Name="{Binding ScoreLabel}"/>
             </Grid>
           </Grid>
-          <Button x:Name="ReportButton" Grid.Column="2" Content="{DynamicResource Ui.ReportShort}" AutomationProperties.Name="{Binding ReportName}"
+          <Button x:Name="ReportButton" Grid.Column="2" local:LucideIcon.Data="{StaticResource Lucide.FileText}"
+                  ContentTemplate="{StaticResource LucideLabel}" Content="{DynamicResource Ui.ReportShort}" AutomationProperties.Name="{Binding ReportName}"
                   VerticalAlignment="Center" Margin="4,0" MinHeight="40" Click="RecordReportClick"/>
           <Button Grid.Column="3" Content="{DynamicResource Ui.ProgressOpen}" AutomationProperties.Name="{Binding OpenName}"
                   VerticalAlignment="Center" Margin="4,0,0,0" MinHeight="40" Click="RecordOpenClick"/>

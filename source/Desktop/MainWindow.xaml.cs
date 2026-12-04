@@ -69,6 +69,7 @@ public partial class MainWindow : Window
         UiText.SetLanguage(prefs.UiLanguage);
         SourceInitialized += ThemeManager.WindowSourceInitialized;
         InitializeComponent();
+        ConnectMotion();
         Masthead.LayoutTransform = BodyScroll.LayoutTransform = StatusBar.LayoutTransform = workspaceScale;
         Language = XmlLanguage.GetLanguage(UiText.LanguageCode);
         UpdateNavigation();
@@ -191,7 +192,8 @@ public partial class MainWindow : Window
         RecordButton.Content = phase switch { Phase.Recording => Tr("StopAndScore"), Phase.OpeningMic => Tr("OpeningMic"),
             Phase.Assessing => Tr("Assessing"), _ => sentenceSession!=null ? Tr("RecordThisSentence") :
                 attempt == null ? Tr("StartRecording") : Tr("ReadAgain") };
-        RecordButton.Tag=FindResource(phase==Phase.Recording ? "IconStop" : "IconMic");
+        LucideIcon.SetData(RecordButton,(Geometry)FindResource(phase==Phase.Recording ? "Lucide.Square" : "Lucide.Mic"));
+        UpdateRecordMotion();
         MicMeter.Visibility = phase == Phase.Recording ? Visibility.Visible : Visibility.Collapsed;
         PlayWhole.IsEnabled = idle && attempt != null;
         PlayWhole.Visibility = attempt == null ? Visibility.Collapsed : Visibility.Visible;
@@ -200,7 +202,7 @@ public partial class MainWindow : Window
         HintsToggle.IsEnabled = idle || phase==Phase.Recording;
         RefreshReadingHints();
         VoiceBox.IsEnabled = idle;
-        PlayExample.Content = practiceSections.Count>1 ? Tr("ExamplePassage") : Tr("ExampleSentence");
+        PlayExample.Content = practiceSections.Count>1 ? Tr("DeskPassageExample") : Tr("DeskSentenceExample");
         ImportButton.IsEnabled = ChangeSentence.IsEnabled = MicrophoneMenu.IsEnabled = MicBox.IsEnabled = RefreshMic.IsEnabled = idle;
         Navigation.IsEnabled = HomePage.IsEnabled = HistoryPage.IsEnabled = ComparePage.IsEnabled = LibraryPage.IsEnabled = Editor.IsEnabled = idle;
         CoachSettingsButton.IsEnabled = idle;
@@ -208,8 +210,7 @@ public partial class MainWindow : Window
         PlayWord.IsEnabled = idle && SelectedWord()?.CanPlay == true;
         UpdateExampleControls(idle);
         UpdateSentenceControls(idle);
-        ReportLink.IsEnabled = Report.IsEnabled = idle;
-        ShowReportHighlight();
+        ViewReport.IsEnabled = CardReport.IsEnabled = Report.IsEnabled = idle;
         if (IsReport) Report.UpdateExampleButtons(CanPlayReportExample);
         PlayExtra.IsEnabled = idle;
         RescoreBritish.Visibility = attempt is { BritishReference: false } ? Visibility.Visible : Visibility.Collapsed;
@@ -273,6 +274,8 @@ public partial class MainWindow : Window
         StopAudio();
         if(page==StudioPage.Drills){DrillsPage.Leave();drillReplay=wordbookReplay=null;}
         pageRevision++; compareRevision++;
+        bool different = destination != page || view != progressView || practice != practiceView;
+        if (different) ClearReportHighlight();
         page = destination;
         progressView = view;
         practiceView = practice;
@@ -292,6 +295,7 @@ public partial class MainWindow : Window
         ApplyPracticeScrolling();
         TrackFeedbackConnector();
         UpdateNavigation();
+        if (different) AnimatePageEntry();
         if (page == StudioPage.Home) _ = RefreshHome();
         if (!IsProgressHistory) HistoryPage.ClearMapRequest();
         if (IsProgressHistory)
@@ -306,11 +310,17 @@ public partial class MainWindow : Window
         foreach (Button button in Navigation.Children)
         {
             bool active = Equals(button.Tag, page);
-            button.SetResourceReference(Control.BackgroundProperty, active ? "Brand.Highlight" : "Surface.Transparent");
+            if (active && navTarget != button)
+            {
+                navSlidePending = navTarget != null;
+                navTarget = button;
+            }
+            button.SetResourceReference(Control.BackgroundProperty, "Surface.Transparent");
             button.SetResourceReference(Control.ForegroundProperty, active ? "Text.Primary" : "Brand.HeaderText");
-            button.FontWeight = active ? FontWeights.SemiBold : FontWeights.Normal;
+            button.FontWeight = FontWeights.SemiBold;
             AutomationProperties.SetItemStatus(button, active ? Tr("ActivePage") : "");
         }
+        MoveNavHighlight(navSlidePending);
     }
     private void NavigateClick(object sender, RoutedEventArgs e)
     {
@@ -409,17 +419,18 @@ public partial class MainWindow : Window
     private void MastheadSizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (!e.WidthChanged) return;
-        bool compact = e.NewSize.Width < 930;
-        Grid.SetRow(Navigation, compact ? 1 : 0);
-        Grid.SetColumn(Navigation, compact ? 0 : 1);
-        Grid.SetColumnSpan(Navigation, compact ? 3 : 1);
-        Navigation.Margin = compact ? new Thickness(0,5,0,0) : new Thickness(0);
+        bool compact = e.NewSize.Width < 1000;
+        Grid.SetRow(NavRail, compact ? 1 : 0);
+        Grid.SetColumn(NavRail, compact ? 0 : 1);
+        Grid.SetColumnSpan(NavRail, compact ? 3 : 1);
+        NavRail.Margin = compact ? new Thickness(0,5,0,0) : new Thickness(0);
         Grid.SetColumn(ModelTools, compact ? 1 : 2);
         Grid.SetColumnSpan(ModelTools, compact ? 2 : 1);
     }
     private void PageFrameSizeChanged(object s, SizeChangedEventArgs e)
     {
         if (!e.WidthChanged) return;
+        ArrangePractice(e.NewSize.Width,BodyScroll.ViewportHeight);
         bool stackTakes = e.NewSize.Width < 700;
         ComparePair.Columns = stackTakes ? 1 : 2;
         CompareACard.Margin = stackTakes ? new(0) : new(0,0,7,0);
@@ -480,15 +491,20 @@ public partial class MainWindow : Window
             selectedWord=null;
         bool passage=practiceSections.Count>0;
         OriginalSound.Visibility=TranscriptCard.Visibility=result==null ? Visibility.Collapsed : Visibility.Visible;
-        ReviewLegend.Visibility=result!=null && practiceSections.Any(s=>!s.Reliable) ? Visibility.Visible : Visibility.Collapsed;
         PlaySentence.Visibility=FullDetails.Visibility=passage && result!=null ? Visibility.Visible : Visibility.Collapsed;
         PlayWhole.Content=result==null ? Tr("PlayOriginal") : passage ? Tr("PlayPassage") : Tr("PlaySentence");
-        string summary = passage && result!=null ? Tr("ScoredCount",result.AssessedCount,practiceSections.Count) + "  ·  " +
-            (result.Reliable ? Tr("PassageScoreValue",ScoreText.First) : Tr("PassageReview")) : "";
-        ScoreText.Render(PassageSummary, summary, ScoreText.Value(result?.Scores));
-        PassageSummary.ToolTip=result?.Reliable==true ? Tr("WeightedHelp") : Reasons(result?.Reasons ?? []);
-        ReportLinkHost.Visibility = PassageReport.Available(result) ? Visibility.Visible : Visibility.Collapsed;
-        FullText.Text=passage && result!=null ? (result.Transcript.Length>0 ? result.Transcript : Tr("NoSpeech"))+
+        bool whole = sentenceSession == null && practiceSections.Count > 1;
+        bool complete = whole && PassageReport.Complete(result);
+        int scored = PassageReport.ScoredSections(result);
+        ReportBanner.Visibility = CardReport.Visibility = complete ? Visibility.Visible : Visibility.Collapsed;
+        ScoringProgress.Visibility = whole && !complete ? Visibility.Visible : Visibility.Collapsed;
+        ScoringProgress.Text = Tr("PassageProgress",scored,practiceSections.Count);
+        if (complete)
+        {
+            ScoreText.Render(PassageSummary,Tr("PassageBanner",scored,practiceSections.Count,ScoreText.First),ScoreText.Value(result!.Scores));
+            PassageSummary.ToolTip = Tr("WeightedHelp");
+        }
+        FullText.Text=passage && result!=null ? (result.Transcript.Length>0 ? DisplayTranscript(result) : Tr("NoSpeech"))+
             (result.TextDiff.Count>0 ? Environment.NewLine+string.Join("  ·  ",result.TextDiff.Select(Diagnostic)) : "") : "";
         BuildPaper();
         RenderSection(selectedWord);
@@ -511,8 +527,8 @@ public partial class MainWindow : Window
     }
     private void BringFeedbackIntoView()
     {
-        if (phase != Phase.Idle) return;
-        if (!widePractice && scrollPending)
+        if (phase != Phase.Idle || widePractice) return;
+        if (scrollPending)
         {
             // On a single column the word details are the destination of an explicit word click.
             // Finish the sentence layout before asking the shared scroll viewer to reveal them.
@@ -608,8 +624,9 @@ public partial class MainWindow : Window
         }
         sectionIndex=index; RenderSection(selectedWord);
     }
-    private void RenderSection(int? selectedWord=null)
+    private void RenderSection(int? selectedWord=null,bool following=false)
     {
+        FinishScoreAnimation();
         var result = attempt;
         var section = CurrentSection;
         var words = PracticeWords?.Where(w => section==null || section.Contains(w.Index)).ToList() ?? [];
@@ -617,7 +634,7 @@ public partial class MainWindow : Window
               ?? words.FirstOrDefault(w => w.CanPlay) ?? words.FirstOrDefault())?.Index ?? -1;
         var transcript = section?.Transcript ?? result?.Transcript;
         Transcript.Text = result == null ? Tr("TranscriptPending") :
-            string.IsNullOrWhiteSpace(transcript) ? (section==null ? Tr("NoClearSpeech") : Tr("SectionNoSpeech")) : transcript;
+            string.IsNullOrWhiteSpace(transcript) ? (section==null ? Tr("NoClearSpeech") : Tr("SectionNoSpeech")) : SentenceCase(transcript);
         TextDiff.Text = result == null ? "" : string.Join("   ·   ",(section?.TextDiff ?? result.TextDiff).Select(Diagnostic));
         var extra = section?.Extra ?? result?.Extra;
         if (extra?.Count > 0) TextDiff.Text += (TextDiff.Text.Length > 0 ? "   ·   " : "") + Tr("ExtraAlignment");
@@ -636,6 +653,8 @@ public partial class MainWindow : Window
             : Reasons(section?.Reasons ?? result.Reasons);
         if ((section==null ? result?.Device : section.Device) is { } used) ScoreNote.Text += "  ·  " + used.Processor;
         ScoreNote.SetResourceReference(TextBlock.ForegroundProperty, result != null && !reliable ? "Feedback.Review" : "Text.Secondary");
+        ScoreMessage.Text = result == null ? Tr("ScorePending") : !reliable ? Reasons(section?.Reasons ?? result.Reasons) : "";
+        ScoreMessage.Visibility = ScoreMessage.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ScoresPanel.Visibility = reliable ? Visibility.Visible : Visibility.Collapsed;
         var scores = section?.Scores ?? result?.Scores;
         void Metric(string key, TextBlock value, ProgressBar? bar = null)
@@ -660,7 +679,7 @@ public partial class MainWindow : Window
         PauseSummary.Visibility = PauseSummary.Text.Length>0 ? Visibility.Visible : Visibility.Collapsed;
         PlayExtra.Visibility = extra?.Any(x=>x.End>x.Start)==true ? Visibility.Visible : Visibility.Collapsed;
         RefreshAnalysis();
-        RenderWords(selectedWord != -1); RenderFocus(); DrawWave(); Controls();
+        RenderWords(selectedWord != -1,following); RenderFocus(); DrawWave(); Controls();
     }
     private static string PauseDescription(Attempt result, ReadingSection? section, List<Word> words)
     {
@@ -709,7 +728,9 @@ public partial class MainWindow : Window
         if (section?.Reliable==false) return Reasons(section.Reasons);
         if (!(section?.Reliable ?? a.Reliable)) return Tr("UnreliableFeedback");
         if (w.Guessed) return Tr("GuessedFeedback");
-        if (!w.NeedsReview) return Tr("ClearFeedback");
+        if (!w.NeedsReview) return w.Observation is { } observation
+            ? Tr("SoundObservation", observation.Expected, observation.Heard)
+            : Tr(w.Flagged ? "UncertainFeedback" : "ClearFeedback");
         var likely = w.Candidate;
         if (likely == null) return Tr("UncertainFeedback");
         return Tr("SoundFeedback",likely.Expected,likely.Heard,ArticulationCue(likely.Expected));
@@ -748,8 +769,8 @@ public partial class MainWindow : Window
         var target=prepared?.Words.ElementAtOrDefault(word);
         FocusWord.Text = w?.Text ?? (attempt == null ? Tr("SelectWord") : section?.Status=="missing" ? Tr("PossibleSkip") : Tr("ListenBack"));
         string? scoringIpa=attempt==null ? target?.Ipa : w?.Ipa;
-        bool british = SelectedVoice.British;
-        string? demoIpa = SelectedVoice.Track!=null ? null : british ? target?.BritishIpa : target?.AmericanIpa;
+        bool british = WordExampleVoice.British;
+        string? demoIpa = british ? target?.BritishIpa : target?.AmericanIpa;
         PhoneticText.Render(FocusIpa, string.IsNullOrEmpty(demoIpa) ? "" : $"{(british ? Tr("UKExample") : Tr("USExample"))} /{demoIpa}/");
         FocusIpa.Visibility = FocusIpa.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         bool showTarget=attempt==null ? scoringIpa!=demoIpa : (section?.Reliable ?? attempt.Reliable);
@@ -773,8 +794,9 @@ public partial class MainWindow : Window
         if (PhoneDetails.Visibility != Visibility.Visible || w == null) return;
         foreach (var p in w.Phones.Take(30))
         {
-            bool marked = !w.Guessed && p.HasAlternative;
-            string hint = marked ? Tr("PhoneAlternative",p.Expected,p.Heard) : Tr("TargetPhone",p.Expected);
+            bool alternative = !w.Guessed && p.HasAlternative;
+            bool marked = alternative && p.Problem;
+            string hint = alternative ? Tr(marked ? "PhoneAlternative" : "SoundObservation",p.Expected,p.Heard) : Tr("TargetPhone",p.Expected);
             if (p.End > p.Start) hint += " · " + Tr("TimeRange",p.Start,p.End);
             var phone = new TextBlock { Text="/"+p.Expected+"/" };
             phone.SetResourceReference(TextBlock.FontFamilyProperty, "Font.IPA");
@@ -899,7 +921,7 @@ public partial class MainWindow : Window
             var result=await engine.Rescore(original.Id);
             if (closing) return;
             RenderAttempt(result,position,selected);
-            HighlightReportLink(result);
+            ShowAssessmentMotion();
             if (result.Device?.Kind=="mixed") await LoadDevice(); else ShowDevice(result.Device);
             await LoadHistory();
             Message(() => Tr("RescoreDone"));
@@ -918,7 +940,7 @@ public partial class MainWindow : Window
             if (closing) return;
             int? focus=pendingFocus;
             ClearPending(); SavePrefs(); RenderAttempt(result,0,focus);
-            HighlightReportLink(result);
+            ShowAssessmentMotion();
             if(result.Device?.Kind=="mixed") await LoadDevice(); else ShowDevice(result.Device);
             await LoadHistory();
             Message(() => result.Reliable ? Tr("SavedScore") : Tr("SavedTake",Reasons(result.Reasons)));
@@ -930,6 +952,7 @@ public partial class MainWindow : Window
     {
         playbackRevision++;
         player.Stop();
+        if (ContextNotice!=null) ContextNotice.Visibility=Visibility.Collapsed;
         if (StopSound!=null) StopSound.Visibility=Visibility.Collapsed;
     }
     private Task Play(string path, Func<string> description, double? start=null, double? end=null) =>
@@ -937,6 +960,7 @@ public partial class MainWindow : Window
     private async Task PlaySound(Func<string> description, Func<Task> sound)
     {
         int revision=++playbackRevision;
+        ContextNotice.Visibility=Visibility.Collapsed;
         StopSound.Visibility=Visibility.Visible; Message(() => Tr("Playing",description()));
         try { await sound(); if (revision==playbackRevision) Message(() => Tr("FinishedPlayback",description())); }
         finally { if (revision==playbackRevision) StopSound.Visibility=Visibility.Collapsed; }
@@ -965,20 +989,16 @@ public partial class MainWindow : Window
     });
     private async void PlayWordExampleClick(object s,RoutedEventArgs e) => await Safely(async () => {
         if (SelectedWord() is not { } w) return;
-        if (SelectedVoice.Track is { } track)
-        {
-            if (ImportedExcerpt(track,false) is { } clip) await PlayTrack(track,() => clip.Text,clip.Start,clip.End);
-            return;
-        }
         var target=prepared?.Words.ElementAtOrDefault(w.Index);
-        await PlayDemo([target?.Text ?? w.Text], () => w.Text, target?.Sapi ?? "");
+        string phones=target!=null && string.Equals(target.Text,w.Text,StringComparison.OrdinalIgnoreCase) ? target.Sapi : "";
+        await PlayDemo([w.Text], () => w.Text, phones);
     });
-    private async Task PlayDemo(string[] phrases, Func<string> description, string phones="")
+    private async Task PlayDemo(string[] phrases, Func<string> description, string? wordPhones=null)
     {
         if (phase!=Phase.Idle || phrases.Length==0) return;
         StopAudio();
         int revision=playbackRevision+1;
-        var voice=SelectedVoice;
+        var voice=wordPhones==null ? SelectedVoice : WordExampleVoice;
         if (!await EnsureDemoVoice(voice, revision-1)) return;
         bool Current() => !closing && phase==Phase.Idle && revision==playbackRevision;
         await PlaySound(() => voice.Label+" · "+description(), async () => {
@@ -988,12 +1008,12 @@ public partial class MainWindow : Window
                 DemoAudio audio;
                 try
                 {
-                    audio = phones.Length==0 || voice.British ? await SentenceSample(voice,text).Audio
-                        : await Task.Run(()=>WordVoice.SynthesizeAmerican(voice,text,phones));
+                    audio = await DemoSample(voice,text,wordPhones).Audio;
                 }
                 catch (Exception) when (!Current()) { return; }
                 if (!Current()) return;
-                await player.PlayPcm(audio.Pcm,new NAudio.Wave.WaveFormat(audio.SampleRate,16,1));
+                if (wordPhones!=null) await player.PlayIsolated(audio);
+                else await player.PlayPcm(audio.Pcm,new NAudio.Wave.WaveFormat(audio.SampleRate,16,1));
                 if (Current() && i+1<phrases.Length) await Task.Delay(180);
             }
         });
@@ -1094,7 +1114,7 @@ public partial class MainWindow : Window
                 CurrentSentence => section==null ? Tr("NoCorrespondingSection") : section.Reliable ?
                     Tr("ComparedSection",ScoreText.First,section.Start,section.End) : Reasons(section.Reasons),
                 _ => Describe(a,w)};
-            string transcript=section?.Transcript ?? (compareWord==CurrentSentence ? "" : a.Transcript);
+            string transcript=section != null ? SentenceCase(section.Transcript) : compareWord==CurrentSentence ? "" : DisplayTranscript(a);
             string description = line+(transcript.Length>0 ? Environment.NewLine+Tr("TranscriptLine",transcript) : "");
             if (compareWord == EntireRecording || compareWord == CurrentSentence)
                 ScoreText.Render(detail, description, section == null ? ScoreText.Value(a.Scores) : section.Scores.GetValueOrDefault("total"),
@@ -1137,7 +1157,7 @@ public partial class MainWindow : Window
             e.Cancel=true;
             return;
         }
-        closing=true;timer.Stop();EndFollowing();CancelAnalysis();StopAudio();
+        closing=true;DisconnectMotion();timer.Stop();EndFollowing();CancelAnalysis();StopAudio();
         if(capture!=null)
         {
             try {capture.StopAsync().GetAwaiter().GetResult();} catch (Exception) { }

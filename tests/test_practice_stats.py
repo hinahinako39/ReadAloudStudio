@@ -44,7 +44,7 @@ def by_phone(report):
 class StatisticsTests(unittest.TestCase):
     def test_reliable_evidence_and_complete_activity(self):
         marked = phone(risk=.8, heard="s")
-        passage = take(1, word(8, "Outside", marked), word(5, "Keep", marked), word(6, "Skip", marked),
+        passage = take(1, word(8, "Outside", marked), word(5, "Keep", marked, flagged=True), word(6, "Skip", marked),
                        word(4, "Guess", marked, guessed=True), word(3, "Miss", marked, missing=True),
                        word(2, "Outside", marked), reliable=False, total=100, sections=[
                            {"firstWord": 3, "wordCount": 3, "reliable": True},
@@ -84,18 +84,18 @@ class StatisticsTests(unittest.TestCase):
         phones += [phone(risk=.5, heard=h) for h in "ssffzdtkb"]
         report = stats(take(0, *(word(i, f"W{i:02}", p, flagged=True) for i, p in enumerate(phones))))
         th = by_phone(report)["θ"]
-        self.assertEqual((th["occurrences"], th["problems"], th["reliable"]), (12, 11, True))
-        self.assertAlmostEqual(th["accuracy"], 1 / 12)
+        self.assertEqual((th["occurrences"], th["problems"], th["reliable"]), (12, 10, True))
+        self.assertAlmostEqual(th["accuracy"], 2 / 12)
         self.assertEqual(th["confusions"], [{"heard":h, "count":n} for h,n in
                                              [("f",2),("s",2),("b",1),("d",1),("k",1)]])
-        self.assertEqual(th["words"], [{"word":f"w{i:02}", "count":1} for i in range(1, 6)])
+        self.assertEqual(th["words"], [{"word":f"w{i:02}", "count":1} for i in (1,3,4,5,6)])
         self.assertEqual(len(report["words"]), 12)
 
     def test_full_rp_map_other_and_weakest(self):
         phones = [phone("θ", 1, "s")] * 9 + [phone("ð", 1, "z")] * 10
         phones += [phone("ɚ", 1, "ə")] * 12 + [phone("ɾ")] + [phone("v")] * 10
         phones += [phone(p) for p in ("e", "ɛ", "ɹ", "r", "iə", "ɪə", "g", "ɡ")]
-        report = stats(take(0, word(0, "test", *phones)))
+        report = stats(take(0, word(0, "test", *phones, flagged=True)))
         all_phones = by_phone(report)
         self.assertEqual(len(set(RP_PHONES)), 44)
         self.assertEqual(set(all_phones), set(RP_PHONES) | {"other"})
@@ -109,13 +109,13 @@ class StatisticsTests(unittest.TestCase):
         ordered = [p["accuracy"] for p in report["phonemes"][:-1] if p["accuracy"] is not None]
         self.assertEqual(ordered, sorted(ordered))
         many = stats(take(0, word(0, "test", *[phone(p, risk) for p, bad in zip("pbtdks", range(6))
-                                               for risk in [1] * bad + [0] * (10-bad)])))
+                                               for risk in [1] * bad + [0] * (10-bad)], flagged=True)))
         self.assertEqual(many["weakest"], list("skdtb"))
 
     def test_windows_reliable_baseline_and_delta(self):
         good, bad = phone(), phone(risk=.7, heard="s")
-        report = stats(take(0, word(0, "now", *[good]*9)), take(6, word(0, "new", bad), total=65),
-                       take(7, word(0, "prev", *[bad]*3), total=50),
+        report = stats(take(0, word(0, "now", *[good]*9)), take(6, word(0, "new", bad, flagged=True), total=65),
+                       take(7, word(0, "prev", *[bad]*3, flagged=True), total=50),
                        take(13, word(0, "prev", *[good]*7, *[phone("v")]*9, *[phone("k")]*10), total=80),
                        take(14, word(0, "old", *[bad]*40), total=0), take(-1, total=0))
         th = by_phone(report)["θ"]
@@ -166,7 +166,7 @@ class StatisticsTests(unittest.TestCase):
 
     def test_word_counts_dates_and_most_common_problem(self):
         a, b = phone("θ", .8, "s"), phone("v", .7, "f")
-        report = stats(take(0, word(0, "Think", a, b, b), word(1, "THINK", phone())),
+        report = stats(take(0, word(0, "Think", a, b, b, flagged=True), word(1, "THINK", phone())),
                        take(1, word(0, "think", b, flagged=True), word(1, "Spare", flagged=True)),
                        take(2, word(0, "think", phone(risk=.8, heard="θ"))), take(7, word(0, "Past", a)))
         self.assertEqual(report["words"], [
@@ -205,7 +205,7 @@ class StoreStatsTests(unittest.TestCase):
         self.assertIs(initial, self.store.stats(7))
         self.assertEqual(self.store.stats(30)["days"], 30)
         self.assertIs(initial, self.store.stats(7))
-        revision = take(5, word(0, "Think", *[phone(risk=.8, heard="s")]*10), total=42,
+        revision = take(5, word(0, "Think", *[phone(risk=.8, heard="s")]*10, flagged=True), total=42,
                         assessedAt=NOW.isoformat())
         with closing(self.store.connect()) as db, db:
             db.execute("INSERT INTO assessment_versions VALUES (?,?,?,?)",

@@ -5,6 +5,7 @@ import json
 import re
 
 import gb_reference
+import pronunciation_feedback
 from passages import PUNCT
 from reading_hints import FUNCTION_WORDS
 
@@ -25,15 +26,16 @@ def marking(word):
     """Match the desktop's Word.NeedsReview and its highest-risk Candidate."""
     if word.get("guessed"):
         return False, None
-    if word.get("missing"):
+    if word.get("omission", word.get("missing")):
         return True, None
-    alternatives = (p for p in word.get("phones") or () if (p.get("risk") or 0) >= .5
+    alternatives = (p for p in word.get("phones") or () if p.get("problem")
                     and p.get("heard") and p["heard"] != p.get("expected"))
     candidate = max(alternatives, key=lambda p: p["risk"], default=None)
-    return bool(word.get("flagged") or candidate), candidate.get("expected") if candidate else None
+    return bool(word.get("review", word.get("flagged"))), candidate.get("expected") if candidate else None
 
 
 def marks(report):
+    report = pronunciation_feedback.annotate(report)
     words = report.get("words") or []
     indexed = {w.get("index", i): w for i, w in enumerate(words)}
     sections = report.get("sections") or [{"reference": report.get("reference", ""), "firstWord": 0,
@@ -78,13 +80,24 @@ class Wordbook:
         db.execute("""CREATE TABLE IF NOT EXISTS wordbook_reviews (
             id TEXT PRIMARY KEY, word TEXT NOT NULL, created TEXT NOT NULL, correct INTEGER, result_json TEXT NOT NULL)""")
         db.execute("CREATE INDEX IF NOT EXISTS wordbook_review_date ON wordbook_reviews(created)")
-        if first_install:
+        version, = db.execute("PRAGMA user_version").fetchone()
+        if first_install or version == 0:
             now = self.clock()
-            lo, hi = self.window(now)
-            for identifier, reference, _, created, payload in db.execute(
-                    store._results + " WHERE a.created >= ? AND a.created < ?", (gb_reference.PROFILE, lo, hi)):
+            query = store._results
+            params = (gb_reference.PROFILE,)
+            if first_install:
+                query += " WHERE a.created >= ? AND a.created < ?"
+                params += self.window(now)
+            for identifier, reference, _, created, payload in db.execute(query, params):
                 self.replace_marks(db, identifier, created, dict(json.loads(payload), reference=reference))
+            if not first_install:
+                # Only retract automatic enrolments. Keep every card the learner has reviewed.
+                db.execute("""DELETE FROM wordbook WHERE reviews=0
+                    AND NOT EXISTS (SELECT 1 FROM wordbook_reviews r WHERE r.word=wordbook.word)
+                    AND (SELECT count(DISTINCT attempt_id) FROM wordbook_marks m WHERE m.word=wordbook.word)<2""")
             self.enrol(db, now)
+            if version == 0:
+                db.execute("PRAGMA user_version=1")
 
     def window(self, now):
         today = now.astimezone().date()
@@ -185,7 +198,7 @@ class Wordbook:
                 items = report.get("words") or []
                 item = items[0] if len(items) == 1 else {}
                 start, end = item.get("start"), item.get("end")
-                reliable = bool(report.get("reliable") and not item.get("guessed") and not item.get("missing")
+                reliable = bool(report.get("reliable") and not item.get("guessed") and not item.get("omission", item.get("missing"))
                                 and spelling(item.get("text")) == word and start is not None and end is not None and end > start)
                 correct = not marking(item)[0] if reliable else None
                 with self.store._transaction() as db:

@@ -4,6 +4,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="/ReadAloudStudio;component/Assets/StefnMark.xaml"/>
+        <ResourceDictionary Source="/ReadAloudStudio;component/Assets/Icons.xaml"/>
       </ResourceDictionary.MergedDictionaries>
       <Geometry x:Key="IconMic">M9,5 A3,3 0 0 1 15,5 L15,12 A3,3 0 0 1 9,12 Z M5,11 L5,12 A7,7 0 0 0 19,12 L19,11 M12,19 L12,22 M8,22 L16,22</Geometry>
       <Geometry x:Key="IconStop">M5,5 L19,5 19,19 5,19 Z</Geometry>
@@ -17,6 +18,22 @@
       <Geometry x:Key="IconBack">M20,12 L4,12 M10,6 L4,12 10,18</Geometry>
       <Geometry x:Key="IconBook">M12,6 Q8,3 2,4 L2,18 Q8,17 12,20 Q16,17 22,18 L22,4 Q16,3 12,6 L12,20</Geometry>
       <Geometry x:Key="IconEditText">M3,5 L20,5 M3,10 L14,10 M3,15 L9,15 M11,17 L14,20 21,12</Geometry>
+      <Style TargetType="local:LucideIcon">
+        <Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/>
+        <Setter Property="IsHitTestVisible" Value="False"/><Setter Property="Focusable" Value="False"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="local:LucideIcon">
+          <Canvas Width="18" Height="18"><Path Data="{TemplateBinding Data}" Stroke="{TemplateBinding Foreground}"
+                StrokeThickness="1.75" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/></Canvas>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
+      <DataTemplate x:Key="LucideLabel">
+        <StackPanel Orientation="Horizontal">
+          <local:LucideIcon Data="{Binding (local:LucideIcon.Data),RelativeSource={RelativeSource AncestorType=Button}}"
+                            Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>
+          <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+        </StackPanel>
+      </DataTemplate>
       <DataTemplate x:Key="ActionLabel">
         <StackPanel Orientation="Horizontal">
           <Viewbox Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False">
@@ -102,6 +119,12 @@
         <Setter Property="Background" Value="{DynamicResource Brand.Soft}"/><Setter Property="Foreground" Value="{DynamicResource Brand.SoftInk}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Border.Strong}"/><Setter Property="FontWeight" Value="SemiBold"/>
       </Style>
+      <Style x:Key="DeskExample" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="ContentTemplate" Value="{StaticResource LucideLabel}"/>
+        <Setter Property="MinHeight" Value="40"/><Setter Property="Padding" Value="7,3"/>
+        <Setter Property="Margin" Value="0,2,4,2"/>
+        <Setter Property="ToolTip" Value="{Binding Content,RelativeSource={RelativeSource Self}}"/>
+      </Style>
       <Style x:Key="RoundPlayback" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Width" Value="40"/><Setter Property="Height" Value="40"/>
         <Setter Property="Margin" Value="0,0,5,0"/>
@@ -109,9 +132,7 @@
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
           <Grid x:Name="Face">
             <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1.5"/>
-            <Viewbox Width="19" Height="19"><Canvas Width="24" Height="24">
-              <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-            </Canvas></Viewbox>
+            <local:LucideIcon Data="{TemplateBinding local:LucideIcon.Data}" Foreground="{TemplateBinding Foreground}"/>
           </Grid>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Brand.Soft}"/></Trigger>
@@ -124,15 +145,22 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Brand.Highlight}"/>
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
           <StackPanel x:Name="Face" Background="{DynamicResource Surface.Transparent}">
-            <Grid Width="66" Height="66">
+            <Grid x:Name="RecordFace" Width="66" Height="66" RenderTransformOrigin=".5,.5">
+              <Ellipse x:Name="RecordHalo" Stroke="{DynamicResource Brand.Highlight}" StrokeThickness="4"
+                       IsHitTestVisible="False" RenderTransformOrigin=".5,.5"/>
               <Ellipse Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="4"/>
-              <Viewbox Width="27" Height="27"><Canvas Width="24" Height="24">
+              <local:LucideIcon x:Name="DeskMicIcon" Data="{TemplateBinding local:LucideIcon.Data}" Foreground="{TemplateBinding Foreground}"/>
+              <Viewbox x:Name="LegacyMicIcon" Width="27" Height="27" Visibility="Collapsed"><Canvas Width="24" Height="24">
                 <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
               </Canvas></Viewbox>
             </Grid>
             <TextBlock Foreground="{DynamicResource Text.Primary}" Margin="0,4,0,0" TextWrapping="Wrap" TextAlignment="Center"><Run Text="{Binding Content,RelativeSource={RelativeSource TemplatedParent},Mode=OneWay}"/><Run Text=" · "/><Run Text="{DynamicResource Ui.SpaceKey}"/></TextBlock>
           </StackPanel>
           <ControlTemplate.Triggers>
+            <Trigger Property="local:LucideIcon.Data" Value="{x:Null}">
+              <Setter TargetName="LegacyMicIcon" Property="Visibility" Value="Visible"/>
+              <Setter TargetName="DeskMicIcon" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
             <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.72"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Face" Property="Opacity" Value="0.5"/></Trigger>
           </ControlTemplate.Triggers>
@@ -168,6 +196,7 @@
         <Setter Property="Background" Value="{DynamicResource Surface.Transparent}"/>
       </Style>
       <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="MinHeight" Value="40"/>
         <Setter Property="Background" Value="{DynamicResource Surface.Transparent}"/><Setter Property="BorderBrush" Value="{DynamicResource Surface.Transparent}"/>
         <Setter Property="Foreground" Value="{DynamicResource Brand.HeaderText}"/>
         <Setter Property="Padding" Value="13,6"/><Setter Property="Margin" Value="0,0,4,0"/>
@@ -251,14 +280,14 @@
             <Border x:Name="Pulse" Background="{TemplateBinding Foreground}" CornerRadius="2"/>
           </Grid>
           <ControlTemplate.Triggers>
-            <MultiTrigger>
-              <MultiTrigger.Conditions><Condition Property="IsIndeterminate" Value="True"/><Condition Property="IsVisible" Value="True"/></MultiTrigger.Conditions>
-              <MultiTrigger.EnterActions><BeginStoryboard x:Name="Pulsing"><Storyboard>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions><Condition Binding="{Binding IsIndeterminate,RelativeSource={RelativeSource TemplatedParent}}" Value="True"/><Condition Binding="{Binding IsVisible,RelativeSource={RelativeSource TemplatedParent}}" Value="True"/><Condition Binding="{Binding Enabled,Source={x:Static local:StudioMotion.Current}}" Value="True"/></MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions><BeginStoryboard x:Name="Pulsing"><Storyboard>
                 <DoubleAnimation Storyboard.TargetName="Pulse" Storyboard.TargetProperty="Opacity" From="0.25" To="1"
                                  Duration="0:0:0.7" AutoReverse="True" RepeatBehavior="Forever"/>
-              </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
-              <MultiTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Pulsing"/></MultiTrigger.ExitActions>
-            </MultiTrigger>
+              </Storyboard></BeginStoryboard></MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="Pulsing"/></MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
       </Style>

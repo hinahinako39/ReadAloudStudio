@@ -47,7 +47,6 @@
   <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="JumpHint" xml:space="preserve"><value>Select a sentence to jump to it</value></data>
   <data name="MissingHelp" xml:space="preserve"><value>A crossed-out word may have been skipped</value></data>
-  <data name="SentenceReviewLegend" xml:space="preserve"><value>Sentence needs review</value></data>
   <data name="TranscriptTitle" xml:space="preserve"><value>Transcript</value></data>
   <data name="SentenceTranscript" xml:space="preserve"><value>Sentence transcript</value></data>
   <data name="FullTranscript" xml:space="preserve"><value>View passage transcript</value></data>
@@ -57,7 +56,7 @@
   <data name="SelectWord" xml:space="preserve"><value>Select a word</value></data>
   <data name="VoiceIpaHelp" xml:space="preserve"><value>The selected voice’s pronunciation of the word in isolation</value></data>
   <data name="PlayWord" xml:space="preserve"><value>Hear my recording</value></data>
-  <data name="WordExample" xml:space="preserve"><value>Hear example</value></data>
+  <data name="WordExample" xml:space="preserve"><value>Hear word alone</value></data>
   <data name="WordExampleHelp" xml:space="preserve"><value>Hear this word in the selected voice</value></data>
   <data name="Voice" xml:space="preserve"><value>Example voice</value></data>
   <data name="VoiceHelp" xml:space="preserve"><value>Used for both word and passage examples</value></data>
@@ -70,7 +69,6 @@
   <data name="RescoreBritish" xml:space="preserve"><value>Rescore with UK reference</value></data>
   <data name="RescoreHelp" xml:space="preserve"><value>Reassess this recording with the British pronunciation reference</value></data>
   <data name="PauseHelp" xml:space="preserve"><value>Estimated from aligned neighbouring words. Gaps over 0.25 seconds count as pauses. Gaps between sentences appear separately.</value></data>
-  <data name="ScoringBasis" xml:space="preserve"><value>How scoring works</value></data>
   <data name="CompareTitle" xml:space="preserve"><value>Compare two readings</value></data>
   <data name="PlaybackRange" xml:space="preserve"><value>Playback range</value></data>
   <data name="TakeA" xml:space="preserve"><value>Take A</value></data>
@@ -103,14 +101,11 @@
   <data name="PlayPassage" xml:space="preserve"><value>Play passage</value></data>
   <data name="PlaySentence" xml:space="preserve"><value>Play sentence</value></data>
   <data name="ScoredCount" xml:space="preserve"><value>{0} of {1} sentences scored</value></data>
-  <data name="PassageScoreValue" xml:space="preserve"><value>Passage score {0}</value></data>
   <data name="PassageReview" xml:space="preserve"><value>Passage needs review</value></data>
   <data name="WeightedHelp" xml:space="preserve"><value>Weighted by the number of words in each sentence</value></data>
   <data name="NoSpeech" xml:space="preserve"><value>No clear speech was recognised.</value></data>
   <data name="MarkedHint" xml:space="preserve"><value>Select a flagged word for feedback</value></data>
   <data name="ViewFlag" xml:space="preserve"><value>View flagged word</value></data>
-  <data name="PronunciationCount" xml:space="preserve"><value>Pronunciation flags · {0}</value></data>
-  <data name="MissingCount" xml:space="preserve"><value>Possible omissions · {0}</value></data>
   <data name="GoToSentence" xml:space="preserve"><value>Go to sentence {0}</value></data>
   <data name="PossibleSkip" xml:space="preserve"><value>Possibly skipped</value></data>
   <data name="NeedsReview" xml:space="preserve"><value>Needs review</value></data>
@@ -313,8 +308,12 @@
   <data name="ImportedVoice" xml:space="preserve"><value>WAV · {0}</value></data>
   <data name="UnlocatedWord" xml:space="preserve"><value>This word could not be located reliably in the model audio. Try the sentence.</value></data>
   <data name="UnlocatedSentence" xml:space="preserve"><value>This sentence could not be located reliably. Play the whole model recording.</value></data>
-  <data name="ContextHelp" xml:space="preserve"><value>Hear the word and its neighbours from the full model sentence.</value></data>
-  <data name="ImportedWordHelp" xml:space="preserve"><value>Play this word from the imported recording.</value></data>
+  <data name="ContextHelp" xml:space="preserve"><value>Hear the word with its neighbours. If the clip is unavailable, hear the full sentence.</value></data>
+  <data name="IsolatedExampleVoice" xml:space="preserve"><value>Play the whole word on its own in {0}.</value></data>
+  <data name="PreparingContext" xml:space="preserve"><value>Preparing the example and locating this word…</value></data>
+  <data name="ContextFullSentence" xml:space="preserve"><value>Full sentence · {0}. A reliable word clip is unavailable.</value></data>
+  <data name="ContextVoiceNeeded" xml:space="preserve"><value>Choose or install an example voice to hear this sentence ({0}).</value></data>
+  <data name="SoundObservation" xml:space="preserve"><value>The model heard a possible difference between /{0}/ and /{1}/. Listen back to compare.</value></data>
   <data name="AlignedCoverage" xml:space="preserve"><value>{0} of {1} words located</value></data>
   <data name="ImportModelTitle" xml:space="preserve"><value>Choose a model WAV of the current text</value></data>
   <data name="AligningExample" xml:space="preserve"><value>Locating sentences and words in the model recording…</value></data>
@@ -521,12 +520,8 @@
   <data name="DeskMore" xml:space="preserve"><value>More</value></data>
   <data name="SpaceKey" xml:space="preserve"><value>Space</value></data>
   <data name="HeardSentence" xml:space="preserve"><value>Machine heard: {0}</value></data>
-  <data name="PassageIssues" xml:space="preserve"><value>Passage review</value></data>
-  <data name="FlaggedWords" xml:space="preserve"><value>Flagged words · {0}</value></data>
-  <data name="FrequentSound" xml:space="preserve"><value>Most frequent target sound · /{0}/ ({1})</value></data>
   <data name="CurrentReadingLine" xml:space="preserve"><value>Current sentence</value></data>
   <data name="PassageReport" xml:space="preserve"><value>Passage report</value></data>
-  <data name="PassageReportLink" xml:space="preserve"><value>Passage report →</value></data>
   <data name="ReportShort" xml:space="preserve"><value>Report</value></data>
   <data name="ReportBack" xml:space="preserve"><value>Back to the text</value></data>
   <data name="ReportReread" xml:space="preserve"><value>Read the passage again</value></data>
@@ -837,4 +832,14 @@
   <data name="DiagLibrarySave" xml:space="preserve"><value>Could not save the text.</value></data>
   <data name="DiagLibraryPreview" xml:space="preserve"><value>Could not count the sentences and words.</value></data>
   <data name="DiagLibraryRemove" xml:space="preserve"><value>Could not delete the text.</value></data>
+  <data name="PassageBanner" xml:space="preserve"><value>{0}/{1} sentences scored · Passage score {2}</value></data>
+  <data name="PassageProgress" xml:space="preserve"><value>Scored {0}/{1} sentences</value></data>
+  <data name="ViewPassageReport" xml:space="preserve"><value>View passage report →</value></data>
+  <data name="PassageFlagCount" xml:space="preserve"><value>Words flagged in passage: {0}</value></data>
+  <data name="PassageCommonPhone" xml:space="preserve"><value>Most common /{0}/</value></data>
+  <data name="ScoringDetails" xml:space="preserve"><value>Scoring details</value></data>
+  <data name="DeskSentenceExample" xml:space="preserve"><value>Sentence example</value></data>
+  <data name="DeskPassageExample" xml:space="preserve"><value>Passage example</value></data>
+  <data name="ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
+  <data name="ReduceMotionHelp" xml:space="preserve"><value>Show final states immediately. Windows animation settings also apply.</value></data>
 </root>

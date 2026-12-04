@@ -50,14 +50,20 @@ MainWindow 用 StudioPage 表示模块，ProgressView 区分记录与对比。�
 主窗口采用当前显示器的 WPF 设备无关单位。工作区宽高充足时，文字与控件平滑放大至基础尺寸的 125%。顶栏、正文与状态栏共用侧边距。
 
 跟读页的课本版面
-MainWindow.xaml 定义纸面、录音台和页边栏，MainWindow.Textbook.cs 管理分句行和可用空间。纸面每句一行，44 单位的行号可跳句，中栏原文自动换行，右侧 52 单位显示可靠的分句总分。待核对的分句显示问号，悬停可看原因，未评分时留空。纸面上方可打开换句 / 换段编辑区，标题栏保留返回全文和下一个标记。页脚显示整段摘要、图例和斜体页码，单句省略页码。
+MainWindow.xaml 定义纸面、录音台和页边栏，MainWindow.Textbook.cs 管理分句行和可用空间。纸面每句一行，44 单位的行号可跳句，中栏原文自动换行，右侧 52 单位显示可靠的分句总分。待核对的分句显示问号，悬停可看原因，未评分时留空。纸面上方可打开换句 / 换段编辑区，标题栏保留返回全文和下一个标记。多句练习的斜体页码在纸面标题上方。页脚显示已评分句数；分句全部可靠且整段已有有限总分时，显示带手写分数和主报告按钮的横幅。两个报告入口共用 PassageReport.Complete。
 整段在读前和录音中均使用 FontSize.PassageReading（24）。独立评测完成后，选中句使用 FontSize.ReaderWord（34），其余句使用 FontSize.Preview（19）。单句练习始终使用 34。活动行用可点击的逐词控件，下面显示该句的独立转写。其他行用 TextBlock 与 Span / Hyperlink，标记链接保留全文词序号。换句时只替换上一句与新句的正文。MainWindow.LiveReader.cs 将跟读光标映射到这套词序号。PracticeScrollViewer.cs 平滑纵向滚动，使当前句接近可视区上三分之一。
 纸面和录音台同宽，相距 20。录音台左侧为录音波形与回听，中间为录音键、输入电平和单句重练，右侧为示范播放和来源选择。“更多”菜单可导入练习录音、导入范读、选择或刷新麦克风，存在待评测录音时可重试。示范来源的覆盖范围可在选择框提示中查看。
-横向可容纳 560 单位纸面、32 单位间距和 280 单位页边栏时采用双栏。纸面最宽 780，页边栏宽 280–340。WPF Grid 先给编辑区和录音台留出空间，纸面随短文收紧，长文使用剩余高度并在内部滚动。页边栏独立滚动，依次放置本句评分、单句重练对比、本段问题小结、选中词反馈和整句转写与分析。窄窗口按纸面、录音台、页边栏的顺序整页滚动。其他模块继续使用整页滚动。“进步”中的两次对比沿用原分句导航。
+横向可容纳 560 单位纸面、32 单位间距和 280 单位页边栏时采用双栏。纸面最宽 780，页边栏宽 280–340。BodyScroll 滚动整页。根据实际视口、编辑区、录音台和上下间距给纸面限高，长文可在纸面内滚动。右栏的分数卡和单词反馈卡在可用高度内吸顶；滑到正文末尾时解除吸顶，让高于视口的卡片也能滚动到底。分数卡底部显示标记数与最常见的音素，“评分说明”默认收起，内含设备、音频时间、词间停顿和句间间隔。整句转写、差异及讲解与纸面同宽，位于录音台下方，卡片间距 20。单句重练对比也在该区域。窄窗顺序为纸面、录音台、分数卡、单词反馈、整句分析。显示转写时按句恢复大小写，保留代词 I、所有识别到的词及原始记录。
+
+图标与动画
+顶部五项导航、设备与设置、录音台和报告按钮使用 Lucide 0.468.0。Assets/Icons.xaml 保存 18 单位 Geometry，LucideIcon 的画笔继承前景色，线宽 1.75，端点和折角为圆角。source/licenses/Lucide.txt 同时保留 Lucide ISC 和 Feather 衍生图标的 MIT 声明。
+导航共享高亮通过平移和横向缩放在 220 毫秒内移动，图标悬停放大至 1.08。切页用 180 毫秒淡入和 8 单位平移。当前词的荧光笔从左展开，录音跟随 120 毫秒，选词 220 毫秒。新评分中的波浪线每词 250 毫秒，通常错开 40 毫秒，整句最长一秒；超过 200 词时仅给当前句画线。总分在 600 毫秒内计数，再用 300 毫秒描圈。录音键以 1.6 秒为一个呼吸周期，按下缩至 0.96。位移和缩放作用于绘制结果，文字排版尺寸固定。
+在讲解模型设置中可以勾选“减少动画”，保存至 preferences.json 的 reduceMotion，旧文件默认为 false。StudioMotion 同时读取 Windows 的 ClientAreaAnimation。任一设置要求减少动画，就取消正在运行的动效并显示最终状态，录音跟随也直接定位。
+涉及文件（相对 source）：Desktop/Assets/Icons.xaml、Desktop/Assets/PaperUnderlines.xaml、Desktop/Pages/ProgressPage.xaml、Desktop/LucideIcon.cs、Desktop/App.xaml、Desktop/StudioMotion.cs、Desktop/MainWindow.Motion.cs、Desktop/MainWindow.xaml、Desktop/MainWindow.xaml.cs、Desktop/MainWindow.Textbook.cs、Desktop/MainWindow.LiveReader.cs、Desktop/MainWindow.Annotations.cs、Desktop/MainWindow.ReadingHints.cs、Desktop/MainWindow.Report.cs、Desktop/MainWindow.SentencePractice.cs、Desktop/PassageReport.cs、Desktop/PaperWordButton.cs、Desktop/PracticeScrollViewer.cs、Desktop/Models.cs、Desktop/CoachSettingsWindow.xaml、Desktop/CoachSettingsWindow.xaml.cs、Desktop/Strings.resx、Desktop/Strings.zh-CN.resx、licenses/Lucide.txt。
 
 课本页的视觉标注
 PaperWordButton 在活动词的文字后绘制 Brand.Highlight 矩形。矩形从文字行框高度的 56% 延伸到 92%。发音标记沿实际词宽绘制 Feedback.ErrorMark 正弦路径，线宽 2，中心在基线下方 9 个设备无关单位。控件从 WPF 已排版的文字取得词界，逐行处理折行长词，保留词后的标点。选词只移动底纹，调整窗宽或显示器 DPI 时重新测量。漏读沿用 Feedback.Review 和删除线。
-非活动句继续使用 Hyperlink。Assets\PaperUnderlines.xaml 用横向平铺的 DrawingBrush 为 TextDecoration 提供波浪画笔，页脚图例共用同一画笔。两个主题都加载该字典，切换时同时替换文字装饰和调色板。
+非活动句继续使用 Hyperlink。Assets\PaperUnderlines.xaml 用横向平铺的 DrawingBrush 为 TextDecoration 提供波浪画笔。两个主题都加载该字典，切换时同时替换文字装饰和调色板。
 手写批注使用既有 Candidate.Heard 和 ReviewPriority。先筛选可靠评分中由 ASCII 字母组成的候选音，再按风险选前两个，同风险时按原文词序排列。有批注的活动句为每个折行预留上方空间，Caveat SemiBold 21px 的提示向左旋转 8 度。批注画在词的右上方，不计入词宽，单字母词也按文字本身排版。音标由 Font.IPA（Charis SIL）显示。词按钮、标记链接继续提供本地化的无障碍名称和问题说明，装饰图形与手写提示均不参与键盘导航。
 页边可靠总分使用 Caveat Bold 24px。原始总分达到 80 时显示蓝色数字及 Path 对勾，低于 80 时显示红色数字，不可靠分句以待核对色显示问号。总分卡的闭合贝塞尔曲线使用总分文字的画刷，描边宽 2.25。三项分数条使用 Feedback.Good。
 MainWindow.Annotations.cs 在双栏中将选中问题词的可见文字片段连至批注卡左边缘。虚线位于独立的透明绘图层，宽 1.5。两端按各自滚动视口裁剪，滚动、换行和缩放后重新定位，端点相同时复用原路径。切换到单栏或其他模块、词或卡片滚出视口时隐藏连线。
@@ -90,24 +96,25 @@ Fetch-Models.ps1 默认安装 core 组，只包含 phones 和 asr。离线转写
 连续段落
 录音和导入的上限均为 300 秒，reference 最长 6000 字符。engine\passages.py 先按标点和换行分句，超过 42 词的分句优先按从句切开。词转写模型每次分析 12 秒的核心音频，两侧各取最多 2 秒上下文。丢弃重叠边缘的预测后，整段连续解码出带时间的词，再用词级编辑距离将原文按次序定位到音频。每个定位区间复用单句音素评测，结果中的词和音素时间均相对于整段录音开头。明显缺少或无法可靠区分的分句保留为空区间。
 段落返回 sections，每项含 index、reference、firstWord、wordCount、status、起止秒数、转写、分数及原因。0 起算的 firstWord 指向顶层 words。sentenceCount 与 assessedCount 是分句总数和可靠评分句数。整段 reliable 为真时，scores 为各可靠分句按原文词数加权的结果。旧单句保持原有返回格式，旧练习记录可以直接打开。协议仍使用同一 POST /assess。
-POST /prepare 接受含 reference 的 JSON，用同一套分句器返回 sections 和带音标的 words。ipa 是英式评分的首选词典读音。britishIpa 和 americanIpa 分别是两种示范的独立读词音标，sapi 供美式系统语音朗读。POST /demo 接受 voice（gb-cori 或 gb-northern）与 reference，返回 sampleRate 和 Base64 编码的 16 位小端单声道 pcm。客户端按原文依次合成、播放各分句。示范使用本机 CPU，声音选择保存于 preferences.json 的 demoVoiceId。示范与读音查询均不写练习历史。
+POST /prepare 接受含 reference 的 JSON，用同一套分句器返回 sections 和带音标的 words。ipa 是英式评分的首选词典读音。britishIpa 和 americanIpa 分别是两种示范的独立读词音标，sapi 供美式系统语音朗读。POST /demo 接受 voice（gb-cori 或 gb-northern）与 reference，返回 sampleRate 和 Base64 编码的 16 位小端单声道 pcm。客户端按原文依次合成、播放各分句。示范使用本机 CPU，声音选择保存于 preferences.json 的 demoVoiceId。示范与读音查询均不写练习历史。 /demo 的 isolated=true 表示只读单个词，英音 the 采用独立强读 /ðiː/。桌面端分别缓存单读和句读音频。
 
 英式评分
 engine\gb_reference.py 加载 engine\lexicons 中的英式词典，按单词组织 UK 音素、收录的异读、常见弱读和可选的连读 r。对有多个候选的词，先用全文对齐估计词边界，再在同一帧区间比较候选的 CTC 似然。选定的音素进入正式的整句强制对齐、GOP 错音模型和分数预测。两套词典均无条目时，使用英国 eSpeak 规则，并为词级报告标记 guessed。英式设置保留长音、LOT/THOUGHT 和非卷舌 NURSE 的区别。声学网络、英语错音和评分模型沿用原版 English distilled 权重。词典与许可见 source\licenses\British-scoring-lexicons.txt。
 应用携带的 OpenPronounce 1.1.0 已接入地区词典和对应的英语评分权重。若重新安装上游 Python 包，请在应用根目录运行 git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-GB.patch。该差异文件以未修改的 1.1.0 为基线。
 新结果包含 referenceAccent=en-GB 与 referenceProfile=en-GB-rp-v1。旧记录缺少版本字段时按 en-US 读取。POST /rescore 接受录音 id，读取同一 recordings WAV，在 SQLite 的 assessment_versions 表中按录音与参考版本保存结果和原始证据。练习日期、数量和原始 attempts 记录均保留，重复请求使用已保存的英式版本。历史列表和单条详情读取同一生效版本。
+逐词反馈在新评测、历史读取和统计中统一由 engine/pronunciation_feedback.py 解释，保留原始 flagged、missing、risk。音素风险达到 0.5 时结合整词判断、同位置的词典与转写差异判定。若替换正好构成专项库里的最小对立词，词与音均有有效时间且音素风险达到 0.65，也可独立提示。英式 /əʊ/ 对 /oʊ/ 单独出现时只给回听提示。疑似漏词仅在同位置转写吻合、各音均有时间且读音相容时降级。
 
 练习统计
 GET /stats?days=30 返回本机练习统计，沿用 X-Session 会话验证。days 为 7 至 365 的整数，省略时取 30，空值、重复值或越界值返回 HTTP 400。桌面端可调用 EngineClient.GetStatsAsync(days)。
 窗口按本机日历划分。以今天为最后一天向前取 days 天，再向前取相同天数作对照。日期取自录音原始 UTC created，转换时使用该时刻的本地时区规则。每次已保存的录音计一次练习，时长取 duration 秒，包含待核对的录音。单句重练也是一次独立练习。英式重评覆盖同一条录音的评分证据，仍使用原练习日期和次数。
 practice.daily 从早到晚逐日返回 date、attempts、sentences、seconds，空白日补零。sentences 按原录音的本地日期累计可靠句数，单句及单句重练各计一句，整段按可靠分句逐句计数。practice.today 单独返回本地今天的 attempts 和 sentences。practice.attempts 为当前窗口的录音总数。streak 从今天向前数，今天尚未练习时从昨天向前数，可以超过统计窗口。averageTotal 和 previousAverageTotal 分别取各窗口内可靠整次评测的 scores.total 的算术平均，保留一位小数，至少需一个有效总分。仅部分分句可靠的整段仍有练习量，其可靠分句提供音素和单词证据。
-音素统计只取可靠单句或可靠分句 [firstWord, firstWord + wordCount) 内的词，忽略 guessed 和 missing。每个 phones 条目计一次 occurrence，risk ≥ 0.5 计一次 problem。只有 heard 非空且不同于原 expected 时，才对该 heard 的混淆次数加一。44 个 RP 音素固定在 practice_stats.py，同音素的记号 ɛ/e、g/ɡ、r/ɹ、iə/ɪə、ɛə/eə 分别归为 e、ɡ、ɹ、ɪə、eə。其余 expected 合并为 other。
+音素统计只取可靠单句或可靠分句 [firstWord, firstWord + wordCount) 内的词，忽略 guessed 和 missing。每个 phones 条目计一次 occurrence，按 pronunciation_feedback.annotate 生成的 phone.problem 计问题次数。只有 heard 非空且不同于原 expected 时，才对该 heard 的混淆次数加一。44 个 RP 音素固定在 practice_stats.py，同音素的记号 ɛ/e、g/ɡ、r/ɹ、iə/ɪə、ɛə/eə 分别归为 e、ɡ、ɹ、ɪə、eə。其余 expected 合并为 other。
 返回对象含 generated（UTC ISO 时间）、days、practice、phonemes、weakest、words。phonemes 每项含 phone、occurrences、problems、accuracy、previousAccuracy、delta、reliable、confusions、words。accuracy 为正确次数除以总次数，零次时为 null。当前至少出现 10 次才标为可靠。前窗少于 10 次时 previousAccuracy 和 delta 为 null，当前零次也无 delta。音素按准确度升序排列，同分优先出现较多者，再按音素排序。未出现的音素放在有数据者之后，有其他符号时 other 单列在末尾。weakest 取可靠 RP 音素中准确度最低的五项。
-每个音素的 confusions（heard、count）和 words（word、count）各列前五，分别按混淆次数和该词中该音素的问题次数排序，同次数按文字排序。顶层 words 列出当前窗口内所有被标记过的小写原词。seen 包括读对的次数。flagged 按词出现计数，一次出现即使有多个问题音也只计一次。词自身有 flagged 标记，或有达到阈值且 heard 不同的候选音时计入。lastFlagged 是最近标记的本地日期，phone 为最常出问题的目标音，缺少音素证据时为 null。词表按标记次数、最近日期、拼写排序。
+每个音素的 confusions（heard、count）和 words（word、count）各列前五，分别按混淆次数和该词中该音素的问题次数排序，同次数按文字排序。顶层 words 列出当前窗口内所有被标记过的小写原词。seen 包括读对的次数。flagged 按词出现计数，一次出现即使有多个问题音也只计一次。按生效的 word.review 计入。lastFlagged 是最近标记的本地日期，phone 为最常出问题的目标音，缺少音素证据时为 null。词表按标记次数、最近日期、拼写排序。
 统计从与历史共用的生效版本查询中读取本窗和前窗内的评测。若连续练习延伸到更早日期，仅用 created 索引核对该日是否有录音。各天数的结果缓存在内存中。练习总数、最新 created、重评版本数或最新 assessedAt 变化时重新计算，跨本地午夜或时区变化时重新划窗。进程可以直接响应统计请求，首次设备查询或语音推理时才初始化共享的推理运行时。
 
 本段报告
-跟读纸面页脚的“本段报告 →”和进步页整段记录旁的“报告”打开同一个子视图。对象是已保存且至少有两个分句的整段评测，包含全部待核对的评测。单句练习与单句重练沿用课本页。评测成功后页脚入口高亮五秒，进入报告或更换练习即清除。录音、评测和准备期间沿用导航锁定。
+整段评测完成后，跟读纸面的“查看本段报告 →”与分数卡中的“本段报告”打开同一子视图。未全部评分或整段缺少有效总分时，纸面显示已评分句数。进步页仍可查看历史整段记录中的待核对分句。只有刚评分的记录触发约 1.2 秒的双闪光圈，打开历史或回到课本直接显示最终状态。录音、评测和准备期间沿用导航锁定。
 报告使用 BodyScroll。宽度达到 872 个布局单位时，左栏放总分和逐句回顾，右栏放问题音与下一步，两栏约为 3:2，最大总宽 1152。窄窗口顺序堆叠。总分区是本页唯一的 PaperCard。原文可在文本库找到时显示当前界面语言的标题，其他文本用首句的首行作标题。日期按本机时区及当前界面语言显示。
 本次整段的总分、准确度、流利度和韵律直接取可靠评测的 scores.total、accuracy、fluency、prosodic。通过 /history 的 sentenceKey、原录音时间和整段标记查找更早的同文本可靠记录，排除本次录音及单句重练。上一条记录的详细分项来自 /attempt/{id}。变化保留到十分位。缺少有效对照值时隐藏该项变化。折线按时间先后画最近至多六个可靠总分，80 分处为虚线，有两个数据点才显示。查看旧报告时只使用截至该次练习的数据。
 逐句回顾与课本页共用问题词波浪线、漏读删除线、Caveat 页边分数与手绘对勾。待核对的分句显示问号，悬停可读原因。耳机播放这次录音的分句区间，扬声器按该篇当前范读来源播放对应分句。返回原文保留句、词位置，点句子可定位到该句，再读本段清除旧评分与选词，已保存的历史仍可打开。
@@ -146,7 +153,7 @@ GET /drill/summary 返回词对组、每组最近六个有效听辨和跟读结�
 练习区只有练习卡有错位阴影。音标用打包的 Charis SIL，手写批注只包含对比词的拉丁字母和问号，对勾用 Path。示范按声音和单词缓存，录音与播放共用 Audio.cs。两种语言的发音要点在 DrillTip_* 资源中。
 
 易错词本（间隔复习）
-普通朗读保存时在同一个 SQLite 事务中记录可靠分句的逐词标记，包括单句、整段可靠分句和单句重练。词的判定与桌面 Word.NeedsReview 一致：排除推测词；漏读、被评测器标记或存在 risk ≥ 0.5 且 heard 非空并与 expected 不同的候选音，都算标记。以小写原词归并，忽略数字、单字母和 reading_hints.FUNCTION_WORDS。标记在最近 30 个本地日期内出现在两条不同练习记录时入第 1 盒，当天到期。一条录音里多次标记只算一次入本依据，词表的“原文标记”按实际出现次数计。首次升级会从这段时间的历史回填，优先使用有效的英式重评版本；同一练习重评只替换原有依据。单词卡保留最近出错的原句和词的位置，问题音取标记词中最高风险候选的 expected，按出现次数汇总。
+普通朗读保存时在同一个 SQLite 事务中记录可靠分句的逐词标记，包括单句、整段可靠分句和单句重练。词的判定与桌面 Word.NeedsReview 一致：沿用引擎的 review 和 omission，按具体问题音的 problem 记录。首次打开旧库时按生效评测重建依据，保留原录音、历史评分和有复习记录的卡片。以小写原词归并，忽略数字、单字母和 reading_hints.FUNCTION_WORDS。标记在最近 30 个本地日期内出现在两条不同练习记录时入第 1 盒，当天到期。一条录音里多次标记只算一次入本依据，词表的“原文标记”按实际出现次数计。首次升级会从这段时间的历史回填，优先使用有效的英式重评版本；同一练习重评只替换原有依据。单词卡保留最近出错的原句和词的位置，问题音取标记词中最高风险候选的 expected，按出现次数汇总。
 POST /wordbook/review 接收 id 和 word，复用本机普通评分器。可靠且整词没有标记为正确。静音、录音太短和无法可靠对齐时原样保留盒位、到期日和复习次数，提示重录。同一个 id 重试只返回已保存的结果。正确后按新盒位排期：第 1 盒到第 2 盒隔 2 天，再升盒分别隔 4、8、16 天。第 5 盒再次正确记为已掌握，保留词条，due 为 null。可靠的错误回到第 1 盒，次日复习，lapses 加一。截止日按本地日历跨天，过期词优先于今天到期的词，同日按盒位和拼写排序。复习后删除草稿，回听仅保留在当前专项会话的内存中。
 GET /wordbook 返回 due、words、total、mastered、tomorrow、reviewedToday 和本地 date。词表显示盒位、下次复习日期、原文标记数以及复习出错次数。DELETE /wordbook/{word} 移除词条，之后需要两次新的普通练习标记才会重新加入。首页把复习项附在当天已有练习之后，标题显示剩余词数，完成后显示今天实际复习的词数和蓝勾。专项复习独立保存，普通练习历史、报告、连续天数和每日句数都由普通朗读决定。
 易错词本改动文件包括 engine/wordbook.py、engine/service.py、tests/test_wordbook.py、source/developer-notes.zh-CN.txt，以及 source/Desktop 下的 WordbookModels.cs、EngineClient.cs、HomePractice.cs、MainWindow.Home.cs、MainWindow.Drills.cs、MainWindow.xaml.cs、Pages/WordbookPage.xaml、Pages/WordbookPage.xaml.cs、Pages/DrillsPage.xaml、Pages/DrillsPage.xaml.cs、Pages/HomePage.xaml.cs、Strings.resx 和 Strings.zh-CN.resx。
@@ -172,7 +179,7 @@ source/Desktop 下的 Audio.cs、DrillModels.cs、EngineClient.cs、HomePractice
 单句重练与范读
 单句重练复用 POST /assess。请求可包含 sentencePractice，其中 passage 是全文，sectionIndex 是从零开始的句子位置，parentId 是可选的整段练习 ID。服务校验句子与位置，再将这次独立录音和评分写入 attempts。历史、按英式重评和中断重试均保留这一关联。
 导入范读时，桌面将 WAV 转为 16 kHz 单声道 PCM，放在 example-drafts，再向 /examples/import 提交 id、reference 和 name。服务使用本地 ASR 时间戳匹配原文，确认的分句和词才有可播放的范围。导入成功的范读位于 examples 目录，元数据写入 example_tracks。/examples 接受原文并返回该篇的范读。/examples/timing 接受 reference、sampleRate 和以 Base64 编码的单声道 16 位 pcm，为内置声音生成的整句音频返回词时间。
-MainWindow.SentencePractice.cs 管理原段、重练和历史切换。MainWindow.Examples.cs 管理范读来源、整句样音缓存和词片段。处于单句重练时，查找自带范读始终使用全文和原句的位置。语境回听保留选中词及同句前后各一个已定位的相邻词。
+MainWindow.SentencePractice.cs 管理原段、重练和历史切换。MainWindow.Examples.cs 管理范读来源、整句样音缓存和词片段。处于单句重练时，查找自带范读始终使用全文和原句的位置。语境回听保留选中词及同句前后各一个已定位的相邻词。 合成范读的定位等待最多两秒，未及时定位时直接播放已有的完整句音频，定位任务可供下次复用。导入范读按词组、原句、内置声音朗读原句的顺序回退。
 
 文本库
 

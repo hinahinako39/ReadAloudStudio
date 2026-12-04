@@ -17,6 +17,7 @@ public partial class CoachSettingsWindow : Window
     {
         SourceInitialized += ThemeManager.WindowSourceInitialized;
         InitializeComponent();
+        ReduceMotionOption.IsChecked = Preferences.Current.ReduceMotion;
         ProviderBox.ItemsSource = CoachProvider.All.Prepend(CoachProvider.Off);
         ProviderBox.SelectedItem = settings.CurrentProvider ?? CoachProvider.Off;
         Closed += (_, _) => { lifetime.Cancel(); lifetime.Dispose(); };
@@ -113,6 +114,7 @@ public partial class CoachSettingsWindow : Window
         {
             if (Provider == CoachProvider.Off) settings.Disable();
             else settings.Save(ReadForm());
+            StudioMotion.SetReduced(ReduceMotionOption.IsChecked == true);
             DialogResult = true;
         }
         catch (InvalidOperationException ex) { Status(ex.Message, true); }

@@ -13,7 +13,7 @@ namespace ReadAloudStudio;
 
 public partial class MainWindow
 {
-    private sealed record PaperLine(ReadingSection Section, Grid Row, Hyperlink Number, Border NumberBadge, StackPanel Body, TextBlock Preview)
+    private sealed record PaperLine(ReadingSection Section, Grid Row, Hyperlink Number, Border NumberBadge, StackPanel Body, TextBlock Preview, Canvas PreviewInk)
     {
         internal int HintRevision { get; set; }
     }
@@ -32,21 +32,47 @@ public partial class MainWindow
         PracticePage.MaxWidth = widePractice ? maxPaper + gap + maxMargin : maxPaper;
         PracticePage.ColumnDefinitions[1].Width = new GridLength(widePractice ? gap : 0);
         PracticePage.ColumnDefinitions[2].Width = new GridLength(widePractice ? Math.Min(sidebar, spread - gap - minPaper) : 0);
-        Grid.SetColumn(MarginScroll, widePractice ? 2 : 0);
-        Grid.SetRow(MarginScroll, widePractice ? 0 : 1);
-        MarginScroll.Margin = widePractice ? new Thickness(0) : new Thickness(0,20,0,0);
+        Grid.SetColumn(FeedbackColumn, widePractice ? 2 : 0);
+        Grid.SetRow(FeedbackColumn, widePractice ? 0 : 1);
+        FeedbackColumn.Margin = widePractice ? new Thickness(0,0,2,0) : new Thickness(0,20,0,0);
+        var parent = widePractice ? ReaderColumn : PracticePage;
+        if (AnalysisColumn.Parent != parent)
+        {
+            ((Panel)AnalysisColumn.Parent).Children.Remove(AnalysisColumn);
+            parent.Children.Add(AnalysisColumn);
+        }
+        Grid.SetRow(AnalysisColumn,widePractice ? 3 : 2);
         EditorScroll.MaxHeight = widePractice ? Math.Max(80, (height - 310) * .55) : double.PositiveInfinity;
         ApplyPracticeScrolling();
         TrackFeedbackConnector();
         if (phase == Phase.Recording) RequestPaperPosition();
     }
 
+    private void PracticePartSizeChanged(object sender, SizeChangedEventArgs e) => UpdatePaperHeight();
+
+    private void UpdatePaperHeight()
+    {
+        if (RecordingDesk == null || BodyScroll.ViewportHeight <= 0) return;
+        double room = BodyScroll.ViewportHeight - PageFrame.Margin.Top - PageFrame.Margin.Bottom -
+            RecordingDesk.ActualHeight - RecordingDesk.Margin.Top - EditorScroll.ActualHeight - 4;
+        PracticeCard.MaxHeight = widePractice ? Math.Max(145,Math.Floor(room)) : double.PositiveInfinity;
+    }
+
+    private void PositionMargin()
+    {
+        var shift = (System.Windows.Media.TranslateTransform)FeedbackColumn.RenderTransform;
+        // Stop at the end of the article so even a sidebar taller than the viewport can be read to its bottom.
+        double travel = Math.Max(0,PracticePage.ActualHeight - FeedbackColumn.ActualHeight);
+        shift.Y = widePractice && IsTextbook ? Math.Clamp(BodyScroll.VerticalOffset,0,travel) : 0;
+        RepositionConnector(this,EventArgs.Empty);
+    }
+
     private void ApplyPracticeScrolling()
     {
-        BodyScroll.VerticalScrollBarVisibility = IsTextbook && widePractice ?
-            ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto;
-        EditorScroll.VerticalScrollBarVisibility = MarginScroll.VerticalScrollBarVisibility =
-            widePractice ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        BodyScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
+        EditorScroll.VerticalScrollBarVisibility = widePractice ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        UpdatePaperHeight();
+        PositionMargin();
         UpdatePaperScrollBar();
     }
 
@@ -179,7 +205,10 @@ public partial class MainWindow
         marginScore.Margin = new Thickness(0,3,2,0);
         Grid.SetColumn(marginScore,2);
         row.Children.Add(gutter); row.Children.Add(body); row.Children.Add(marginScore);
-        paperLines.Add(new(section,row,number,badge,body,preview));
+        var ink = new Canvas { IsHitTestVisible=false, Focusable=false };
+        Grid.SetColumn(ink,1);
+        row.Children.Add(ink);
+        paperLines.Add(new(section,row,number,badge,body,preview,ink));
         PaperRows.Children.Add(row);
         StylePaperLine(index,false);
     }
@@ -216,27 +245,23 @@ public partial class MainWindow
     private void UpdatePaperIssues()
     {
         reviewWords = markedPreviewWords.Keys.Order().ToArray();
-        int missing = markedPreviewWords.Values.Count(mark=>mark.Missing);
-        int pronunciation = reviewWords.Length - missing;
         NextMarked.Visibility = reviewWords.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         NextMarked.Content = Tr(reviewWords.Length == 1 ? "ViewFlag" : "NextFlag");
-        PronunciationLegend.Text = Tr("PronunciationCount",pronunciation);
-        PronunciationLegend.Visibility = pronunciation > 0 ? Visibility.Visible : Visibility.Collapsed;
-        MissingWordLegend.Text = Tr("MissingCount",missing);
-        MissingWordLegend.Visibility = missing > 0 ? Visibility.Visible : Visibility.Collapsed;
-        IssueCard.Visibility = reviewWords.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        IssueCount.Text = Tr("FlaggedWords",reviewWords.Length);
-        var common = markedPreviewWords.Values.Select(mark=>mark.Candidate?.Expected)
-            .Where(sound=>!string.IsNullOrWhiteSpace(sound)).GroupBy(sound=>sound).MaxBy(group=>group.Count());
-        IssueSound.Visibility = common == null ? Visibility.Collapsed : Visibility.Visible;
-        PhoneticText.Render(IssueSound,common == null ? "" : Tr("FrequentSound",common.Key!,common.Count()));
+        IssueSummary.Visibility = attempt != null && practiceSections.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        var common = markedPreviewWords.Values.Select(mark => mark.Candidate?.Expected)
+            .Where(sound => !string.IsNullOrWhiteSpace(sound)).GroupBy(sound => sound)
+            .OrderByDescending(group => group.Count()).ThenBy(group => group.Key,StringComparer.Ordinal).FirstOrDefault();
+        string summary = Tr("PassageFlagCount",reviewWords.Length);
+        if (common != null) summary += " · " + Tr("PassageCommonPhone",common.Key!);
+        PhoneticText.Render(IssueSummary,summary);
     }
 
-    private void RenderWords(bool highlightFirst)
+    private void RenderWords(bool highlightFirst,bool following)
     {
         if (paperLines.Count == 0) return;
         if (activeLine != sectionIndex)
         {
+            FinishCorrectionInk();
             int previous = activeLine;
             if (previous >= 0)
             {
@@ -277,7 +302,7 @@ public partial class MainWindow
             RequestPaperPosition();
         }
         ShowReaderHint();
-        if (word >= 0 || highlightFirst) HighlightReader(word >= 0 ? word : paperLines[activeLine].Section.FirstWord, false);
+        if (word >= 0 || highlightFirst) HighlightReader(word >= 0 ? word : paperLines[activeLine].Section.FirstWord, following);
         else { StyleReaderWord(highlighted, false); highlighted = -1; }
     }
 
@@ -326,10 +351,10 @@ public partial class MainWindow
         return paragraph;
     }
 
-    private void StyleReaderWord(int index, bool selected)
+    private void StyleReaderWord(int index, bool selected, int duration=0)
     {
         if (!readerTokens.TryGetValue(index,out var token)) return;
-        token.SetCurrent(selected);
+        token.SetCurrent(selected,duration);
         var cue = HintsVisible ? prepared?.Words.ElementAtOrDefault(index) : null;
         bool hasCorrection = token.PronunciationIssue || token.Omission;
         token.FontWeight = cue?.Role == "content" ? FontWeights.SemiBold : FontWeights.Normal;
@@ -354,7 +379,7 @@ public partial class MainWindow
                     if (i!=index) StyleReaderWord(i,false);
             }
             else StyleReaderWord(previous,false);
-            StyleReaderWord(index,true);
+            StyleReaderWord(index,true,follow ? 120 : 220);
         }
         if (follow && phase==Phase.Recording) RequestPaperPosition();
     }

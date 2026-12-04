@@ -45,6 +45,7 @@ public sealed class PaperWordButton : Button
 
     private InkPath? marker, wave;
     private bool current, pending, dirty = true;
+    private int pendingMarkerDuration;
 
     public override void OnApplyTemplate()
     {
@@ -60,12 +61,21 @@ public sealed class PaperWordButton : Button
         InvalidateInk();
     }
 
-    internal void SetCurrent(bool selected)
+    internal void SetCurrent(bool selected,int duration=0)
     {
+        if (current != selected) pendingMarkerDuration = selected ? duration : 0;
         current = selected;
         if (marker == null) return;
         if (selected && dirty && !TryDrawInk()) QueueInk();
         marker.Visibility = selected ? Visibility.Visible : Visibility.Hidden;
+        if (marker.RenderTransform is not ScaleTransform scale || scale.IsFrozen)
+            marker.RenderTransform = scale = new ScaleTransform();
+        if (selected && pendingMarkerDuration > 0)
+        {
+            StudioMotion.Current.Tween(scale,ScaleTransform.ScaleXProperty,0,1,pendingMarkerDuration);
+            pendingMarkerDuration = 0;
+        }
+        else if (!selected) StudioMotion.Current.Stop(scale,ScaleTransform.ScaleXProperty);
     }
 
     protected override void OnRenderSizeChanged(SizeChangedInfo info)
@@ -146,10 +156,25 @@ public sealed class PaperWordButton : Button
         InkPositionChanged?.Invoke(this,EventArgs.Empty);
     }
 
-    private static void DrawWave(StreamGeometryContext drawing, double left, double right, double y)
+    internal void AnimateWave(int delay)
+    {
+        if (dirty) TryDrawInk();
+        if (wave?.Data != null && PronunciationIssue) MainWindow.DrawStroke(wave,250,delay);
+    }
+
+    internal void FinishWave()
+    {
+        if (wave == null) return;
+        StudioMotion.Current.Stop(wave,InkPath.StrokeDashOffsetProperty);
+        wave.StrokeDashArray = null;
+    }
+
+    internal static void DrawWave(StreamGeometryContext drawing, double left, double right, double y)
     {
         const double wavelength = 12, amplitude = 1.7, frequency = 2*Math.PI/wavelength;
-        drawing.BeginFigure(new Point(left,y),false,false);
+        // WPF omits non-fillable figures when flattening a geometry to measure its stroke.
+        // Both wave Paths have a null Fill, so the open figure is still drawn with the pen alone.
+        drawing.BeginFigure(new Point(left,y),true,false);
         // Cubic Hermite segments follow the sine and its tangent, including the last partial period.
         for (double x=left; x<right;)
         {

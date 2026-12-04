@@ -21,6 +21,8 @@ public partial class MainWindow
     private int ExampleSectionIndex => sentenceSession?.Origin.SectionIndex ?? sectionIndex;
     private int WordInSentence => word-(CurrentSection?.FirstWord ?? 0);
     private string ExampleSentence => CurrentSection?.Reference ?? reference;
+    private DemoVoice WordExampleVoice => SelectedVoice.Track == null ? SelectedVoice :
+        builtinVoices.FirstOrDefault(v => v.Id == prefs.DemoVoiceId) ?? DemoVoice.Default;
 
     private static string SourceKey(string text) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ReplaceLineEndings("\n").Trim())));
@@ -62,13 +64,13 @@ public partial class MainWindow
             ? Visibility.Visible : Visibility.Collapsed;
         PlayBundled.IsEnabled = idle;
         var track=SelectedVoice.Track;
-        bool canFindWord=SelectedWord()!=null && (track==null || ImportedExcerpt(track,false)!=null);
+        bool hasWord=SelectedWord()!=null;
         bool canFindSentence=track==null || track.Sections.ElementAtOrDefault(ExampleSectionIndex)?.CanPlay==true;
-        PlayWordExample.IsEnabled=idle && canFindWord && (track!=null || SelectedVoice.British || prepared!=null || preparedText==null);
-        PlayContext.IsEnabled=idle && canFindWord;
-        PlayContext.ToolTip=Tr(track!=null && !canFindWord ? "UnlocatedWord" : "ContextHelp");
+        PlayWordExample.IsEnabled=idle && hasWord;
+        PlayContext.IsEnabled=idle && hasWord;
+        PlayContext.ToolTip=Tr("ContextHelp");
         ToolTipService.SetShowOnDisabled(PlayContext,true);
-        PlayWordExample.ToolTip=Tr(track!=null ? (canFindWord ? "ImportedWordHelp" : "UnlocatedWord") : "WordExampleHelp");
+        PlayWordExample.ToolTip=Tr("IsolatedExampleVoice", WordExampleVoice.Label);
         ToolTipService.SetShowOnDisabled(PlayWordExample,true);
         PlayExample.IsEnabled=idle && (sentenceSession==null || canFindSentence);
         PlayModelSentence.Visibility=practiceSections.Count>1 ? Visibility.Visible : Visibility.Collapsed;
@@ -133,8 +135,8 @@ public partial class MainWindow
         public Task<DemoAudio> Audio { get; }=audio;
         public Task<ExampleTrack>? Timing { get; set; }
     }
-    private readonly Dictionary<(string Voice,string Text),SentenceAudio> sampleCache=[];
-    private readonly Queue<(string Voice,string Text)> sampleOrder=[];
+    private readonly Dictionary<(string Voice,string Text,string? WordPhones),SentenceAudio> sampleCache=[];
+    private readonly Queue<(string Voice,string Text,string? WordPhones)> sampleOrder=[];
 
     private Task? voiceDownload;
     private string? downloadingVoice;
@@ -191,16 +193,17 @@ public partial class MainWindow
         if (process.ExitCode != 0) throw new IOException(Tr("VoiceDownloadFailed", group) + Environment.NewLine + detail);
     }
 
-    private SentenceAudio SentenceSample(DemoVoice voice,string phrase)
+    private SentenceAudio DemoSample(DemoVoice voice,string phrase,string? wordPhones=null)
     {
-        var key=(voice.Id,phrase);
+        var key=(voice.Id,phrase,wordPhones);
         if (sampleCache.TryGetValue(key,out var entry) && !entry.Audio.IsFaulted) return entry;
         if (entry==null)
         {
             if (sampleOrder.Count>=12) sampleCache.Remove(sampleOrder.Dequeue());
             sampleOrder.Enqueue(key);
         }
-        var audio=voice.British ? engine.Demo(voice.Id,phrase) : Task.Run(()=>WordVoice.SynthesizeAmerican(voice,phrase,""));
+        var audio=voice.British ? engine.Demo(voice.Id,phrase,isolated:wordPhones!=null) :
+            Task.Run(()=>WordVoice.SynthesizeAmerican(voice,phrase,wordPhones ?? ""));
         return sampleCache[key]=new(audio);
     }
 
@@ -221,38 +224,83 @@ public partial class MainWindow
 
     private async void ModelSentenceClick(object sender,RoutedEventArgs e) => await Safely(PlayModelSection);
 
+    private void ShowContextNotice(string text)
+    {
+        ContextNotice.Text=text;
+        ContextNotice.Visibility=Visibility.Visible;
+    }
+
+    private async Task<(double Start,double End,string Text)?> LocateContext(SentenceAudio sample, string sentence, DemoAudio audio, int local)
+    {
+        if (sample.Timing==null || sample.Timing.IsFaulted || sample.Timing.IsCanceled)
+            sample.Timing=engine.ExampleTiming(sentence,audio);
+        try
+        {
+            // A cold aligner can take much longer than playing the sentence. Its result
+            // stays cached, so a subsequent click can play the precise excerpt.
+            var timing=await sample.Timing.WaitAsync(TimeSpan.FromSeconds(2));
+            return timing.Excerpt(local,0,true);
+        }
+        catch (Exception e) when (e is TimeoutException or InvalidOperationException or IOException
+            or System.Net.Http.HttpRequestException or OperationCanceledException) { return null; }
+    }
+
     private async void ContextClick(object sender,RoutedEventArgs e) => await Safely(async () => {
         if (phase!=Phase.Idle || SelectedWord() is not { } target) return;
-        var voice=SelectedVoice;
-        if (voice.Track is { } track)
-        {
-            if (ImportedExcerpt(track,true) is { } clip) await PlayTrack(track,() => Tr("ContextExcerpt",clip.Text),clip.Start,clip.End);
-            return;
-        }
-        string sentence=ExampleSentence, text=target.Text;
+        var track=SelectedVoice.Track;
+        var voice=WordExampleVoice;
+        string sentence=ExampleSentence;
         int local=WordInSentence;
+        Func<string> description=() => Tr("ContextExcerpt",target.Text);
         StopAudio();
         int revision=playbackRevision+1;
-        if (!await EnsureDemoVoice(voice, revision-1)) return;
         bool Current() => !closing && phase==Phase.Idle && playbackRevision==revision;
-        await PlaySound(() => Tr("ContextExcerpt",text),async () => {
+        await PlaySound(() => description(),async () => {
             try
             {
-                var sample=SentenceSample(voice,sentence);
+                ShowContextNotice(Tr("PreparingContext"));
+                if (track!=null)
+                {
+                    var section=track.Sections.ElementAtOrDefault(ExampleSectionIndex);
+                    if (section?.CanPlay==true)
+                    {
+                        var part=ImportedExcerpt(track,true);
+                        description=part is { } excerpt ? () => Tr("ContextExcerpt",excerpt.Text) :
+                            () => Tr("ContextFullSentence",track.Name);
+                        ShowContextNotice(description());
+                        await player.Play(StorePaths.ExampleAudio(track.Id),part?.Start ?? section.Start,part?.End ?? section.End,false);
+                        return;
+                    }
+                }
+                if (!await EnsureDemoVoice(voice,revision))
+                {
+                    if (Current())
+                    {
+                        StopAudio();
+                        ShowContextNotice(Tr("ContextVoiceNeeded",voice.Label));
+                        Message(() => Tr("ContextVoiceNeeded",voice.Label));
+                    }
+                    return;
+                }
+                var sample=DemoSample(voice,sentence);
                 var audio=await sample.Audio;
                 if (!Current()) return;
-                if (sample.Timing==null || sample.Timing.IsFaulted) sample.Timing=engine.ExampleTiming(sentence,audio);
-                var timing=await sample.Timing;
+                var clip=track==null ? await LocateContext(sample,sentence,audio,local) : null;
                 if (!Current()) return;
-                if (timing.Excerpt(local,0,true) is not { } part) throw new InvalidOperationException(Tr("UnlocatedWord"));
-                text=part.Text;
-                Message(() => Tr("Playing",Tr("ContextExcerpt",text)));
+                var pcm=audio.Pcm;
                 int Frame(double t) => 2*Math.Clamp((int)Math.Round(t*audio.SampleRate),0,audio.Pcm.Length/2);
-                int start=Frame(part.Start),end=Frame(part.End);
-                if (end<=start) throw new InvalidOperationException(Tr("UnlocatedWord"));
-                await player.PlayPcm(audio.Pcm[start..end],new WaveFormat(audio.SampleRate,16,1));
+                if (clip is { } fragment && Frame(fragment.End)>Frame(fragment.Start))
+                {
+                    pcm=pcm[Frame(fragment.Start)..Frame(fragment.End)];
+                    description=() => Tr("ContextExcerpt",fragment.Text);
+                }
+                else description=() => Tr("ContextFullSentence",voice.Label);
+                ShowContextNotice(description());
+                Message(() => Tr("Playing",description()));
+                await player.PlayPcm(pcm,new WaveFormat(audio.SampleRate,16,1));
             }
             catch (Exception) when (!Current()) { }
+            catch (Exception e) { ShowContextNotice(Diagnostic(e.Message)); throw; }
         });
     });
 }

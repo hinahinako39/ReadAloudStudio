@@ -98,7 +98,7 @@ public partial class MainWindow
                     return;
                 var key = (voice.Id, word);
                 if (!drillSamples.TryGetValue(key, out var pending))
-                    drillSamples[key] = pending = SentenceSample(voice, word).Audio;
+                    drillSamples[key] = pending = DemoSample(voice, word, "").Audio;
                 DemoAudio audio;
                 try
                 {
@@ -107,7 +107,7 @@ public partial class MainWindow
                 catch { drillSamples.Remove(key); throw; }
                 if (!Current())
                     return;
-                await player.PlayPcm(audio.Pcm, new WaveFormat(audio.SampleRate, 16, 1));
+                await player.PlayIsolated(audio);
             }
         });
         return Current();

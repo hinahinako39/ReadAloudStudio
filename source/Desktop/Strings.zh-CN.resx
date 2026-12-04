@@ -47,7 +47,6 @@
   <data name="Refresh" xml:space="preserve"><value>刷新</value></data>
   <data name="JumpHint" xml:space="preserve"><value>点句子跳转</value></data>
   <data name="MissingHelp" xml:space="preserve"><value>带删除线的词表示疑似漏读</value></data>
-  <data name="SentenceReviewLegend" xml:space="preserve"><value>整句待核对</value></data>
   <data name="TranscriptTitle" xml:space="preserve"><value>本地转写</value></data>
   <data name="SentenceTranscript" xml:space="preserve"><value>本句转写</value></data>
   <data name="FullTranscript" xml:space="preserve"><value>查看整段转写</value></data>
@@ -57,7 +56,7 @@
   <data name="SelectWord" xml:space="preserve"><value>选择单词</value></data>
   <data name="VoiceIpaHelp" xml:space="preserve"><value>所选示范声音的独立词读音</value></data>
   <data name="PlayWord" xml:space="preserve"><value>回听这个词</value></data>
-  <data name="WordExample" xml:space="preserve"><value>听示范发音</value></data>
+  <data name="WordExample" xml:space="preserve"><value>听单词独立发音</value></data>
   <data name="WordExampleHelp" xml:space="preserve"><value>用所选声音朗读这个词</value></data>
   <data name="Voice" xml:space="preserve"><value>示范声音</value></data>
   <data name="VoiceHelp" xml:space="preserve"><value>这个声音用于单词和全文示范</value></data>
@@ -70,7 +69,6 @@
   <data name="RescoreBritish" xml:space="preserve"><value>按英式重评</value></data>
   <data name="RescoreHelp" xml:space="preserve"><value>用这次的原声重新计算英式评分</value></data>
   <data name="PauseHelp" xml:space="preserve"><value>按可靠的相邻词边界估算。句内超过 0.25 秒计一次，句间单独展示。</value></data>
-  <data name="ScoringBasis" xml:space="preserve"><value>评分依据</value></data>
   <data name="CompareTitle" xml:space="preserve"><value>同一文本的两次朗读</value></data>
   <data name="PlaybackRange" xml:space="preserve"><value>回听范围</value></data>
   <data name="TakeA" xml:space="preserve"><value>录音 A</value></data>
@@ -103,14 +101,11 @@
   <data name="PlayPassage" xml:space="preserve"><value>听整段</value></data>
   <data name="PlaySentence" xml:space="preserve"><value>听整句</value></data>
   <data name="ScoredCount" xml:space="preserve"><value>{0} / {1} 句已评分</value></data>
-  <data name="PassageScoreValue" xml:space="preserve"><value>整段参考分 {0}</value></data>
   <data name="PassageReview" xml:space="preserve"><value>整段待核对</value></data>
   <data name="WeightedHelp" xml:space="preserve"><value>按各分句的原文词数加权平均</value></data>
   <data name="NoSpeech" xml:space="preserve"><value>未识别出清晰语音。</value></data>
   <data name="MarkedHint" xml:space="preserve"><value>点标记词看反馈</value></data>
   <data name="ViewFlag" xml:space="preserve"><value>查看标记词</value></data>
-  <data name="PronunciationCount" xml:space="preserve"><value>疑似发音偏差 {0} 处</value></data>
-  <data name="MissingCount" xml:space="preserve"><value>疑似漏词 {0} 处</value></data>
   <data name="GoToSentence" xml:space="preserve"><value>跳到第 {0} 句</value></data>
   <data name="PossibleSkip" xml:space="preserve"><value>疑似漏读</value></data>
   <data name="NeedsReview" xml:space="preserve"><value>待核对</value></data>
@@ -313,8 +308,12 @@
   <data name="ImportedVoice" xml:space="preserve"><value>范读 · {0}</value></data>
   <data name="UnlocatedWord" xml:space="preserve"><value>这次范读里未能可靠定位所选词。可以听整句。</value></data>
   <data name="UnlocatedSentence" xml:space="preserve"><value>这段范读里未能可靠定位本句，可以听整段。</value></data>
-  <data name="ContextHelp" xml:space="preserve"><value>从整句范读中截取所选词和相邻词，保留实际的连读与节奏。</value></data>
-  <data name="ImportedWordHelp" xml:space="preserve"><value>听导入范读中这个词的原声。</value></data>
+  <data name="ContextHelp" xml:space="preserve"><value>播放这个词和相邻词。片段定位不足时播放整句。</value></data>
+  <data name="IsolatedExampleVoice" xml:space="preserve"><value>用{0}单独朗读完整的词。</value></data>
+  <data name="PreparingContext" xml:space="preserve"><value>正在准备范读并定位这个词…</value></data>
+  <data name="ContextFullSentence" xml:space="preserve"><value>整句范读 · {0}。暂时无法可靠截取这个词的语境。</value></data>
+  <data name="ContextVoiceNeeded" xml:space="preserve"><value>请选择或安装示范声音以播放这句话（{0}）。</value></data>
+  <data name="SoundObservation" xml:space="preserve"><value>模型觉得 /{0}/ 可能听起来更接近 /{1}/，可以回听比较。</value></data>
   <data name="AlignedCoverage" xml:space="preserve"><value>已定位 {0} / {1} 个词</value></data>
   <data name="ImportModelTitle" xml:space="preserve"><value>选择朗读当前原文的 WAV 范读</value></data>
   <data name="AligningExample" xml:space="preserve"><value>正在按原文定位范读中的句子和单词…</value></data>
@@ -521,12 +520,8 @@
   <data name="DeskMore" xml:space="preserve"><value>更多</value></data>
   <data name="SpaceKey" xml:space="preserve"><value>空格</value></data>
   <data name="HeardSentence" xml:space="preserve"><value>机器听到：{0}</value></data>
-  <data name="PassageIssues" xml:space="preserve"><value>本段问题小结</value></data>
-  <data name="FlaggedWords" xml:space="preserve"><value>标记词数 · {0}</value></data>
-  <data name="FrequentSound" xml:space="preserve"><value>最常见的问题音 · /{0}/（{1} 次）</value></data>
   <data name="CurrentReadingLine" xml:space="preserve"><value>当前句</value></data>
   <data name="PassageReport" xml:space="preserve"><value>本段报告</value></data>
-  <data name="PassageReportLink" xml:space="preserve"><value>本段报告 →</value></data>
   <data name="ReportShort" xml:space="preserve"><value>报告</value></data>
   <data name="ReportBack" xml:space="preserve"><value>返回原文</value></data>
   <data name="ReportReread" xml:space="preserve"><value>再读一遍本段</value></data>
@@ -837,4 +832,14 @@
   <data name="DiagLibrarySave" xml:space="preserve"><value>未能保存文本。</value></data>
   <data name="DiagLibraryPreview" xml:space="preserve"><value>未能统计文本。</value></data>
   <data name="DiagLibraryRemove" xml:space="preserve"><value>未能删除文本。</value></data>
+  <data name="PassageBanner" xml:space="preserve"><value>{0}/{1} 句已评分 · 本段 {2} 分</value></data>
+  <data name="PassageProgress" xml:space="preserve"><value>已评分 {0}/{1} 句</value></data>
+  <data name="ViewPassageReport" xml:space="preserve"><value>查看本段报告 →</value></data>
+  <data name="PassageFlagCount" xml:space="preserve"><value>本段：标记 {0} 个词</value></data>
+  <data name="PassageCommonPhone" xml:space="preserve"><value>最常见 /{0}/</value></data>
+  <data name="ScoringDetails" xml:space="preserve"><value>评分说明</value></data>
+  <data name="DeskSentenceExample" xml:space="preserve"><value>整句示范</value></data>
+  <data name="DeskPassageExample" xml:space="preserve"><value>整段示范</value></data>
+  <data name="ReduceMotion" xml:space="preserve"><value>减少动画</value></data>
+  <data name="ReduceMotionHelp" xml:space="preserve"><value>直接显示最终状态，同时遵循 Windows 的显示动画设置。</value></data>
 </root>

@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Lucide 0.468.0. Scale the 24-unit geometry, keeping the pen at 1.75 DIPs. -->
+  <GeometryGroup x:Key="Lucide.House" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 15 21 v -8 a 1 1 0 0 0 -1 -1 h -4 a 1 1 0 0 0 -1 1 v 8 M 3 10 a 2 2 0 0 1 .709 -1.528 l 7 -5.999 a 2 2 0 0 1 2.582 0 l 7 5.999 A 2 2 0 0 1 21 10 v 9 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 z"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.BookOpenText" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 12 7 v 14 M 16 12 h 2 M 16 8 h 2 M 3 18 a 1 1 0 0 1 -1 -1 V 4 a 1 1 0 0 1 1 -1 h 5 a 4 4 0 0 1 4 4 4 4 0 0 1 4 -4 h 5 a 1 1 0 0 1 1 1 v 13 a 1 1 0 0 1 -1 1 h -6 a 3 3 0 0 0 -3 3 3 3 0 0 0 -3 -3 z M 6 12 h 2 M 6 8 h 2"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Target" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 2 12 a 10 10 0 1 0 20 0 a 10 10 0 1 0 -20 0 Z M 6 12 a 6 6 0 1 0 12 0 a 6 6 0 1 0 -12 0 Z M 10 12 a 2 2 0 1 0 4 0 a 2 2 0 1 0 -4 0 Z"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.ChartLine" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 3 3 v 16 a 2 2 0 0 0 2 2 h 16 M 19 9 l -5 5 -4 -4 -3 3"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.LibraryBig" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 4 3 h 6 a 1 1 0 0 1 1 1 v 16 a 1 1 0 0 1 -1 1 h -6 a 1 1 0 0 1 -1 -1 v -16 a 1 1 0 0 1 1 -1 Z M 7 3 v 18 M 20.4 18.9 c .2 .5 -.1 1.1 -.6 1.3 l -1.9 .7 c -.5 .2 -1.1 -.1 -1.3 -.6 L 11.1 5.1 c -.2 -.5 .1 -1.1 .6 -1.3 l 1.9 -.7 c .5 -.2 1.1 .1 1.3 .6 Z"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.ShieldCheck" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 20 13 c 0 5 -3.5 7.5 -7.66 8.95 a 1 1 0 0 1 -.67 -.01 C 7.5 20.5 4 18 4 13 V 6 a 1 1 0 0 1 1 -1 c 2 0 4.5 -1.2 6.24 -2.72 a 1.17 1.17 0 0 1 1.52 0 C 14.51 3.81 17 5 19 5 a 1 1 0 0 1 1 1 z M 9 12 l 2 2 4 -4"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Sparkles" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 9.937 15.5 A 2 2 0 0 0 8.5 14.063 l -6.135 -1.582 a .5 .5 0 0 1 0 -.962 L 8.5 9.936 A 2 2 0 0 0 9.937 8.5 l 1.582 -6.135 a .5 .5 0 0 1 .963 0 L 14.063 8.5 A 2 2 0 0 0 15.5 9.937 l 6.135 1.581 a .5 .5 0 0 1 0 .964 L 15.5 14.063 a 2 2 0 0 0 -1.437 1.437 l -1.582 6.135 a .5 .5 0 0 1 -.963 0 z M 20 3 v 4 M 22 5 h -4 M 4 17 v 2 M 5 18 H 3"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Languages" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 5 8 l 6 6 M 4 14 l 6 -6 2 -3 M 2 5 h 12 M 7 2 h 1 M 22 22 l -5 -10 -5 10 M 14 18 h 6"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.FileText" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 15 2 H 6 a 2 2 0 0 0 -2 2 v 16 a 2 2 0 0 0 2 2 h 12 a 2 2 0 0 0 2 -2 V 7 Z M 14 2 v 4 a 2 2 0 0 0 2 2 h 4 M 10 9 H 8 M 16 13 H 8 M 16 17 H 8"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Headphones" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 3 14 h 3 a 2 2 0 0 1 2 2 v 3 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 v -7 a 9 9 0 0 1 18 0 v 7 a 2 2 0 0 1 -2 2 h -1 a 2 2 0 0 1 -2 -2 v -3 a 2 2 0 0 1 2 -2 h 3"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Play" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 6 3 20 12 6 21 6 3 Z"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Mic" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 12 2 a 3 3 0 0 0 -3 3 v 7 a 3 3 0 0 0 6 0 V 5 a 3 3 0 0 0 -3 -3 Z M 19 10 v 2 a 7 7 0 0 1 -14 0 v -2 M 12 19 L 12 22"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Square" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 5 3 h 14 a 2 2 0 0 1 2 2 v 14 a 2 2 0 0 1 -2 2 h -14 a 2 2 0 0 1 -2 -2 v -14 a 2 2 0 0 1 2 -2 Z"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Music2" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 4 18 a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0 Z M 12 18 V 2 l 7 4"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Volume2" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 11 4.702 a .705 .705 0 0 0 -1.203 -.498 L 6.413 7.587 A 1.4 1.4 0 0 1 5.416 8 H 3 a 1 1 0 0 0 -1 1 v 6 a 1 1 0 0 0 1 1 h 2.416 a 1.4 1.4 0 0 1 .997 .413 l 3.383 3.384 A .705 .705 0 0 0 11 19.298 z M 16 9 a 5 5 0 0 1 0 6 M 19.364 18.364 a 9 9 0 0 0 0 -12.728"/>
+  </GeometryGroup>
+  <GeometryGroup x:Key="Lucide.Ellipsis" Transform=".75,0,0,.75,0,0">
+    <PathGeometry Figures="M 11 12 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0 Z M 18 12 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0 Z M 4 12 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0 Z"/>
+  </GeometryGroup>
+</ResourceDictionary>

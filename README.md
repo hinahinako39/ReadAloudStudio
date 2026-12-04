@@ -1,14 +1,14 @@
 # Stefn
 
-**[Download for Windows x64 (ZIP · v1.0.0-r2)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.0.0-r2/Stefn-1.0.0-win-x64-update.zip?sha=a07321ec)** · [Install or update](#install-or-update-on-windows) · [Latest release](https://github.com/hinahinako39/ReadAloudStudio/releases/latest)
+**[Download for Windows x64 (ZIP · v1.1.0)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip)** · [SHA-256](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip.sha256) · [Install or update](#install-or-update-on-windows) · [Release notes](https://github.com/hinahinako39/ReadAloudStudio/releases/tag/v1.1.0)
 
 [简体中文](README.zh-CN.md) · **English**
 
 **Read a passage aloud and see which sentence to practise next.** Stefn transcribes each sentence and gives you feedback on individual words. Once you download the speech models, you can practise and get a score offline without a language model or an API key.
 
-![A scored reading with “think” marked in the second sentence, feedback on its first sound on the right, and a single-sentence practice button below the microphone](docs/images/feedback-en.png)
+![A scored passage with “think” selected in sentence two, feedback on its first sound and two ways to open the passage report](docs/images/feedback-en.png)
 
-In this recording, the transcript gets *think* right, but the pronunciation feedback suggests its opening /θ/ sounded closer to /s/. Select the word to hear your own recording, then use the button beneath the microphone to practise just that sentence.
+In this recording the independent transcript reads *think*. The sound feedback flags its opening /θ/ as closer to /s/. Select the word to compare your recording with its model pronunciation, or choose **Practise this sentence** to try the second sentence again.
 
 ## Start on Home
 
@@ -53,7 +53,7 @@ Apply the British English scoring patch once to a fresh installation of OpenPron
 
 1. In **Read Aloud**, choose **Change text**, select or enter the text you recorded, then click **Use this text**.
 2. On the recording desk below the text, choose **More** → **Import my recording** and open your own WAV file to see its independent transcript and scores.
-3. To use the same WAV as a model reading, choose **Import model WAV** from the same menu. Select a word, then choose **Hear in context** to hear it with its neighbours.
+3. To use the same WAV as a model reading, choose **Import model WAV**. **Hear in context** plays the selected word with its neighbours, or the full sentence when the clip cannot be located. **Hear word alone** pronounces the complete word in your last selected built-in voice.
 
 To hear Cori or the Northern English voice, choose it and start playback. Confirm the first download for that voice. Installed voices remain available offline. For manual installation, run `.\source\Fetch-Models.ps1 -Group cori` or `.\source\Fetch-Models.ps1 -Group northern`.
 
@@ -63,7 +63,11 @@ By default, your recordings, imported model readings and practice history are st
 
 Each sentence has a numbered row on the reading page. A yellow highlight follows your words and the page scrolls vertically as you reach the next sentence. The tracker uses the script and recent speech to find your place, holds during pauses and can pick up later words after a skip. Once you finish, Stefn transcribes the audio independently and scores the recording.
 
-Select a line number to jump to a sentence or a marked word to hear it again. A red wavy underline flags a possible pronunciation issue, a strikethrough marks a possible omission and a question mark in the margin means the sentence score needs review. After a passage of two or more sentences has been assessed, open **Passage report** at the foot of the page to replay each sentence or practise a low-scoring one. If you have a previous reliably scored recording of the same passage, the report also shows how your scores changed.
+Select a line number to jump to a sentence or a marked word to hear it again. A red wavy underline marks a pronunciation worth checking, a strikethrough marks a possible omission and a question mark in the margin means the sentence score needs review. You can explore less certain sound differences in the word details. A contrast that could change the word, such as *think* sounding like *sink*, can still be flagged when the transcript matches.
+
+For passages of two or more sentences, the footer shows how many sentences have a reliable score. When all are scored and the passage total is available, choose **View passage report →** in the yellow banner or **Passage report** in the score card. Replay a sentence, retry a low-scoring one or compare with an earlier scored reading of the same text.
+
+The score card shows the flagged-word count and the most common sound to revisit. Expand **Scoring details** for pauses, timing and the processing device. The transcript and sentence analysis sit below the recording desk. Turn on **Reduce motion** in **Model** settings to skip the animations. Stefn also follows the Windows animation setting.
 
 After recording, choose **Analyse the sentence** beside the transcript. The model compares the complete reference with the independent transcript and can consider several words together. For instance, `an ice cream` and `a nice cream` can sound identical in connected speech. The recogniser may have grouped the /n/ at the end of `an` with the beginning of `nice`. Each hypothesis appears alongside the quoted stretch and its local evidence. Unexplained differences remain visible. When the texts match, the panel explains that the transcript alone cannot identify a pronunciation error.
 

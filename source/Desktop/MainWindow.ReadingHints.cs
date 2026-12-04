@@ -59,7 +59,13 @@ public partial class MainWindow
 
     private void PaperHintsScrolled(object sender, ScrollChangedEventArgs e)
     {
-        if (!IsTextbook || e.OriginalSource != (widePractice ? PaperScroll : BodyScroll)) return;
+        if (!IsTextbook) return;
+        if (e.OriginalSource == BodyScroll)
+        {
+            if (e.ViewportHeightChange != 0 || e.ViewportWidthChange != 0) UpdatePaperHeight();
+            PositionMargin();
+        }
+        if (e.OriginalSource != (widePractice ? PaperScroll : BodyScroll)) return;
         if (widePractice && (e.ExtentHeightChange != 0 || e.ViewportHeightChange != 0 || e.ViewportWidthChange != 0))
             UpdatePaperScrollBar();
         StyleVisibleHintLines();

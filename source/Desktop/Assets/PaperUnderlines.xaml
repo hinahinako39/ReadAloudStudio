@@ -22,7 +22,4 @@
   <TextDecorationCollection x:Key="PaperPronunciationUnderline">
     <TextDecoration Location="Baseline" Pen="{StaticResource PaperWavePen}" PenOffset="9" PenOffsetUnit="Pixel" PenThicknessUnit="Pixel"/>
   </TextDecorationCollection>
-  <TextDecorationCollection x:Key="PaperLegendUnderline">
-    <TextDecoration Location="Underline" Pen="{StaticResource PaperWavePen}" PenOffset="2.5" PenOffsetUnit="Pixel" PenThicknessUnit="Pixel"/>
-  </TextDecorationCollection>
 </ResourceDictionary>

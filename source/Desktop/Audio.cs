@@ -185,6 +185,7 @@ internal sealed class AudioPlayer(Func<IWavePlayer> createOutput)
             startByte = Align(Math.Max(0,pad ? a-.045 : a)); endByte = Align(pad ? b+.075 : b);
         }
         reader.Position = startByte;
+        if (endByte<=startByte) throw new InvalidDataException(Tr("DiagWordRange"));
         var bytes = new byte[checked((int)(endByte - startByte))];
         reader.ReadExactly(bytes);
         await PlayPcm(bytes, format);
@@ -208,5 +209,14 @@ internal sealed class AudioPlayer(Func<IWavePlayer> createOutput)
             await done.Task;
         }
         finally { if (active == output) active = null; }
+    }
+
+    public Task PlayIsolated(DemoAudio audio)
+    {
+        // Give the output device time to start before a short initial consonant.
+        int margin = 2 * (audio.SampleRate / 8);
+        var pcm = new byte[margin + audio.Pcm.Length + margin];
+        audio.Pcm.CopyTo(pcm, margin);
+        return PlayPcm(pcm, new WaveFormat(audio.SampleRate,16,1));
     }
 }

@@ -77,7 +77,7 @@ public partial class MainWindow
         if (next >= 0 && next != sectionIndex)
         {
             sectionIndex = next;
-            RenderSection(followCursor);
+            RenderSection(followCursor,following:true);
         }
         else
         {
@@ -107,7 +107,8 @@ public partial class MainWindow
         else
         {
             word = index;
-            HighlightReader(index,true);
+            HighlightReader(index,false);
+            if (phase == Phase.Recording) RequestPaperPosition();
             RenderFocus(); DrawWave(); Controls();
         }
         if (phase == Phase.Idle) BringFeedbackIntoView();

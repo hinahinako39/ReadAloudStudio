@@ -28,6 +28,7 @@ from passages import (MAX_CHARACTERS, PUNCT, TOKEN, InputError, checked_referenc
                       split_reference, spoken_tokens, timed_words)
 import library
 import practice_stats
+import pronunciation_feedback
 import reading_hints
 import transcript_evidence
 import demo_voices
@@ -72,7 +73,8 @@ def prepare_reference(reference):
         _, scoring_groups = gb_reference.phones_by_word(" ".join(tokens))
         hints = reading_hints.sentence_hints(sentence, scoring_groups, map(gb_reference.stress_ipa, tokens), gb_reference._FORMS)
         for token, scoring_group, hint in zip(tokens, scoring_groups, hints, strict=True):
-            symbols = lexicon.get(token.lower(), ())
+            citation = demo_voices.US_CITATION.get(token.casefold())
+            symbols = citation or lexicon.get(token.lower(), ())
             # SAPI writes HH as h, unstressed AH as ax, and places stress after the vowel.
             sapi = []
             for symbol in symbols:
@@ -82,8 +84,11 @@ def prepare_reference(reference):
                     sapi.append(symbol[-1])
             american_ipa, british_ipa = "", ""
             if len(token) <= 100:
-                _, groups = g2p.phones_by_word(token)
-                american_ipa = "".join(normalize_phones(groups[0], "en")) if groups else ""
+                if citation:
+                    american_ipa = "".join(normalize_phones(g2p.arpabet_to_phones(citation), "en"))
+                else:
+                    _, groups = g2p.phones_by_word(token)
+                    american_ipa = "".join(normalize_phones(groups[0], "en")) if groups else ""
                 british_ipa = demo_voices.british_ipa(token)
             words.append({"index": len(words), "text": token, "ipa": "".join(scoring_group),
                           "guessed": gb_reference.is_guessed(token), "americanIpa": american_ipa,
@@ -500,7 +505,7 @@ class PracticeStore:
         if row:
             item = json.loads(row[0])
             item.setdefault("referenceAccent", "en-US")
-            return item
+            return pronunciation_feedback.annotate(item)
         return None
 
     def _score_recording(self, attempt_id, reference, path, original_date=None, origin=None):
@@ -513,7 +518,7 @@ class PracticeStore:
             result["sentencePractice"] = origin
         def serialize(value):
             return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-        return result, serialize(result), serialize(raw)
+        return pronunciation_feedback.annotate(result), serialize(result), serialize(raw)
 
     def assess(self, request):
         attempt_id = canonical_id(request.get("id"))
@@ -753,7 +758,10 @@ class Handler(BaseHTTPRequestHandler):
                 phrase = checked_reference(request, allow_numbers=True)
                 if any(len(w) > 100 for w in TOKEN.findall(phrase.translate(PUNCT))):
                     raise InputError("示范文本中有超过 100 个字符的连续单词，请核对原文。")
-                result = demo_voices.synthesize(voice, phrase)
+                isolated = request.get("isolated") is True
+                if isolated and not TOKEN.fullmatch(phrase.translate(PUNCT)):
+                    raise InputError("请选择一个单词。")
+                result = demo_voices.synthesize(voice, phrase, isolated=isolated)
             elif self.path == "/prepare":
                 text = checked_reference(request, allow_numbers=bool(request.get("exampleReference")))
                 result = prepare_reference(text)

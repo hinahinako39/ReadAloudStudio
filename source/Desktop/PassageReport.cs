@@ -11,6 +11,10 @@ internal sealed class PassageReport
     internal Problem[] Problems { get; }
 
     internal static bool Available(Attempt? take) => take is { SentencePractice: null, Sections.Count: >= 2 };
+    internal static int ScoredSections(Attempt? take) =>
+        take?.Sections.Count(s => s.Reliable && ScoreText.Value(s.Scores).HasValue) ?? 0;
+    internal static bool Complete(Attempt? take) => Available(take) && take!.Reliable &&
+        ScoreText.Value(take.Scores).HasValue && ScoredSections(take) == take.Sections.Count;
     internal static bool IsWhole(AttemptSummary take) => take.SentencePractice == null && take.SentenceCount >= 2;
 
     internal const int RpVowelCount = 20;

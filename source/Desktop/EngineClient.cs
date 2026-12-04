@@ -117,8 +117,8 @@ internal sealed class EngineClient : IDisposable
     public Task<Attempt> Get(string id) => Read<Attempt>("attempt/" + id);
     public Task<PreparedReference> Prepare(string reference,string exampleReference) =>
         Post<PreparedReference>("prepare",new {reference,exampleReference});
-    public Task<DemoAudio> Demo(string voice, string reference) =>
-        Request<DemoAudio>("demo", new StringContent(JsonSerializer.Serialize(new { voice, reference }), Encoding.UTF8, "application/json"));
+    public Task<DemoAudio> Demo(string voice, string reference, bool isolated = false) =>
+        Post<DemoAudio>("demo", new { voice, reference, isolated });
     public Task<Attempt> Assess(string id, string reference, SentenceOrigin? sentencePractice=null) =>
         Post<Attempt>("assess",new {id,reference,sentencePractice});
     public Task<List<ExampleTrack>> Examples(string reference) => Post<List<ExampleTrack>>("examples",new {reference});

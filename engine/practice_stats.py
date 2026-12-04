@@ -3,6 +3,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from math import isfinite
 
+import pronunciation_feedback
+
 
 RP_PHONES = tuple("""iː ɪ e æ ɑː ɒ ɔː ʊ uː ʌ ɜː ə
                      eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə
@@ -93,18 +95,18 @@ def calculate_stats(results, days, now, local_date, *, earlier_days=()):
             (current_totals if current else previous_totals).append(total)
 
         counts, errors = (occurrences, problems) if current else (prev_occurrences, prev_problems)
-        for word in _reliable_words(result):
-            if word.get("guessed") or word.get("missing"):
+        for word in _reliable_words(pronunciation_feedback.annotate(result)):
+            if word.get("guessed") or word["omission"]:
                 continue
             text = word.get("text", "").lower()
-            flagged = word.get("flagged", False)
+            flagged = word["review"]
             if current and text:
                 seen[text] += 1
             for phone in word.get("phones", ()):
                 expected = phone.get("expected", "")
                 key = PHONE_KEYS.get(expected, "other")
                 counts[key] += 1
-                if (phone.get("risk") or 0) < 0.5:
+                if not phone["problem"]:
                     continue
                 errors[key] += 1
                 if not current:
@@ -112,7 +114,6 @@ def calculate_stats(results, days, now, local_date, *, earlier_days=()):
                 heard = phone.get("heard")
                 if heard and heard != expected:
                     confusions[key][heard] += 1
-                    flagged = True
                 if text:
                     examples[key][text] += 1
                     word_phones[text][key] += 1

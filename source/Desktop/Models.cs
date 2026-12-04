@@ -14,6 +14,7 @@ internal sealed class Phone
     public double? Start { get; set; }
     public double? End { get; set; }
     public bool HasAlternative => Risk >= .5 && Heard.Length > 0 && Heard != Expected;
+    public bool Problem { get; set; }
 }
 
 internal sealed class Word
@@ -31,15 +32,21 @@ internal sealed class Word
     public double? Start { get; set; }
     public double? End { get; set; }
     public bool Flagged { get; set; }
-    public bool Missing { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("missing")]
+    public bool ModelMissing { get; set; }
+    public bool? Omission { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Missing => Omission ?? ModelMissing;
     public bool Guessed { get; set; }
     public double Risk { get; set; }
     public List<Phone> Phones { get; set; } = [];
     public bool CanPlay => !Missing && End > Start && Start >= 0;
-    // The engine only supplies an alternative heard phone when its own sound-error gate passes.
-    public Phone? Candidate => Guessed || Missing ? null :
+    public bool? Review { get; set; }
+    public Phone? Observation => Guessed || Missing ? null :
         Phones.Where(p => p.HasAlternative).MaxBy(p => p.Risk);
-    public bool NeedsReview => !Guessed && (Flagged || Missing || Candidate != null);
+    public Phone? Candidate => Guessed || Missing ? null :
+        Phones.Where(p => p.Problem && p.HasAlternative).MaxBy(p => p.Risk);
+    public bool NeedsReview => !Guessed && (Review ?? (Flagged || Missing));
     public double ReviewPriority => Missing ? 1 : Math.Max(Risk, Candidate?.Risk ?? 0);
 }
 
@@ -137,6 +144,7 @@ internal sealed class ExampleTrack
         int first=index, last=index;
         if (neighbours && section.Contains(index-1) && Words[index-1].CanPlay) first--;
         if (neighbours && section.Contains(index+1) && Words.ElementAtOrDefault(index+1)?.CanPlay==true) last++;
+        if (neighbours && first==last && section.WordCount>1) return null;
         return (Words[first].Start!.Value, Words[last].End!.Value,
             string.Join(" ",Words.GetRange(first,last-first+1).Select(w=>w.Text)));
     }
@@ -182,6 +190,7 @@ internal sealed class Preferences
     public static Preferences Current { get; } = Read();
     public string UiLanguage { get; set; } = UiText.English;
     public string UiTheme { get; set; } = nameof(ThemeMode.System);
+    public bool ReduceMotion { get; set; }
     public bool PreReadingHints { get; set; } = true;
     public HomePlan? DailyPlan { get; set; }
     private int dailySentenceGoal = 20;

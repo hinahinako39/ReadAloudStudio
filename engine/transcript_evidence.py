@@ -7,7 +7,7 @@ import gb_reference
 from passages import PUNCT, TOKEN, spoken_tokens
 
 
-def _position(index, length):
+def phone_position(index, length):
     if length == 1:
         return "whole"
     return "initial" if index == 0 else "final" if index == length-1 else "middle"
@@ -58,7 +58,7 @@ def compare(reference, transcript, include_sentence=False):
                     differences = [(i, p, q) for i,(p,q) in enumerate(zip(lhs, rhs)) if p != q]
                     if len(differences) == 1:
                         at,target,alternative = differences[0]
-                        kind,position = "contrast",_position(at,len(lhs))
+                        kind,position = "contrast",phone_position(at,len(lhs))
                 elif len(lhs) == len(rhs) + 1 and lhs[:-1] == rhs:
                     kind, target, position = "ending", lhs[-1], "final"
         facts.append(dict(kind=kind, index=first, reference=left, heard=right,

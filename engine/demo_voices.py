@@ -12,6 +12,10 @@ VOICES = {"gb-cori": "cori", "gb-northern": "northern_english_male"}
 _CACHE = Path(__file__).parent / "models" / "hub" / "models--rhasspy--piper-voices"
 # Both bundled model configs specify this English pronunciation dictionary.
 _GB_PHONES = "en-gb-x-rp"
+# eSpeak uses the weak article even when "the" is the entire utterance.
+_CITATION = {"the": "ðˈiː"}
+# The first CMUdict entry for each of these is a reduced form in running speech.
+US_CITATION = {"a": ("EY1",), "and": ("AE1","N","D"), "the": ("DH","IY1")}
 _VOWELS = re.compile(r"eɪ|aɪ|ɔɪ|əʊ|aʊ|ɪə|eə|ʊə|[aeiouɑɐɒæɔəɛɜɪʊʌ̩]")
 _lock = threading.Lock()  # eSpeak has process-wide voice selection.
 
@@ -24,6 +28,8 @@ def _phonemizer():
 
 @lru_cache(maxsize=4096)
 def british_ipa(word):
+    if word.casefold() in _CITATION:
+        return _CITATION[word.casefold()].replace("ˈ", "")
     with _lock:
         groups = _phonemizer().phonemize(_GB_PHONES, word)
     ipa = unicodedata.normalize("NFC", " ".join("".join(group) for group in groups)).strip()
@@ -60,9 +66,11 @@ def _load(voice_id):
     return PiperVoice.load(model)
 
 
-def synthesize(voice_id, text):
+def synthesize(voice_id, text, *, isolated=False):
     # Practice text is plain English. Brackets in an article are literal punctuation.
     text = text.replace("[[", " ").replace("]]", " ")
+    if isolated and text.casefold() in _CITATION:
+        text = "[[" + _CITATION[text.casefold()] + "]]"
     with _lock:
         voice = _load(voice_id)
         sample_rate = voice.config.sample_rate

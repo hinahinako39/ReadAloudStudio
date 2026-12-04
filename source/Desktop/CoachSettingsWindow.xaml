@@ -30,6 +30,8 @@
               <Button x:Name="ForgetButton" Content="{DynamicResource Ui.CoachForget}" Click="ForgetClick" Margin="0,0,0,3"/>
             </WrapPanel>
           </StackPanel>
+          <CheckBox x:Name="ReduceMotionOption" Content="{DynamicResource Ui.ReduceMotion}" Margin="0,16,0,4"
+                    ToolTip="{DynamicResource Ui.ReduceMotionHelp}" Foreground="{DynamicResource Text.Primary}"/>
           <TextBlock x:Name="Notice" Style="{StaticResource Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,8,0,0"/>
         </StackPanel>
       </Border>

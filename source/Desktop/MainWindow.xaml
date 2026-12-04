@@ -21,21 +21,34 @@
           <TextBlock Text="{DynamicResource Ui.AppName}" Foreground="{DynamicResource Text.Primary}" FontFamily="{DynamicResource Font.Reading}"
                      FontSize="{DynamicResource FontSize.Title}" FontWeight="Bold" Margin="9,0,0,0"/>
         </StackPanel>
-        <StackPanel Grid.Column="1" x:Name="Navigation" Orientation="Horizontal" HorizontalAlignment="Left" IsEnabled="False">
-          <Button x:Name="HomeNav" Content="{DynamicResource Ui.NavHome}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Home}" Click="NavigateClick"/>
-          <Button x:Name="PracticeNav" Content="{DynamicResource Ui.NavPractice}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Practice}" Click="NavigateClick"/>
-          <Button x:Name="DrillsNav" Content="{DynamicResource Ui.NavDrills}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Drills}" Click="NavigateClick"/>
-          <Button x:Name="ProgressNav" Content="{DynamicResource Ui.NavProgress}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Progress}" Click="NavigateClick"/>
-          <Button x:Name="LibraryNav" Content="{DynamicResource Ui.NavLibrary}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Library}" Click="NavigateClick"/>
-        </StackPanel>
+        <Grid x:Name="NavRail" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center">
+          <Canvas IsHitTestVisible="False">
+            <Border x:Name="NavHighlight" Width="80" Height="{Binding ActualHeight,ElementName=Navigation}"
+                    Background="{DynamicResource Brand.Highlight}" CornerRadius="8" Visibility="Hidden">
+              <Border.RenderTransform><TransformGroup><ScaleTransform/><TranslateTransform/></TransformGroup></Border.RenderTransform>
+            </Border>
+          </Canvas>
+          <StackPanel x:Name="Navigation" Orientation="Horizontal" HorizontalAlignment="Left" IsEnabled="False">
+            <Button x:Name="HomeNav" local:LucideIcon.Data="{StaticResource Lucide.House}" ContentTemplate="{StaticResource LucideLabel}" Content="{DynamicResource Ui.NavHome}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Home}" Click="NavigateClick"/>
+            <Button x:Name="PracticeNav" local:LucideIcon.Data="{StaticResource Lucide.BookOpenText}" ContentTemplate="{StaticResource LucideLabel}" Content="{DynamicResource Ui.NavPractice}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Practice}" Click="NavigateClick"/>
+            <Button x:Name="DrillsNav" local:LucideIcon.Data="{StaticResource Lucide.Target}" ContentTemplate="{StaticResource LucideLabel}" Content="{DynamicResource Ui.NavDrills}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Drills}" Click="NavigateClick"/>
+            <Button x:Name="ProgressNav" local:LucideIcon.Data="{StaticResource Lucide.ChartLine}" ContentTemplate="{StaticResource LucideLabel}" Content="{DynamicResource Ui.NavProgress}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Progress}" Click="NavigateClick"/>
+            <Button x:Name="LibraryNav" local:LucideIcon.Data="{StaticResource Lucide.LibraryBig}" ContentTemplate="{StaticResource LucideLabel}" Content="{DynamicResource Ui.NavLibrary}" Style="{StaticResource Nav}" Tag="{x:Static local:StudioPage.Library}" Click="NavigateClick"/>
+          </StackPanel>
+        </Grid>
         <StackPanel x:Name="ModelTools" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding ToolTip,ElementName=DeviceLabel}">
+            <local:LucideIcon Data="{StaticResource Lucide.ShieldCheck}" Foreground="{DynamicResource Brand.HeaderText}" Margin="0,0,6,0"/>
           <TextBlock x:Name="DeviceLabel" Text="{DynamicResource Ui.OnDevice}" ToolTip="{DynamicResource Ui.DetectDevice}"
                      Foreground="{DynamicResource Brand.HeaderText}" FontSize="{DynamicResource FontSize.Meta}"/>
+          </StackPanel>
           <Button x:Name="CoachSettingsButton" Style="{StaticResource Nav}" Click="CoachSettingsClick" Padding="9,5" Margin="9,0,0,0"
                   ToolTip="{DynamicResource Ui.CoachSettings}" AutomationProperties.Name="{DynamicResource Ui.CoachSettings}">
-            <TextBlock x:Name="ModelLabel" MaxWidth="155" TextWrapping="Wrap" Foreground="{DynamicResource Brand.HeaderText}"/>
+            <StackPanel Orientation="Horizontal"><local:LucideIcon Data="{StaticResource Lucide.Sparkles}"
+                      Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" Margin="0,0,6,0"/>
+            <TextBlock x:Name="ModelLabel" MaxWidth="155" TextWrapping="Wrap" Foreground="{DynamicResource Brand.HeaderText}"/></StackPanel>
           </Button>
-          <Button x:Name="LanguageButton" Content="English / 中文" Padding="10,5" Margin="6,0,0,0"
+          <Button x:Name="LanguageButton" MinHeight="40" local:LucideIcon.Data="{StaticResource Lucide.Languages}" ContentTemplate="{StaticResource LucideLabel}" Content="English / 中文" Padding="10,5" Margin="6,0,0,0"
                   AutomationProperties.Name="{DynamicResource Ui.LanguageTitle}" ToolTip="{DynamicResource Ui.LanguageHelp}" Click="LanguageClick"/>
         </StackPanel>
       </Grid>
@@ -46,12 +59,12 @@
         <pages:ReportPage x:Name="Report" MaxWidth="1152" Visibility="Collapsed"/>
         <pages:DrillsPage x:Name="DrillsPage" Visibility="Collapsed"/>
         <pages:LibraryPage x:Name="LibraryPage" MaxWidth="1152" Visibility="Collapsed"/>
-        <Grid x:Name="PracticePage" MaxWidth="1152" Visibility="Collapsed">
-          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid x:Name="PracticePage" MaxWidth="1152" VerticalAlignment="Top" Visibility="Collapsed">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="32"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
           <Grid x:Name="ReaderColumn" VerticalAlignment="Top">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <local:PracticeScrollViewer x:Name="EditorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <local:PracticeScrollViewer SizeChanged="PracticePartSizeChanged" x:Name="EditorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                           Visibility="{Binding Visibility, ElementName=Editor}">
               <Border x:Name="Editor" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,0,0,14">
                 <StackPanel>
@@ -78,7 +91,10 @@
               <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <DockPanel LastChildFill="True" Margin="0,0,0,12">
-                  <TextBlock x:Name="ReadingHeading" DockPanel.Dock="Left" Style="{StaticResource PageTitle}" Text="{DynamicResource Ui.ReadingText}" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                  <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                  <TextBlock x:Name="PaperPageNumber" FontFamily="{DynamicResource Font.Reading}" FontStyle="Italic"
+                             Foreground="{DynamicResource Text.Secondary}" FontSize="{DynamicResource FontSize.Caption}" Visibility="Collapsed"/>
+                  <TextBlock x:Name="ReadingHeading" Style="{StaticResource PageTitle}" Text="{DynamicResource Ui.ReadingText}" TextWrapping="Wrap" Margin="0,0,8,0"/></StackPanel>
                   <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
                     <ToggleButton x:Name="HintsToggle" Content="{DynamicResource Ui.ReadingHints}" Checked="ReadingHintsChanged" Unchecked="ReadingHintsChanged"
                                   MinHeight="40" Padding="9,4" Margin="0,0,5,0" Foreground="{DynamicResource Text.Primary}">
@@ -104,61 +120,57 @@
                 <local:PracticeScrollViewer x:Name="PaperScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                   <StackPanel x:Name="PaperRows"/>
                 </local:PracticeScrollViewer>
-                <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Border.Default}" Margin="0,10,0,0" Padding="0,7,0,0">
-                  <DockPanel>
-                    <TextBlock x:Name="PaperPageNumber" DockPanel.Dock="Right" FontFamily="{DynamicResource Font.Reading}" FontStyle="Italic"
-                               Foreground="{DynamicResource Text.Secondary}" Margin="12,0,0,0" Visibility="Collapsed"/>
-                    <StackPanel>
-                      <WrapPanel>
-                        <TextBlock x:Name="PassageSummary" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,10,0"/>
-                        <TextBlock x:Name="ReportLinkHost" Padding="4,3" Visibility="Collapsed">
-                          <Hyperlink x:Name="ReportLink" Foreground="{DynamicResource Brand.Primary}" Click="ReportLinkClick">
-                            <Run Text="{DynamicResource Ui.PassageReportLink}"/>
-                          </Hyperlink>
-                        </TextBlock>
-                      </WrapPanel>
-                      <WrapPanel>
-                        <TextBlock x:Name="PronunciationLegend" Style="{StaticResource Caption}" Margin="0,0,8,0" Padding="3,0,3,5"
-                                   Foreground="{DynamicResource Feedback.Error}" TextDecorations="{DynamicResource PaperLegendUnderline}" Visibility="Collapsed"/>
-                        <TextBlock x:Name="MissingWordLegend" Style="{StaticResource Caption}" Margin="0,0,8,0" Padding="3,0"
-                                   Foreground="{DynamicResource Feedback.Review}" Background="{DynamicResource Feedback.ReviewSoft}" TextDecorations="Strikethrough" ToolTip="{DynamicResource Ui.MissingHelp}" Visibility="Collapsed"/>
-                        <TextBlock x:Name="ReviewLegend" Style="{StaticResource Caption}" Foreground="{DynamicResource Feedback.Review}"
-                                   TextDecorations="Underline" Visibility="Collapsed" Text="{DynamicResource Ui.SentenceReviewLegend}"/>
-                      </WrapPanel>
-                      <TextBlock x:Name="HintsLegend" Text="{DynamicResource Ui.ReadingHintsLegend}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed"/>
-                      <TextBlock x:Name="ReaderHint" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
-                    </StackPanel>
-                  </DockPanel>
-                </Border>
+                <StackPanel Grid.Row="2">
+                  <TextBlock x:Name="ScoringProgress" Margin="0,9,0,0" Style="{StaticResource Caption}" Visibility="Collapsed"/>
+                  <Border x:Name="ReportBanner" Margin="0,10,0,0" Background="{DynamicResource Brand.Soft}" BorderBrush="{DynamicResource Border.Strong}"
+                          BorderThickness="1.5" CornerRadius="10" Padding="12,8" Visibility="Collapsed">
+                    <Grid>
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <TextBlock x:Name="PassageSummary" TextWrapping="Wrap" Foreground="{DynamicResource Brand.SoftInk}" Margin="0,0,9,0"/>
+                      <Grid Grid.Column="1">
+                        <Border x:Name="ReportHalo" CornerRadius="11" Margin="-4" BorderThickness="3" BorderBrush="{DynamicResource Brand.Highlight}" Opacity="0" IsHitTestVisible="False"/>
+                        <Button x:Name="ViewReport" Background="{DynamicResource Brand.Highlight}" Foreground="{DynamicResource Brand.SoftInk}"
+                                BorderBrush="{DynamicResource Brand.SoftInk}" BorderThickness="1.5" MinHeight="40" FontWeight="SemiBold"
+                                Content="{DynamicResource Ui.ViewPassageReport}" local:LucideIcon.Data="{StaticResource Lucide.FileText}"
+                                ContentTemplate="{StaticResource LucideLabel}" Click="OpenReportClick"/>
+                      </Grid>
+                    </Grid>
+                  </Border>
+                </StackPanel>
               </Grid>
             </ContentControl>
-            <ContentControl x:Name="RecordingDesk" Grid.Row="2" Style="{StaticResource PaperCard}" Margin="0,20,0,0">
-              <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="142"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <ContentControl x:Name="RecordingDesk" SizeChanged="PracticePartSizeChanged" Grid.Row="2" Style="{StaticResource PaperCard}" Margin="0,20,0,0">
+              <Grid x:Name="DeskGrid">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width=".85*"/><ColumnDefinition Width="1.13*"/><ColumnDefinition Width="1.25*"/></Grid.ColumnDefinitions>
                 <StackPanel Margin="0,0,10,0">
                   <TextBlock Text="{DynamicResource Ui.OriginalAudio}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
                   <StackPanel x:Name="OriginalSound" Visibility="Collapsed">
                     <Canvas x:Name="Wave" Height="28" ClipToBounds="True" SizeChanged="WaveSizeChanged"/>
                     <TextBlock x:Name="RangeText" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
                     <WrapPanel Margin="0,5,0,0">
-                      <Button x:Name="PlayWhole" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.PlayOriginal}" Tag="{StaticResource IconHeadphones}" Click="PlayWholeClick"/>
-                      <Button x:Name="PlaySentence" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.PlaySection}" Tag="{StaticResource IconPlay}" Visibility="Collapsed" Click="PlaySentenceClick"/>
+                      <Button x:Name="PlayWhole" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.PlayOriginal}" local:LucideIcon.Data="{StaticResource Lucide.Headphones}" Click="PlayWholeClick"/>
+                      <Button x:Name="PlaySentence" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.PlaySection}" local:LucideIcon.Data="{StaticResource Lucide.Play}" Visibility="Collapsed" Click="PlaySentenceClick"/>
                     </WrapPanel>
                   </StackPanel>
                 </StackPanel>
-                <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <Button x:Name="RecordButton" Content="{DynamicResource Ui.StartRecording}" Style="{StaticResource Record}" Tag="{StaticResource IconMic}"
+                <WrapPanel x:Name="RecordActions" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <StackPanel HorizontalAlignment="Center">
+                  <Button x:Name="RecordButton" Content="{DynamicResource Ui.StartRecording}" Style="{StaticResource Record}" local:LucideIcon.Data="{StaticResource Lucide.Mic}"
                           AutomationProperties.AcceleratorKey="Space" Click="RecordClick"/>
                   <ProgressBar x:Name="MicMeter" Style="{StaticResource Meter}" Foreground="{DynamicResource Feedback.WaveActive}" Background="{DynamicResource Feedback.WaveTrack}"
                                Margin="12,5" Minimum="0" Maximum="1" Visibility="Collapsed" AutomationProperties.Name="{DynamicResource Ui.InputLevel}"/>
-                  <Button x:Name="RetakeButton" Content="{DynamicResource Ui.RetakeOnly}" Style="{StaticResource TintButton}" Padding="6,3"
-                          Visibility="Collapsed" Margin="0,5,0,0" Click="RetakeClick"/>
-                </StackPanel>
+                  </StackPanel>
+                  <Button x:Name="RetakeButton" VerticalAlignment="Center" HorizontalAlignment="Center" Content="{DynamicResource Ui.RetakeOnly}" Style="{StaticResource TintButton}" Padding="6,3"
+                          Visibility="Collapsed" Margin="1,4,1,0" MinHeight="40" Click="RetakeClick"/>
+                </WrapPanel>
                 <StackPanel Grid.Column="2" Margin="10,0,0,0">
                   <DockPanel>
-                    <Button x:Name="MoreButton" DockPanel.Dock="Right" VerticalAlignment="Top" Content="{DynamicResource Ui.DeskMore}" Padding="6,3" Margin="4,0,0,0" Click="DeskMoreClick">
+                    <Button x:Name="MoreButton" DockPanel.Dock="Right" VerticalAlignment="Top" ToolTip="{DynamicResource Ui.DeskMore}" AutomationProperties.Name="{DynamicResource Ui.DeskMore}" Padding="7,4" Margin="4,0,0,0" Click="DeskMoreClick">
+                      <local:LucideIcon Data="{StaticResource Lucide.Ellipsis}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
                       <Button.ContextMenu>
                         <ContextMenu Placement="Bottom" Background="{DynamicResource Surface.Card}" Foreground="{DynamicResource Text.Primary}" FontFamily="{DynamicResource Font.UI}">
+                          <MenuItem x:Name="PlayBundled" Header="{DynamicResource Ui.LibraryRecording}" Click="BundledExampleClick" Visibility="Collapsed"/>
                           <MenuItem x:Name="ImportButton" Header="{DynamicResource Ui.ImportOwnTake}" Click="ImportClick"/>
                           <MenuItem x:Name="ImportModel" Header="{DynamicResource Ui.ImportModel}" Click="ImportModelClick"/>
                           <MenuItem x:Name="MicrophoneMenu" Header="{DynamicResource Ui.Microphone}" Click="OpenMicrophoneClick"/>
@@ -174,9 +186,8 @@
                     </StackPanel></ToolTip></ComboBox.ToolTip>
                   </ComboBox>
                   <WrapPanel>
-                    <Button x:Name="PlayExample" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.ExampleSentence}" Tag="{StaticResource IconMusic}" Click="ExampleClick"/>
-                    <Button x:Name="PlayBundled" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.LibraryRecording}" Tag="{StaticResource IconSpeaker}" Visibility="Collapsed" Click="BundledExampleClick"/>
-                    <Button x:Name="PlayModelSentence" Style="{StaticResource RoundPlayback}" Content="{DynamicResource Ui.ExampleSentence}" Tag="{StaticResource IconSpeaker}" Visibility="Collapsed" Click="ModelSentenceClick"/>
+                    <Button x:Name="PlayModelSentence" Style="{StaticResource DeskExample}" Content="{DynamicResource Ui.DeskSentenceExample}" local:LucideIcon.Data="{StaticResource Lucide.Volume2}" Visibility="Collapsed" Click="ModelSentenceClick"/>
+                    <Button x:Name="PlayExample" Style="{StaticResource DeskExample}" Content="{DynamicResource Ui.DeskSentenceExample}" local:LucideIcon.Data="{StaticResource Lucide.Music2}" Click="ExampleClick"/>
                   </WrapPanel>
                   <Popup x:Name="MicSettings" PlacementTarget="{Binding ElementName=MoreButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
                          Opened="MicrophoneOpened" PreviewKeyDown="MicrophoneKeyDown">
@@ -192,52 +203,14 @@
                     </Border>
                   </Popup>
                 </StackPanel>
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,4,0,0">
+                  <TextBlock x:Name="HintsLegend" Text="{DynamicResource Ui.ReadingHintsLegend}" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                  <TextBlock x:Name="ReaderHint" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                </StackPanel>
               </Grid>
             </ContentControl>
-          </Grid>
-          <local:PracticeScrollViewer x:Name="MarginScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel x:Name="FeedbackColumn" Margin="0,0,2,2">
-              <Border x:Name="ScoreCard" Style="{StaticResource Card}">
-                <StackPanel>
-                  <TextBlock x:Name="ScoreTitle" Text="{DynamicResource Ui.ReadingScore}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
-                  <Grid x:Name="ScoresPanel" Margin="0,10,0,7" Visibility="Collapsed">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Border x:Name="TotalBadge" CornerRadius="8" Padding="12,5" MinWidth="70" Margin="0,0,14,0">
-                      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="{DynamicResource Ui.Total}" Foreground="{DynamicResource Text.Primary}" HorizontalAlignment="Center" FontSize="{DynamicResource FontSize.Caption}"/>
-                        <Grid>
-                          <Path x:Name="TotalRing" Data="{StaticResource PaperScoreRing}"
-                                Stretch="Fill" Stroke="{Binding Foreground, ElementName=Total}" StrokeThickness="2.25" StrokeLineJoin="Round"
-                                Margin="-6,1,-6,0" IsHitTestVisible="False" Focusable="False"/>
-                          <TextBlock x:Name="Total" Style="{StaticResource ScoreNumber}" FontSize="{DynamicResource FontSize.Total}" HorizontalAlignment="Center"/>
-                        </Grid>
-                      </StackPanel>
-                    </Border>
-                    <Grid Grid.Column="1" VerticalAlignment="Center">
-                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                      <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                      <TextBlock Text="{DynamicResource Ui.Accuracy}" Style="{StaticResource Caption}"/>
-                      <TextBlock Grid.Row="1" Text="{DynamicResource Ui.Fluency}" Style="{StaticResource Caption}"/>
-                      <TextBlock Grid.Row="2" Text="{DynamicResource Ui.Prosody}" Style="{StaticResource Caption}"/>
-                      <ProgressBar x:Name="AccuracyBar" Grid.Column="1" Style="{StaticResource Meter}" Margin="9,0" AutomationProperties.Name="{DynamicResource Ui.Accuracy}"/>
-                      <ProgressBar x:Name="FluencyBar" Grid.Row="1" Grid.Column="1" Style="{StaticResource Meter}" Margin="9,0" AutomationProperties.Name="{DynamicResource Ui.Fluency}"/>
-                      <ProgressBar x:Name="ProsodyBar" Grid.Row="2" Grid.Column="1" Style="{StaticResource Meter}" Margin="9,0" AutomationProperties.Name="{DynamicResource Ui.Prosody}"/>
-                      <TextBlock x:Name="Accuracy" Style="{StaticResource ScoreNumber}" Grid.Column="2" TextAlignment="Right"/>
-                      <TextBlock x:Name="Fluency" Style="{StaticResource ScoreNumber}" Grid.Row="1" Grid.Column="2" TextAlignment="Right"/>
-                      <TextBlock x:Name="Prosody" Style="{StaticResource ScoreNumber}" Grid.Row="2" Grid.Column="2" TextAlignment="Right"/>
-                    </Grid>
-                  </Grid>
-                  <TextBlock x:Name="ScoreNote" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,5,0,0"/>
-                  <Button x:Name="RescoreBritish" Content="{DynamicResource Ui.RescoreBritish}" Click="RescoreBritishClick" HorizontalAlignment="Left"
-                          Margin="0,7,0,0" Visibility="Collapsed" ToolTip="{DynamicResource Ui.RescoreHelp}"/>
-                  <TextBlock x:Name="PauseSummary" Style="{StaticResource Caption}" TextWrapping="Wrap" LineHeight="20" Margin="0,5,0,0"
-                             ToolTip="{DynamicResource Ui.PauseHelp}"/>
-                  <Expander Header="{DynamicResource Ui.ScoringBasis}" Margin="0,7,0,0">
-                    <TextBlock x:Name="ScoreBasis" Margin="3,5" TextWrapping="Wrap" LineHeight="21" Style="{StaticResource Caption}"/>
-                  </Expander>
-                </StackPanel>
-              </Border>
-              <Border x:Name="RetakePanel" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,12,0,0">
+            <StackPanel x:Name="AnalysisColumn" Grid.Row="3">
+              <Border x:Name="RetakePanel" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,20,0,0">
                 <StackPanel>
                   <TextBlock Style="{StaticResource PanelTitle}" Text="{DynamicResource Ui.RetakeComparison}"/>
                   <Grid Margin="0,10,0,10">
@@ -258,35 +231,7 @@
                   </WrapPanel>
                 </StackPanel>
               </Border>
-              <Border x:Name="IssueCard" Style="{StaticResource Card}" Visibility="Collapsed" Margin="0,12,0,0">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource Ui.PassageIssues}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="IssueCount" TextWrapping="Wrap" Margin="0,6,0,0"/>
-                  <TextBlock x:Name="IssueSound" TextWrapping="Wrap" Style="{StaticResource Caption}"/>
-                </StackPanel>
-              </Border>
-              <Border x:Name="FeedbackCard" Style="{StaticResource Card}" Margin="0,12,0,0">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource Ui.FeedbackTitle}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="FocusWord" Text="{DynamicResource Ui.SelectWord}" FontSize="{DynamicResource FontSize.FocusWord}" FontFamily="{DynamicResource Font.Reading}"
-                             AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Margin="0,9,0,0"/>
-                  <TextBlock x:Name="FocusIpa" FontSize="{DynamicResource FontSize.BodyLarge}" Foreground="{DynamicResource Text.Emphasis}" TextWrapping="Wrap"
-                             ToolTip="{DynamicResource Ui.VoiceIpaHelp}"/>
-                  <TextBlock x:Name="ScoringIpa" Style="{StaticResource Caption}" Visibility="Collapsed" TextWrapping="Wrap"/>
-                  <WrapPanel x:Name="PhoneDetails" Margin="0,7,0,0"/>
-                  <Border x:Name="FeedbackCallout" Background="{DynamicResource Surface.Soft}" BorderBrush="{DynamicResource Border.Default}"
-                          BorderThickness="3,0,0,0" Padding="10,6" Margin="0,7,0,8">
-                    <TextBlock x:Name="FeedbackText" TextWrapping="Wrap" LineHeight="21"/>
-                  </Border>
-                  <WrapPanel>
-                    <Button x:Name="PlayWord" Content="{DynamicResource Ui.PlayWord}" Tag="{StaticResource IconHeadphones}" ContentTemplate="{StaticResource ActionLabel}" Click="PlayWordClick" Margin="0,0,6,4"/>
-                    <Button x:Name="PlayWordExample" Content="{DynamicResource Ui.WordExample}" Tag="{StaticResource IconSpeaker}" ContentTemplate="{StaticResource ActionLabel}" Style="{StaticResource TintButton}" ToolTip="{DynamicResource Ui.WordExampleHelp}" Click="PlayWordExampleClick" Margin="0,0,6,4"/>
-                    <Button x:Name="PlayContext" Content="{DynamicResource Ui.HearContext}" Tag="{StaticResource IconContext}" ContentTemplate="{StaticResource ActionLabel}" Style="{StaticResource TintButton}" Click="ContextClick" Margin="0,0,0,4"/>
-                  </WrapPanel>
-                  <Button x:Name="PlayExtra" Content="{DynamicResource Ui.PlayExtra}" Click="PlayExtraClick" HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed"/>
-                </StackPanel>
-              </Border>
-              <Border x:Name="TranscriptCard" Visibility="Collapsed" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="15,10">
+              <Border x:Name="TranscriptCard" Visibility="Collapsed" Style="{StaticResource Card}" Margin="0,20,0,0" Padding="15,10">
                 <StackPanel>
                   <StackPanel x:Name="TranscriptDetails" Margin="0,3">
                     <TextBlock x:Name="TranscriptHeading" Text="{DynamicResource Ui.TranscriptTitle}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
@@ -336,8 +281,81 @@
                 </StackPanel>
               </Border>
             </StackPanel>
-          </local:PracticeScrollViewer>
-          <Canvas x:Name="AnnotationLayer" Grid.RowSpan="2" Grid.ColumnSpan="3" Panel.ZIndex="1" ClipToBounds="True"
+          </Grid>
+          <StackPanel x:Name="FeedbackColumn" Grid.Column="2" VerticalAlignment="Top" Margin="0,0,2,2">
+            <StackPanel.RenderTransform><TranslateTransform/></StackPanel.RenderTransform>
+              <Border x:Name="ScoreCard" Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock x:Name="ScoreTitle" Text="{DynamicResource Ui.ReadingScore}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                  <Grid x:Name="ScoresPanel" Margin="0,10,0,7" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border x:Name="TotalBadge" CornerRadius="8" Padding="12,5" MinWidth="70" Margin="0,0,14,0">
+                      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Ui.Total}" Foreground="{DynamicResource Text.Primary}" HorizontalAlignment="Center" FontSize="{DynamicResource FontSize.Caption}"/>
+                        <Grid Width="56">
+                          <Path x:Name="TotalRing" Data="{StaticResource PaperScoreRing}"
+                                Stretch="Fill" Stroke="{Binding Foreground, ElementName=Total}" StrokeThickness="2.25" StrokeLineJoin="Round"
+                                Margin="-6,1,-6,0" IsHitTestVisible="False" Focusable="False"/>
+                          <TextBlock x:Name="Total" Style="{StaticResource ScoreNumber}" FontSize="{DynamicResource FontSize.Total}" HorizontalAlignment="Center"/>
+                        </Grid>
+                      </StackPanel>
+                    </Border>
+                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                      <TextBlock Text="{DynamicResource Ui.Accuracy}" Style="{StaticResource Caption}"/>
+                      <TextBlock Grid.Row="1" Text="{DynamicResource Ui.Fluency}" Style="{StaticResource Caption}"/>
+                      <TextBlock Grid.Row="2" Text="{DynamicResource Ui.Prosody}" Style="{StaticResource Caption}"/>
+                      <ProgressBar x:Name="AccuracyBar" Grid.Column="1" Style="{StaticResource Meter}" Margin="9,0" AutomationProperties.Name="{DynamicResource Ui.Accuracy}"/>
+                      <ProgressBar x:Name="FluencyBar" Grid.Row="1" Grid.Column="1" Style="{StaticResource Meter}" Margin="9,0" AutomationProperties.Name="{DynamicResource Ui.Fluency}"/>
+                      <ProgressBar x:Name="ProsodyBar" Grid.Row="2" Grid.Column="1" Style="{StaticResource Meter}" Margin="9,0" AutomationProperties.Name="{DynamicResource Ui.Prosody}"/>
+                      <TextBlock x:Name="Accuracy" Style="{StaticResource ScoreNumber}" Grid.Column="2" TextAlignment="Right"/>
+                      <TextBlock x:Name="Fluency" Style="{StaticResource ScoreNumber}" Grid.Row="1" Grid.Column="2" TextAlignment="Right"/>
+                      <TextBlock x:Name="Prosody" Style="{StaticResource ScoreNumber}" Grid.Row="2" Grid.Column="2" TextAlignment="Right"/>
+                    </Grid>
+                  </Grid>
+                  <TextBlock x:Name="ScoreMessage" Style="{StaticResource Caption}" TextWrapping="Wrap" Visibility="Collapsed"/>
+                  <Button x:Name="RescoreBritish" Content="{DynamicResource Ui.RescoreBritish}" Click="RescoreBritishClick" HorizontalAlignment="Left"
+                          Margin="0,7,0,0" Visibility="Collapsed" ToolTip="{DynamicResource Ui.RescoreHelp}"/>
+                  <Expander x:Name="ScoringDetails" Header="{DynamicResource Ui.ScoringDetails}" Margin="0,7,0,0" IsExpanded="False">
+                    <StackPanel Margin="3,4">
+                      <TextBlock x:Name="ScoreNote" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+                      <TextBlock x:Name="PauseSummary" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,5" ToolTip="{DynamicResource Ui.PauseHelp}"/>
+                      <TextBlock x:Name="BaselinePauses" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,5" Visibility="Collapsed"/>
+                      <TextBlock x:Name="ScoreBasis" TextWrapping="Wrap" LineHeight="21" Style="{StaticResource Caption}"/>
+                    </StackPanel>
+                  </Expander>
+                  <TextBlock x:Name="IssueSummary" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,9,0,0" Visibility="Collapsed"/>
+                  <Button x:Name="CardReport" Content="{DynamicResource Ui.PassageReport}" ContentTemplate="{StaticResource LucideLabel}"
+                          local:LucideIcon.Data="{StaticResource Lucide.FileText}" Click="OpenReportClick" HorizontalAlignment="Left"
+                          MinHeight="40" Margin="0,8,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="FeedbackCard" Style="{StaticResource Card}" Margin="0,12,0,0">
+                <StackPanel>
+                  <TextBlock Text="{DynamicResource Ui.FeedbackTitle}" Style="{StaticResource PanelTitle}" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="FocusWord" Text="{DynamicResource Ui.SelectWord}" FontSize="{DynamicResource FontSize.FocusWord}" FontFamily="{DynamicResource Font.Reading}"
+                             AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                  <TextBlock x:Name="FocusIpa" FontSize="{DynamicResource FontSize.BodyLarge}" Foreground="{DynamicResource Text.Emphasis}" TextWrapping="Wrap"
+                             ToolTip="{DynamicResource Ui.VoiceIpaHelp}"/>
+                  <TextBlock x:Name="ScoringIpa" Style="{StaticResource Caption}" Visibility="Collapsed" TextWrapping="Wrap"/>
+                  <WrapPanel x:Name="PhoneDetails" Margin="0,7,0,0"/>
+                  <Border x:Name="FeedbackCallout" Background="{DynamicResource Surface.Soft}" BorderBrush="{DynamicResource Border.Default}"
+                          BorderThickness="3,0,0,0" Padding="10,6" Margin="0,7,0,8">
+                    <TextBlock x:Name="FeedbackText" TextWrapping="Wrap" LineHeight="21"/>
+                  </Border>
+                  <WrapPanel>
+                    <Button x:Name="PlayWord" Content="{DynamicResource Ui.PlayWord}" Tag="{StaticResource IconHeadphones}" ContentTemplate="{StaticResource ActionLabel}" Click="PlayWordClick" Margin="0,0,6,4"/>
+                    <Button x:Name="PlayWordExample" Content="{DynamicResource Ui.WordExample}" Tag="{StaticResource IconSpeaker}" ContentTemplate="{StaticResource ActionLabel}" Style="{StaticResource TintButton}" ToolTip="{DynamicResource Ui.WordExampleHelp}" Click="PlayWordExampleClick" Margin="0,0,6,4"/>
+                    <Button x:Name="PlayContext" Content="{DynamicResource Ui.HearContext}" Tag="{StaticResource IconContext}" ContentTemplate="{StaticResource ActionLabel}" Style="{StaticResource TintButton}" Click="ContextClick" Margin="0,0,0,4"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="ContextNotice" Style="{StaticResource Caption}" Visibility="Collapsed"
+                             TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                  <Button x:Name="PlayExtra" Content="{DynamicResource Ui.PlayExtra}" Click="PlayExtraClick" HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+              </Border>
+          </StackPanel>
+          <Canvas x:Name="AnnotationLayer" Grid.RowSpan="3" Grid.ColumnSpan="3" Panel.ZIndex="1" ClipToBounds="True"
                   IsHitTestVisible="False" Focusable="False">
             <Path x:Name="FeedbackConnector" Stroke="{DynamicResource Feedback.ErrorMark}" StrokeThickness="1.5" StrokeDashArray="3,3"
                   StrokeDashCap="Round" StrokeLineJoin="Round" Visibility="Hidden"/>

@@ -86,7 +86,7 @@ public partial class MainWindow
         if (token != null && token.IsArrangeValid && token.IsDescendantOf(PaperScroll) &&
             FeedbackCard.Visibility == Visibility.Visible && FeedbackCard.IsArrangeValid &&
             PaperScroll.Template?.FindName("PART_ScrollContentPresenter",PaperScroll) is ScrollContentPresenter paper &&
-            MarginScroll.Template?.FindName("PART_ScrollContentPresenter",MarginScroll) is ScrollContentPresenter margin &&
+            BodyScroll.Template?.FindName("PART_ScrollContentPresenter",BodyScroll) is ScrollContentPresenter margin &&
             token.VisibleAnchor(BoundsIn(paper,token)) is Point anchor)
         {
             var card = BoundsIn(FeedbackCard,AnnotationLayer);

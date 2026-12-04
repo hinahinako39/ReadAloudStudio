@@ -7,13 +7,10 @@ namespace ReadAloudStudio;
 
 public partial class MainWindow
 {
-    private readonly DispatcherTimer reportHighlight = new() { Interval = TimeSpan.FromSeconds(5) };
-    private bool highlightAfterScoring;
     private bool CanUseReport => IsReport && phase == Phase.Idle && !closing;
 
     private void ConnectReport()
     {
-        reportHighlight.Tick += (_,_) => ClearReportHighlight();
         Report.BackRequested += () => ReturnFromReport();
         Report.SentenceRequested += (index, selected) => ReturnFromReport(index, selected);
         Report.RetakeRequested += async index => await Safely(async () =>
@@ -57,26 +54,24 @@ public partial class MainWindow
         return first.Length > 80 ? first[..79].TrimEnd() + "…" : first.Length > 0 ? first : Tr("PassageReport");
     }
 
-    private void HighlightReportLink(Attempt result) => highlightAfterScoring = PassageReport.Available(result);
-
-    private void ShowReportHighlight()
-    {
-        if (!highlightAfterScoring || phase != Phase.Idle) return;
-        highlightAfterScoring = false;
-        ReportLinkHost.SetResourceReference(TextBlock.BackgroundProperty, "Brand.Highlight");
-        reportHighlight.Start();
-    }
-
     private void ClearReportHighlight()
     {
-        highlightAfterScoring = false;
-        reportHighlight.Stop();
-        ReportLinkHost.ClearValue(TextBlock.BackgroundProperty);
+        StudioMotion.Current.Stop(ReportHalo,OpacityProperty);
+        FinishCorrectionInk();
+        FinishScoreAnimation();
     }
 
-    private async void ReportLinkClick(object sender, RoutedEventArgs e) => await Safely(async () =>
+    private void ShowAssessmentMotion()
     {
-        if (IsTextbook && phase == Phase.Idle && PassageReport.Available(attempt))
+        if (!IsTextbook || attempt == null || !StudioMotion.Current.Enabled) return;
+        PlayCorrectionInk();
+        if (PassageReport.Complete(attempt))
+            StudioMotion.Current.Pulse(ReportHalo,OpacityProperty,0,1,300,new(2));
+    }
+
+    private async void OpenReportClick(object sender, RoutedEventArgs e) => await Safely(async () =>
+    {
+        if (IsTextbook && phase == Phase.Idle && PassageReport.Complete(attempt))
             await OpenPassageReport(attempt!);
     });
 

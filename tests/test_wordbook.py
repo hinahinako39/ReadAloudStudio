@@ -67,8 +67,8 @@ class WordbookTests(unittest.TestCase):
         self.assertEqual(self.book.snapshot()["total"], 0)
         source = "Think again. Think later!"
         sections = [dict(reference="Think again.", firstWord=0, wordCount=2, reliable=False),
-                    dict(reference="Think later!", firstWord=2, wordCount=2, reliable=True)]
-        self.save([token("think"), token("again", 1), token("think", 2, flagged=False, phones=[sound]),
+                    dict(reference="Think later!", transcript="Sink later", firstWord=2, wordCount=2, reliable=True)]
+        self.save([token("think"), token("again", 1), token("think", 2, flagged=False, phones=[sound, dict(expected="ɪ")]),
                    token("later", 3, guessed=True)], source, sections=sections, reliable=False)
         book = self.book.snapshot()
         entry, = book["due"]
@@ -170,6 +170,24 @@ class WordbookTests(unittest.TestCase):
                 db.execute("DROP TABLE " + table)
         self.open()
         self.assertEqual(self.book.snapshot()["words"][0]["flagged"], 2)
+
+    def test_mark_migration_preserves_recordings_and_reviewed_cards(self):
+        self.enrol()
+        self.review()
+        for _ in range(2):
+            self.save([token("spoke")], "Spoke.")
+        before = self.book.snapshot()
+        self.assertEqual(before["total"], 2)
+        with self.store._transaction() as db:
+            db.execute("UPDATE attempts SET result_json=json_set(result_json,'$.words[0].flagged',json('false'))")
+            originals = db.execute("SELECT result_json,raw_json FROM attempts ORDER BY id").fetchall()
+            db.execute("PRAGMA user_version=0")
+        self.open()
+        self.open()
+        entry, = self.book.snapshot()["words"]
+        self.assertEqual((entry["word"],entry["reviews"],entry["box"],entry["flagged"]),("think",1,2,0))
+        with self.store._transaction() as db:
+            self.assertEqual(db.execute("SELECT result_json,raw_json FROM attempts ORDER BY id").fetchall(), originals)
 
 
 if __name__ == "__main__":
