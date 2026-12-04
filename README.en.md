@@ -1,12 +1,18 @@
 # Stefn
 
+**[Download for Windows x64 (ZIP · v1.0.0-r2)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.0.0-r2/Stefn-1.0.0-win-x64-update.zip)** · [Install or update](#install-or-update-on-windows) · [Latest release](https://github.com/hinahinako39/ReadAloudStudio/releases/latest)
+
 [简体中文](README.md) · **English**
 
-Stefn is a Windows app for reading English sentences and passages aloud. Speech recognition and pronunciation scoring run on your computer using a British English pronunciation dictionary. After a reading, you can listen back to a flagged word, hear it in context in a model reading and practise that sentence again. The interface is available in English and Simplified Chinese.
+**Read a passage aloud and see which sentence to practise next.** Stefn transcribes each sentence and gives you feedback on individual words. Once you download the speech models, you can practise and get a score offline without a language model or an API key.
 
-![Stefn Home on first use, with the first sample sentence, the daily goal and a practice list](docs/images/home-en.png)
+![A scored reading with “think” marked in the second sentence, feedback on its first sound on the right, and a single-sentence practice button below the microphone](docs/images/feedback-en.png)
+
+In this recording, the transcript gets *think* right, but the pronunciation feedback suggests its opening /θ/ sounded closer to /s/. Select the word to hear your own recording, then use the button beneath the microphone to practise just that sentence.
 
 ## Start on Home
+
+![Stefn Home on first use, with the first sample sentence, the daily goal and a practice list](docs/images/home-en.png)
 
 - **Continue reading.** Press Space on Home to reopen your latest reading. For a passage, Stefn selects the sentence with the lowest reliable score. On your first visit, Space opens a built-in sample.
 - **Today's practice list.** Home suggests sentences to revisit and picks an unread sample that gives you practice with your weaker sounds. The list keeps its order for the day and ticks off completed items. The daily goal starts at 20 sentences. Use **Adjust goal** to choose 5–100. Each reliably scored sentence counts, including a retake. Saved recordings awaiting review still count towards your recording total and practice streak.
