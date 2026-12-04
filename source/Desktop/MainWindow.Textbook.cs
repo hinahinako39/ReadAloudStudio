@@ -113,6 +113,7 @@ public partial class MainWindow
 
     private void PracticeKeyDown(object sender, KeyEventArgs e)
     {
+        if (HandleGuideKeys(e)) return;
         if(page==StudioPage.Drills && Keyboard.Modifiers==ModifierKeys.None && e.Key==Key.Space &&
             DrillsPage.CanUseSpace && !DrillsPage.DrillVoice.IsKeyboardFocusWithin && !DrillsPage.DrillMic.IsKeyboardFocusWithin)
         {

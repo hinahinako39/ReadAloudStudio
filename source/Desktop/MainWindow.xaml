@@ -4,7 +4,7 @@
         Width="1140" Height="780" MinWidth="640" MinHeight="520" WindowStartupLocation="CenterScreen"
         FontFamily="{DynamicResource Font.UI}" FontSize="{DynamicResource FontSize.Body}" Foreground="{DynamicResource Text.Primary}" Background="{DynamicResource Surface.Page}"
         UseLayoutRounding="True" PreviewKeyDown="PracticeKeyDown" Loaded="WindowLoaded" Closing="WindowClosing">
-  <Grid SizeChanged="WorkspaceSizeChanged">
+  <Grid x:Name="ShellRoot" SizeChanged="WorkspaceSizeChanged">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <Border x:Name="Masthead" Background="{DynamicResource Brand.Strong}" BorderBrush="{DynamicResource Border.Strong}" BorderThickness="0,0,0,1.5" Padding="20,10">
       <Grid x:Name="MastheadGrid" SizeChanged="MastheadSizeChanged">
@@ -50,10 +50,25 @@
           </Button>
           <Button x:Name="LanguageButton" MinHeight="40" local:LucideIcon.Data="{StaticResource Lucide.Languages}" ContentTemplate="{StaticResource LucideLabel}" Content="English / 中文" Padding="10,5" Margin="6,0,0,0"
                   AutomationProperties.Name="{DynamicResource Ui.LanguageTitle}" ToolTip="{DynamicResource Ui.LanguageHelp}" Click="LanguageClick"/>
+          <Button x:Name="HelpButton" Style="{StaticResource Nav}" Click="HelpClick" Margin="4,0,0,0" Padding="8,5" MinHeight="40"
+                  ToolTip="{DynamicResource Ui.GuideHelp}" AutomationProperties.Name="{DynamicResource Ui.GuideHelp}">
+            <local:LucideIcon Data="{StaticResource Lucide.CircleHelp}" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+            <Button.ContextMenu><ContextMenu>
+              <MenuItem Header="{DynamicResource Ui.GuideReplay}" Click="ReplayGuideClick"/>
+              <MenuItem Header="{DynamicResource Ui.GuideUserGuide}" Click="UserGuideClick"/>
+            </ContextMenu></Button.ContextMenu>
+          </Button>
         </StackPanel>
       </Grid>
     </Border>
-    <local:PracticeScrollViewer x:Name="BodyScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="PaperHintsScrolled">
+    <DockPanel Grid.Row="1">
+      <Border x:Name="SetupBanner" DockPanel.Dock="Top" Visibility="Collapsed" Background="{DynamicResource Brand.Soft}" BorderBrush="{DynamicResource Border.Strong}"
+              BorderThickness="1.5" CornerRadius="10" Padding="14,8" Margin="20,16,20,4">
+        <DockPanel><Button x:Name="SetupBannerAction" DockPanel.Dock="Right" Content="{DynamicResource Ui.SetupGo}" Click="GoPrepareClick" MinHeight="40"/>
+          <TextBlock x:Name="SetupBannerText" Text="{DynamicResource Ui.SetupBanner}" Foreground="{DynamicResource Brand.SoftInk}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0"/>
+        </DockPanel>
+      </Border>
+    <local:PracticeScrollViewer x:Name="BodyScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ScrollChanged="PaperHintsScrolled">
       <Grid x:Name="PageFrame" Margin="20,16" SizeChanged="PageFrameSizeChanged">
         <pages:HomePage x:Name="HomePage" MaxWidth="1152"/>
         <pages:ReportPage x:Name="Report" MaxWidth="1152" Visibility="Collapsed"/>
@@ -393,11 +408,16 @@
         <pages:ProgressPage x:Name="HistoryPage" MaxWidth="1152" Visibility="Collapsed"/>
       </Grid>
     </local:PracticeScrollViewer>
+    </DockPanel>
     <Border Grid.Row="2" x:Name="StatusBar" Background="{DynamicResource Surface.Card}" BorderBrush="{DynamicResource Border.Default}" BorderThickness="0,1,0,0" Padding="20,6">
       <DockPanel>
         <Button x:Name="StopSound" DockPanel.Dock="Right" Content="{DynamicResource Ui.StopPlayback}" Tag="{StaticResource IconStop}" ContentTemplate="{StaticResource ActionLabel}" Padding="8,3" Margin="10,0,0,0" Click="StopSoundClick" Visibility="Collapsed"/>
         <TextBlock x:Name="Status" Text="{DynamicResource Ui.StartingService}" Style="{StaticResource Caption}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
       </DockPanel>
     </Border>
+    <Grid x:Name="OnboardOverlay" Focusable="True" Grid.RowSpan="3" Panel.ZIndex="100" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+      <Border Background="{DynamicResource Surface.Page}" Opacity=".85"/>
+      <pages:WelcomeGuide x:Name="Guide" Margin="18,14,22,18"/>
+    </Grid>
   </Grid>
 </Window>

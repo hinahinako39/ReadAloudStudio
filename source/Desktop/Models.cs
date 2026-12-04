@@ -191,6 +191,7 @@ internal sealed class Preferences
     public string UiLanguage { get; set; } = UiText.English;
     public string UiTheme { get; set; } = nameof(ThemeMode.System);
     public bool ReduceMotion { get; set; }
+    public bool OnboardingCompleted { get; set; }
     public bool PreReadingHints { get; set; } = true;
     public HomePlan? DailyPlan { get; set; }
     private int dailySentenceGoal = 20;
@@ -211,8 +212,16 @@ internal sealed class Preferences
     private static string FilePath => Path.Combine(StorePaths.Root, "preferences.json");
     public static Preferences Read()
     {
-        try { return JsonSerializer.Deserialize<Preferences>(File.ReadAllText(FilePath), StorePaths.Json) ?? new(); }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { return new(); }
+        try
+        {
+            using var json = JsonDocument.Parse(File.ReadAllText(FilePath));
+            var saved = json.RootElement.Deserialize<Preferences>(StorePaths.Json) ?? new();
+            if (!json.RootElement.EnumerateObject().Any(p => p.Name.Equals("onboardingCompleted",StringComparison.OrdinalIgnoreCase)))
+                saved.OnboardingCompleted = PracticeHistoryProbe.HasPractice();
+            return saved;
+        }
+        catch (Exception e) when (e is IOException or JsonException or InvalidOperationException or UnauthorizedAccessException)
+        { return new() { OnboardingCompleted=PracticeHistoryProbe.HasPractice() }; }
     }
     public void Save()
     {

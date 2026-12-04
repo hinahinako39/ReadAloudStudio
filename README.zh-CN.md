@@ -1,6 +1,6 @@
 # Stefn
 
-**[下载 Windows x64 版（ZIP · v1.1.0）](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip)** · [SHA-256 校验文件](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip.sha256) · [首次安装与更新](#安装或更新-windows-版) · [更新说明](https://github.com/hinahinako39/ReadAloudStudio/releases/tag/v1.1.0)
+**[下载 Stefn Windows x64 安装版（EXE · v1.2.0）](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-Setup.exe)** · [便携版 ZIP](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-1.2.0-win-x64-portable.zip) · [首次安装与更新](#安装或更新-windows-版) · [更新说明](https://github.com/hinahinako39/ReadAloudStudio/releases/tag/v1.2.0)
 
 **简体中文** · [English](README.md)
 
@@ -20,17 +20,25 @@
 
 ## 安装或更新 Windows 版
 
-从 [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest) 下载 `Stefn-版本号-win-x64-update.zip`，选择 Assets 中的更新包。包内有桌面程序、英语练习引擎、词典和文本库。首次安装会下载 PyTorch、独立转写和音素评分模型。默认不下载、不启用 Qwen；语音模型装好后，不用大语言模型或 API 密钥即可离线转写和打分。
+**安装版。** 双击 `Stefn-Setup.exe`，点「安装」。安装器会把 Stefn 装到当前用户的目录，添加到开始菜单，并自动打开首次使用引导。以后从开始菜单打开即可。更新安装版时，先关闭 Stefn，再在原安装位置运行新版安装程序。
 
-**已有 Stefn**：关闭程序，把 ZIP 的内容解压覆盖到原安装目录（能看到 `ReadAloudStudio.exe` 的那一层），再启动程序。原有运行环境、模型和本地练习记录会保留。
+**便携版 ZIP。** 将整个压缩包解压到可写入的文件夹，双击 `ReadAloudStudio.exe`。更新已有的 ZIP 版时，先关闭 Stefn，再将新版 ZIP 解压覆盖到含有这个 EXE 的原目录。已安装的语音组件和练习记录可以继续使用。
 
-**首次安装**：在 Windows x64 上将整个 ZIP 解压到可写目录，例如 `C:\Stefn`。在该目录打开 PowerShell，联网执行：
+**首次打开时**，选择界面语言，点「开始准备」。引导会先显示下载量和所需磁盘空间，经你确认后再下载 Python、PyTorch 和两个语音模型。默认使用 CPU，检测到 NVIDIA 显卡时可选择显卡加速。准备完成后，选好每日目标，录下第一句 “I think it’s worth it.”。此后可以离线转写和打分。可选的 Qwen 讲解模型默认关闭。
+
+网络中断后点「重试」，已安装的依赖和校验通过的完整模型文件会被复用。跳过后可从页面提示条点「去准备」。升级时已有练习记录的用户会直接进入首页，也可以从「帮助 → 重新查看新手引导」再次进入。
+
+两种下载都提供 SHA-256 校验文件。[安装版校验文件](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-Setup.exe.sha256) · [便携版 ZIP 校验文件](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-1.2.0-win-x64-portable.zip.sha256)
+
+### 手动安装 / 故障排查
+
+如果希望手动准备语音组件，在含有 `ReadAloudStudio.exe` 的文件夹打开 PowerShell，联网运行以下命令。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Stefn.ps1
 ```
 
-看到 `Setup complete` 后打开 `ReadAloudStudio.exe`。默认安装 CPU 版，安装过程会下载数 GB 文件。需要 NVIDIA 加速可在命令末尾加 `-Cuda`，需要下载可选的 Qwen 讲解模型可加 `-WithCoach`，安装后再到顶栏「模型」手动选用，也可同时使用。重复运行时请沿用所选的 CPU/CUDA 选项。中断后可重新执行，脚本会复用已安装的依赖和校验通过的模型文件。
+完成后双击 `ReadAloudStudio.exe`。需要 NVIDIA 加速可加 `-Cuda`，需要可选的 Qwen 讲解模型可加 `-WithCoach`，再到讲解设置中手动选用。重试时沿用之前的 CPU 或 CUDA 选项。引导里的「打开日志」会打开 `%LOCALAPPDATA%\ReadAloudStudio\runtime.log`。
 
 ## 从源码运行
 

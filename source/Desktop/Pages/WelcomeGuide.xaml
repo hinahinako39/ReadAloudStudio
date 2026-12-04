@@ -1,0 +1,92 @@
+<UserControl x:Class="ReadAloudStudio.Pages.WelcomeGuide" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ReadAloudStudio"
+    MaxWidth="610" HorizontalAlignment="Stretch" VerticalAlignment="Center" Focusable="False">
+  <UserControl.Resources>
+    <Style x:Key="Choice" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Text.Primary}"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="Face" Padding="12,10" CornerRadius="8" Background="{DynamicResource Surface.Card}"
+                BorderThickness="1.5" BorderBrush="{DynamicResource Border.Strong}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Brand.Highlight}"/><Setter TargetName="Face" Property="BorderBrush" Value="Black"/><Setter Property="Foreground" Value="Black"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brand.Primary}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="GuideText" TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4"/></Style>
+  </UserControl.Resources>
+  <ContentControl Style="{StaticResource PaperCard}">
+    <Grid Margin="8,6">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel x:Name="StepBody" Margin="0,0,4,4">
+          <StackPanel.RenderTransform><TranslateTransform x:Name="StepOffset"/></StackPanel.RenderTransform>
+          <StackPanel x:Name="Welcome">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
+              <Image Source="/ReadAloudStudio;component/Assets/stefn-icon-full.png" Height="60" Width="60"/>
+              <TextBlock Text="{DynamicResource Ui.AppName}" FontFamily="{DynamicResource Font.Reading}" FontSize="38" FontWeight="Bold" Margin="12,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="{DynamicResource Ui.GuideWelcome}" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,16"/>
+            <DockPanel Margin="0,5"><local:LucideIcon DockPanel.Dock="Left" Data="{StaticResource Lucide.ScanText}" Foreground="{DynamicResource Text.Primary}" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource Ui.GuideScan}" TextWrapping="Wrap"/></DockPanel>
+            <DockPanel Margin="0,5"><local:LucideIcon DockPanel.Dock="Left" Data="{StaticResource Lucide.PenLine}" Foreground="{DynamicResource Text.Primary}" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource Ui.GuideMark}" TextWrapping="Wrap"/></DockPanel>
+            <DockPanel Margin="0,5"><local:LucideIcon DockPanel.Dock="Left" Data="{StaticResource Lucide.ShieldCheck}" Foreground="{DynamicResource Text.Primary}" Margin="0,0,10,0"/><TextBlock Text="{DynamicResource Ui.GuidePrivate}" TextWrapping="Wrap"/></DockPanel>
+            <TextBlock Text="{DynamicResource Ui.GuideLanguage}" Style="{StaticResource Caption}" Margin="0,18,0,5"/>
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="Chinese" Style="{StaticResource Choice}" Content="{DynamicResource Ui.GuideChinese}" Margin="0,0,8,0" GroupName="Language"/>
+              <RadioButton x:Name="English" Style="{StaticResource Choice}" Content="{DynamicResource Ui.GuideEnglish}" GroupName="Language"/>
+            </StackPanel>
+            <Button x:Name="Start" Content="{DynamicResource Ui.GuideBegin}" Style="{StaticResource Primary}" Margin="0,20,0,0" MinHeight="42" HorizontalAlignment="Right"/>
+          </StackPanel>
+          <StackPanel x:Name="Setup" Visibility="Collapsed">
+            <TextBlock Text="{DynamicResource Ui.GuideComponents}" Style="{StaticResource PageTitle}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="Checking" Text="{DynamicResource Ui.SetupChecking}" Style="{StaticResource GuideText}"/>
+            <StackPanel x:Name="Plan" Visibility="Collapsed">
+              <TextBlock x:Name="Estimate" Style="{StaticResource GuideText}" Margin="0,12,0,8"/>
+              <CheckBox x:Name="Cuda" Content="{DynamicResource Ui.SetupCuda}" Foreground="{DynamicResource Text.Primary}" Margin="0,6" Visibility="Collapsed"/>
+              <TextBlock x:Name="Disk" Style="{StaticResource GuideText}"/>
+            </StackPanel>
+            <StackPanel x:Name="Transfer" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" Margin="0,12,0,0">
+              <TextBlock x:Name="Stage" Style="{StaticResource GuideText}" FontWeight="SemiBold"/>
+              <ProgressBar x:Name="Overall" Height="10" Maximum="100" Margin="0,7"/>
+              <TextBlock x:Name="FileLabel" Style="{StaticResource GuideText}"/>
+              <ProgressBar x:Name="FileProgress" Height="4" Maximum="100" Margin="0,4"/>
+              <Button x:Name="Cancel" Content="{DynamicResource Ui.SetupCancel}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+            </StackPanel>
+            <StackPanel x:Name="Failure" Visibility="Collapsed" Margin="0,8">
+              <TextBlock x:Name="Reason" Style="{StaticResource GuideText}" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+              <TextBlock x:Name="FailureHint" Text="{DynamicResource Ui.SetupFailureHint}" Style="{StaticResource GuideText}"/>
+              <Button x:Name="Log" Content="{DynamicResource Ui.SetupOpenLog}" HorizontalAlignment="Left"/>
+            </StackPanel>
+            <StackPanel x:Name="Ready" Visibility="Collapsed" Margin="0,10">
+              <TextBlock Text="{DynamicResource Ui.SetupReady}" Style="{StaticResource GuideText}" FontWeight="SemiBold"/>
+              <TextBlock x:Name="Device" Style="{StaticResource GuideText}"/><TextBlock x:Name="Coach" Style="{StaticResource GuideText}"/>
+            </StackPanel>
+            <Button x:Name="Prepare" Content="{DynamicResource Ui.SetupPrepare}" Style="{StaticResource Primary}" HorizontalAlignment="Right" MinHeight="42" Margin="0,14,0,0"/>
+          </StackPanel>
+          <StackPanel x:Name="Goal" Visibility="Collapsed">
+            <TextBlock Text="{DynamicResource Ui.GuideGoal}" Style="{StaticResource PageTitle}" TextWrapping="Wrap"/>
+            <UniformGrid Rows="1" Columns="3" Margin="0,20,0,10">
+              <RadioButton x:Name="Goal10" Style="{StaticResource Choice}" Content="{DynamicResource Ui.GuideGoal10}" MinHeight="54" Margin="0,0,4,0"/>
+              <RadioButton x:Name="Goal20" Style="{StaticResource Choice}" Content="{DynamicResource Ui.GuideGoal20}" MinHeight="54" Margin="4,0,4,0"/>
+              <RadioButton x:Name="Goal40" Style="{StaticResource Choice}" Content="{DynamicResource Ui.GuideGoal40}" MinHeight="54" Margin="4,0,0,0"/>
+            </UniformGrid>
+            <TextBlock Text="{DynamicResource Ui.GuideGoalHint}" Style="{StaticResource GuideText}"/>
+            <Button x:Name="GoRead" Content="{DynamicResource Ui.GuideContinue}" Style="{StaticResource Primary}" Margin="0,18,0,0" MinHeight="42" HorizontalAlignment="Right"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+      <DockPanel Grid.Row="1" LastChildFill="False" Margin="0,16,0,0">
+        <Button x:Name="Skip" DockPanel.Dock="Right" Content="{DynamicResource Ui.GuideSkip}" Background="Transparent" BorderThickness="0" Padding="9,6"/>
+        <StackPanel x:Name="Dots" Orientation="Horizontal" VerticalAlignment="Center">
+          <Ellipse Width="10" Height="10" Margin="0,0,7,0" Stroke="{DynamicResource Border.Strong}" StrokeThickness="1.5"/>
+          <Ellipse Width="10" Height="10" Margin="0,0,7,0" Stroke="{DynamicResource Border.Strong}" StrokeThickness="1.5"/>
+          <Ellipse Width="10" Height="10" Margin="0,0,7,0" Stroke="{DynamicResource Border.Strong}" StrokeThickness="1.5"/>
+          <Ellipse Width="10" Height="10" Margin="0,0,7,0" Stroke="{DynamicResource Border.Strong}" StrokeThickness="1.5"/>
+        </StackPanel>
+      </DockPanel>
+    </Grid>
+  </ContentControl>
+</UserControl>

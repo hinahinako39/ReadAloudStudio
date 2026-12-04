@@ -52,6 +52,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<int, Word> markedPreviewWords = [];
     private int[] reviewWords = [];
     private PreparedReference? prepared;
+    private Task? preparingReference;
     private string? preparedText, preparedOwner;
     private int sectionIndex, comparisonIndex, prepareRevision;
     private const int EntireRecording = -1, CurrentSentence = -2;
@@ -83,6 +84,7 @@ public partial class MainWindow : Window
         ConnectReport();
         ConnectProgress();
         ConnectDrills();
+        ConnectOnboarding();
         CompareNavigator.Step += MoveCompareSection;
         timer.Tick += TimerTick;
     }
@@ -121,7 +123,7 @@ public partial class MainWindow : Window
         RefreshModelLabel();
         ShowDevice(currentDevice);
         UpdateMicLabel();
-        ConfigurePassage(word >= 0 || attempt == null ? word : null);
+        if (componentsReady) ConfigurePassage(word >= 0 || attempt == null ? word : null);
         if (page == StudioPage.Home) HomePage.RefreshLanguage();
         RefreshExampleChoices();
         LibraryPage.RefreshLanguage();
@@ -136,6 +138,7 @@ public partial class MainWindow : Window
                 RenderCompare();
         }
         if (statusMessage != null) Status.Text = statusMessage();
+        RefreshSetup();
         SavePrefs();
     }
     private async Task Safely(Func<Task> action)
@@ -145,9 +148,14 @@ public partial class MainWindow : Window
         catch (Exception) when (closing) { }
     }
 
-    private async void WindowLoaded(object sender, RoutedEventArgs e)
+    private void WindowLoaded(object sender, RoutedEventArgs e)
     {
         timer.Start();
+        StartOnboarding();
+    }
+
+    private async Task LoadWorkspace()
+    {
         await Safely(async () => {
             try
             {
@@ -157,7 +165,7 @@ public partial class MainWindow : Window
                 if (string.IsNullOrWhiteSpace(reference)) reference = catalog.FirstOrDefault()?.Body ?? "";
                 RenderAttempt(null);
                 _ = RefreshHome(startupHistory, catalog);
-                await Task.WhenAll(RefreshDevices(), startupHistory, LoadDevice());
+                await Task.WhenAll(RefreshDevices(), startupHistory);
                 history = await startupHistory;
                 if (Guid.TryParse(prefs.PendingId,out var recovered) && !string.IsNullOrWhiteSpace(prefs.PendingReference))
                 {
@@ -188,7 +196,7 @@ public partial class MainWindow : Window
     {
         bool idle = phase == Phase.Idle;
         DrillsPage.AudioState(idle,phase==Phase.Recording && drillDraft!=null,MicBox.SelectedItem!=null);
-        RecordButton.IsEnabled = phase == Phase.Recording || (idle && MicBox.SelectedItem != null);
+        RecordButton.IsEnabled = phase == Phase.Recording || (idle && (MicBox.SelectedItem != null || guideStep==4 && noteStep==2));
         RecordButton.Content = phase switch { Phase.Recording => Tr("StopAndScore"), Phase.OpeningMic => Tr("OpeningMic"),
             Phase.Assessing => Tr("Assessing"), _ => sentenceSession!=null ? Tr("RecordThisSentence") :
                 attempt == null ? Tr("StartRecording") : Tr("ReadAgain") };
@@ -271,6 +279,7 @@ public partial class MainWindow : Window
         bool openWordbook=false)
     {
         if (phase != Phase.Idle) return false;
+        if (guideStep==4) EndGuide();
         StopAudio();
         if(page==StudioPage.Drills){DrillsPage.Leave();drillReplay=wordbookReplay=null;}
         pageRevision++; compareRevision++;
@@ -280,25 +289,25 @@ public partial class MainWindow : Window
         progressView = view;
         practiceView = practice;
         if (!IsTextbook) { CancelAnalysis(); analysisKey=null; }
-        else RefreshAnalysis();
+        else if (componentsReady) RefreshAnalysis();
         HomePage.Visibility = page == StudioPage.Home ? Visibility.Visible : Visibility.Collapsed;
         PracticePage.Visibility = IsTextbook ? Visibility.Visible : Visibility.Collapsed;
         Report.Visibility = IsReport ? Visibility.Visible : Visibility.Collapsed;
         if (!IsReport) Report.ClearAttempt();
         DrillsPage.Visibility = page == StudioPage.Drills ? Visibility.Visible : Visibility.Collapsed;
-        if (page == StudioPage.Drills) _ = LoadDrills(drillPhone,drillSet,openWordbook);
+        if (componentsReady && page == StudioPage.Drills) _ = LoadDrills(drillPhone,drillSet,openWordbook);
         HistoryPage.Visibility = IsProgressHistory ? Visibility.Visible : Visibility.Collapsed;
         ComparePage.Visibility = IsComparing ? Visibility.Visible : Visibility.Collapsed;
         LibraryPage.Visibility = page == StudioPage.Library ? Visibility.Visible : Visibility.Collapsed;
-        if (page == StudioPage.Library) _ = LoadLibraryPage();
+        if (componentsReady && page == StudioPage.Library) _ = LoadLibraryPage();
         BodyScroll.ScrollToTop();
         ApplyPracticeScrolling();
         TrackFeedbackConnector();
         UpdateNavigation();
         if (different) AnimatePageEntry();
-        if (page == StudioPage.Home) _ = RefreshHome();
+        if (componentsReady && page == StudioPage.Home) _ = RefreshHome();
         if (!IsProgressHistory) HistoryPage.ClearMapRequest();
-        if (IsProgressHistory)
+        if (componentsReady && IsProgressHistory)
         {
             _ = RefreshProgressHistory();
             _ = RefreshProgressStats();
@@ -419,7 +428,7 @@ public partial class MainWindow : Window
     private void MastheadSizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (!e.WidthChanged) return;
-        bool compact = e.NewSize.Width < 1000;
+        bool compact = e.NewSize.Width < 1070;
         Grid.SetRow(NavRail, compact ? 1 : 0);
         Grid.SetColumn(NavRail, compact ? 0 : 1);
         Grid.SetColumnSpan(NavRail, compact ? 3 : 1);
@@ -456,7 +465,7 @@ public partial class MainWindow : Window
         sectionIndex = position;
         FullDetails.IsExpanded = false;
         ConfigurePassage(selectedWord);
-        if (load && reference.Length > 0) _ = LoadPrepared(reference,owner,++prepareRevision,position,selectedWord);
+        if (load && reference.Length > 0) preparingReference = LoadPrepared(reference,owner,++prepareRevision,position,selectedWord);
     }
     private async Task LoadPrepared(string text,string owner,int revision,int position,int? selected)
     {
@@ -841,7 +850,9 @@ public partial class MainWindow : Window
 
     private async void RecordClick(object s, RoutedEventArgs e) => await Safely(async () => {
         if (phase==Phase.Recording) { await FinishRecording(); return; }
-        if (phase!=Phase.Idle || MicBox.SelectedItem is not InputDevice mic) return;
+        if (phase!=Phase.Idle) return;
+        if (guideStep==4 && noteStep!=2) EndGuide();
+        if (MicBox.SelectedItem is not InputDevice mic) { Message(()=>Tr("NoMicImport"));return; }
         StopAudio(); Editor.Visibility=Visibility.Collapsed;
         string id=Guid.NewGuid().ToString();
         phase=Phase.OpeningMic; Controls();
@@ -850,6 +861,7 @@ public partial class MainWindow : Window
             capture=await OpenInput(mic,StorePaths.Draft(id));
             pendingFocus=sentenceSession!=null && word>=0 ? word : null;
             pendingId=id; phase=Phase.Recording; activity.Restart(); BeginFollowing(); RenderAttempt(null,0,0);
+            OnGuidedCapture(id);
             Message(() => Tr("RecordingStarted"));
         }
         catch (Exception ex)
@@ -860,7 +872,7 @@ public partial class MainWindow : Window
     });
     private async void TimerTick(object? s, EventArgs e)
     {
-        if (closing) return;
+        if (closing || !componentsReady) return;
         CheckHomeClock();
         if (page==StudioPage.Drills && phase==Phase.Idle && wordbookDay!=DateOnly.FromDateTime(DateTime.Now))
             _ = RefreshWordbook();
@@ -888,7 +900,7 @@ public partial class MainWindow : Window
         if (phase!=Phase.Recording || recording==null) return;
         phase=Phase.Preparing; EndFollowing(); ShowReaderHint(); Controls(); capture=null;
         try { await recording.StopAsync(); }
-        catch { phase=Phase.Idle; pendingId=null; throw; }
+        catch { phase=Phase.Idle; pendingId=null; OnGuidedRecordingFailed(); throw; }
         finally { recording.Dispose(); MicMeter.Value=0; Controls(); }
         await RunAssessment();
     }
@@ -944,7 +956,9 @@ public partial class MainWindow : Window
             if(result.Device?.Kind=="mixed") await LoadDevice(); else ShowDevice(result.Device);
             await LoadHistory();
             Message(() => result.Reliable ? Tr("SavedScore") : Tr("SavedTake",Reasons(result.Reasons)));
+            OnGuidedScore(result);
         }
+        catch { OnGuidedRecordingFailed(); throw; }
         finally {phase=Phase.Idle;activity.Stop();if (!closing) Controls();}
     }
 
@@ -1147,6 +1161,13 @@ public partial class MainWindow : Window
     });
     private void WindowClosing(object? s, CancelEventArgs e)
     {
+        if (installCancel!=null)
+        {
+            e.Cancel=true;
+            if (!closingSetup && MessageBox.Show(this,Tr("SetupClose"),Tr("AppName"),MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes)
+                CloseAfterSetup();
+            return;
+        }
         if (closeAfterDrill || phase==Phase.OpeningMic || drillDraft!=null && phase==Phase.Preparing) {e.Cancel=true;return;}
         if ((phase==Phase.Recording || phase==Phase.Assessing) && MessageBox.Show(this,
             Tr("ExitConfirm"),Tr("AppName"),MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)
@@ -1157,7 +1178,9 @@ public partial class MainWindow : Window
             e.Cancel=true;
             return;
         }
-        closing=true;DisconnectMotion();timer.Stop();EndFollowing();CancelAnalysis();StopAudio();
+        if (guideStep==4) EndGuide();
+        closing=true; setupLifetime.Cancel(); Motion.PropertyChanged-=GuideMotionChanged;
+        DisconnectMotion();timer.Stop();EndFollowing();CancelAnalysis();StopAudio();
         if(capture!=null)
         {
             try {capture.StopAsync().GetAwaiter().GetResult();} catch (Exception) { }

@@ -114,10 +114,12 @@ public partial class MainWindow
         Motion.Tween(scale,ScaleTransform.ScaleYProperty,scale.ScaleY,size,150);
     }
 
-    private void AnimatePageEntry()
+    private void AnimatePageEntry() => AnimateEntry(PageFrame,pageOffset);
+
+    private static void AnimateEntry(FrameworkElement surface,TranslateTransform offset)
     {
-        Motion.Tween(PageFrame,OpacityProperty,0,1,180);
-        Motion.Tween(pageOffset,TranslateTransform.YProperty,8,0,180);
+        Motion.Tween(surface,OpacityProperty,0,1,180);
+        Motion.Tween(offset,TranslateTransform.YProperty,8,0,180);
     }
 
     private void RecordPressChanged(object? sender,EventArgs e)

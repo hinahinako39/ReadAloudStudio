@@ -1,4 +1,4 @@
-"""Build the Windows update ZIP after running source/Build.ps1."""
+"""Build the portable Windows ZIP after running source/Build.ps1."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -17,16 +17,21 @@ FILES = (
 GROUPS = ("engine/*.py", "engine/data/*.json", "engine/lexicons/*", "source/licenses/*.txt", "docs/images/*.png")
 
 
-def build(output):
-    version = ET.parse(ROOT / "source/Desktop/ReadAloudStudio.csproj").findtext(".//Version")
-    output.mkdir(parents=True, exist_ok=True)
-    target = output / f"Stefn-{version}-win-x64-update.zip"
+def package_files():
     files = [ROOT / name for name in FILES]
     for pattern in GROUPS:
         matches = sorted(path for path in ROOT.glob(pattern) if path.is_file())
         if not matches:
             raise FileNotFoundError(pattern)
         files.extend(matches)
+    return files
+
+
+def build(output):
+    version = ET.parse(ROOT / "source/Desktop/ReadAloudStudio.csproj").findtext(".//Version")
+    output.mkdir(parents=True, exist_ok=True)
+    target = output / f"Stefn-{version}-win-x64-portable.zip"
+    files = package_files()
     with tempfile.TemporaryDirectory(dir=output) as stage:
         archive = Path(stage) / target.name
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:

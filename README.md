@@ -1,6 +1,6 @@
 # Stefn
 
-**[Download for Windows x64 (ZIP · v1.1.0)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip)** · [SHA-256](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.1.0/Stefn-1.1.0-win-x64-update.zip.sha256) · [Install or update](#install-or-update-on-windows) · [Release notes](https://github.com/hinahinako39/ReadAloudStudio/releases/tag/v1.1.0)
+**[Download Stefn for Windows x64 (EXE · v1.2.0)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-Setup.exe)** · [Portable ZIP](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-1.2.0-win-x64-portable.zip) · [Install or update](#install-or-update-on-windows) · [Release notes](https://github.com/hinahinako39/ReadAloudStudio/releases/tag/v1.2.0)
 
 [简体中文](README.zh-CN.md) · **English**
 
@@ -20,17 +20,25 @@ In this recording the independent transcript reads *think*. The sound feedback f
 
 ## Install or update on Windows
 
-Download the `Stefn-<version>-win-x64-update.zip` asset from [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest). It includes the desktop app, practice engine, dictionary and text library. First-time setup downloads PyTorch and the two speech models for transcription and pronunciation scoring. Qwen is an optional download and starts disabled. Once the speech models are installed, transcription and scoring work offline without a language model or API key.
+**Windows installer.** Double-click `Stefn-Setup.exe` and choose **Install**. It installs for your Windows account, adds Stefn to Start and opens the first-run guide. To update an installer-based copy, close Stefn and run the new installer in the same folder.
 
-**Existing installation.** Close Stefn and extract the contents over the folder containing `ReadAloudStudio.exe`. Reopen the app to use your existing runtime, models and practice history.
+**Portable ZIP.** Extract the whole archive to a writable folder and double-click `ReadAloudStudio.exe`. To update an existing ZIP installation, close Stefn and extract the new archive over the folder containing that executable. Your installed speech components and practice history are reused.
 
-**First installation.** On Windows x64, extract the entire ZIP to a writable folder. Open PowerShell in that folder and run the following command while connected to the internet.
+**On first launch**, choose your language and select **Start setup**. The guide shows the download size and required disk space before downloading Python, PyTorch and the two speech models. CPU is the default. If Stefn detects an NVIDIA GPU, you can select GPU acceleration. When setup finishes, choose a daily goal and record “I think it’s worth it.” Transcription and scoring then work offline. The optional Qwen explanation model starts disabled.
+
+If a download stops, select **Retry**. Setup reuses installed dependencies and verified model files. To return after skipping, select **Set up now** on the page banner. Existing practice history skips the guide on upgrade. Open **Help → Replay the first-run guide** to try it again.
+
+You can verify either download with its SHA-256 checksum. [Installer checksum](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-Setup.exe.sha256) · [Portable ZIP checksum](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.2.0/Stefn-1.2.0-win-x64-portable.zip.sha256)
+
+### Manual installation and troubleshooting
+
+To prepare the speech components manually, open PowerShell in the folder containing `ReadAloudStudio.exe` and run the following command while online.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Stefn.ps1
 ```
 
-When you see `Setup complete`, open `ReadAloudStudio.exe`. Setup downloads several GB and defaults to CPU scoring. Append `-Cuda` for NVIDIA acceleration or `-WithCoach` to download Qwen, then explicitly select it in the app for local AI explanations. The options can be combined. Use the same CPU/CUDA option when retrying. Setup reuses installed dependencies and verified model files.
+When setup finishes, open `ReadAloudStudio.exe`. Append `-Cuda` for NVIDIA acceleration or `-WithCoach` to download the optional Qwen explanation model. Select Qwen in explanation settings to enable it. Use the same CPU/CUDA option when retrying. **Open log** in the guide opens `%LOCALAPPDATA%\ReadAloudStudio\runtime.log`.
 
 ## Build and run from source
 

@@ -5,7 +5,9 @@
 To change the interface language, choose “English / 中文” in the top right, select your language and choose “Apply”. Your selection is saved on this device.
 
 开始练习
-首次安装时，按 README 完成 Windows x64 运行环境、英语识别与评分模型的联网设置。装好后，双击 ReadAloudStudio.exe 即可断网练习。移动到其他位置时，请一起移动整个 ReadAloudStudio 文件夹。
+双击 Stefn-Setup.exe，点「安装」。完成后 Stefn 会自动打开，以后从开始菜单启动。使用 ZIP 时，将它完整解压到可写入的文件夹，再双击 ReadAloudStudio.exe。第一步可选择中文或 English。点「开始准备」前可查看下载量、磁盘空间与可用的 NVIDIA 加速选项。安装完成后选每日目标，跟随便签录下第一句。装好后可以断网练习，移动安装时请一起移动整个文件夹。
+下载中可取消，再次开始时复用已安装的依赖和已校验的完整模型文件。网络恢复后点「重试」。失败原因和「打开日志」在同一页。也可以按照 README 的「手动安装 / 故障排查」运行 Install-Stefn.ps1。
+引导支持 Enter 继续、Esc 跳过。下载时可先点「取消」。跳过后若组件仍未就绪，点页面上的「去准备」继续。已有练习记录的老用户直接进入首页，可从右上角「帮助」重新查看引导或打开本说明。
 
 1. 在「跟读练习」里点「换句 / 换段」。可以选择五个单句或三句范文「雨后的公园」，也可以粘贴自己的英文段落，再点「使用这段文本」。支持多行和最多 6000 个字符。Enter 换行，Ctrl+Enter 应用文本。「听整句示范」或「听整段示范」可用选中的声音朗读原文。
 2. 在跟读文本下点麦克风按钮开始录音，读完点「结束并评测」。已有自己的朗读录音时，点「导入练习录音」。展开「录音设备」可切换或刷新麦克风。录音和导入 WAV 均支持最多 5 分钟。

@@ -219,3 +219,26 @@ NAudio  https://github.com/naudio/NAudio
 英音合成使用 Piper 1.8.0（GPL-3.0-or-later）和 ONNX Runtime。Cori 的训练数据为 NVIDIA Hi-Fi Multi-Speaker English TTS Dataset（CC BY 4.0，朗读者 Cori Samuel），英格兰北部男声使用 OpenSLR 83（CC BY-SA 4.0）。两款模型的原始 MODEL_CARD 随权重保存，使用的提交和校验值见 models.json。
 Piper  https://github.com/OHF-Voice/piper1-gpl
 示范模型与出处  https://huggingface.co/rhasspy/piper-voices/tree/5ec43b186ef915a195d3ddbcfd9916e76c503c3f/en/en_GB
+
+首次使用引导
+启动时从 preferences.json 读取 onboardingCompleted。旧配置缺少该字段时，用 Windows 自带的 SQLite 以只读方式查询 practice.sqlite3 中的 attempts、drill_results 和 wordbook_reviews。任一表有记录即视为已完成。显式 false 优先。完成、跳过、离开练习便签都会保存 true。新手引导和「去准备」共用主窗口及同一套安装状态。
+第 2 步先检查私有 x64 CPython 3.11、锁定的 PyTorch 和依赖、英式补丁，再按 source/models.json 核对 core 组（phones、asr）的固定 revision、refs/main、文件长度及清单给出的 SHA-256。通过后启动引擎，请求 /health，以返回的 device.kind 显示 CPU 或 CUDA。就绪前不发出首页与跟读请求。下载量扣除已验证的模型和已安装的包；磁盘预算含解压与临时空间。首次 CPU 为默认选项，nvidia-smi 或 WMI 检出 NVIDIA 时才显示加速选项。
+应用在后台通过 Windows PowerShell 运行 Install-Stefn.ps1（可选 -Cuda），同时读取 stdout、stderr 并追加到数据目录下的 runtime.log。脚本保留人类可读输出；机器进度独占一行，格式如下。
+STEFN-PROGRESS stage=<python|torch|packages|models|verify|done> step=<从1开始> total=<正整数> label=<简短说明或文件名> [bytes=<已下载字节数> of=<总字节数>]
+阶段权重依次为 5%、25%、15%、51%、3%，最后 1% 留给应用内就绪复检。模型阶段按待下载文件的字节数加权；已知大小时同时展示当前文件进度；未知时展示阶段和活动指示。取消和退出会终止整个安装进程树。重试沿用已安装的依赖与校验通过的完整文件；未完成的 .part 文件从头下载。安装锁由进程释放。仅显式使用 -WithCoach 才下载可选的 Qwen。
+复看引导时已就绪的第 2 步自动通过。目标写入 dailySentenceGoal。第 4 步从文本库取 worth-it，开启读前提示并使用正常录音、独立转写和评分路径。便签锚在实际控件上，随布局更新；只有当前引导录音的可靠评分才显示批改便签。步骤切换复用 StudioMotion，并遵循系统动画设置和 reduceMotion。
+
+相关文件
+source/Desktop/MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Onboarding.cs、MainWindow.Motion.cs、MainWindow.Textbook.cs，处理覆盖层、状态提示、快捷键和录音事件。
+source/Desktop/Pages/WelcomeGuide.xaml、WelcomeGuide.xaml.cs、source/Desktop/GuideNoteAdorner.cs，提供四步引导的展示与定位。
+source/Desktop/SpeechSetup.cs、EngineClient.cs、PracticeHistoryProbe.cs、Models.cs，负责就绪检查、隐藏安装进程、进度解析和旧偏好迁移。
+source/Desktop/Assets/Icons.xaml、ReadAloudStudio.csproj、Strings.resx、Strings.zh-CN.resx，提供图标、字标和两种语言。
+Install-Stefn.ps1、source/Fetch-Models.ps1、source/install_runtime.py，提供可手动运行的安装入口和进度输出。
+README.md、README.zh-CN.md、user-guide.zh-CN.txt、source/developer-notes.zh-CN.txt，以及 tests/test_model_install.py。
+
+Windows EXE 安装包
+在 Windows 上用 tools/build_update.py 生成分发 ZIP，再用 NSIS 3 编译当前用户安装包。示例命令中的版本号应与 ZIP 文件名一致。
+python -I -B tools/build_update.py dist
+python -I -B tools/build_installer.py dist/Stefn-1.2.0-win-x64-portable.zip dist --makensis "C:\Program Files (x86)\NSIS\makensis.exe"
+tools/build_installer.py 与 ZIP 打包器共用文件清单，逐项读出并核对 ZIP，输出 Stefn-Setup.exe 和同名 SHA-256 校验文件。tools/StefnSetup.nsi 从包内桌面 exe 读取版本，使用英、简中系统语言和 Stefn 图标。默认安装到 %LOCALAPPDATA%\Programs\Stefn，创建当前用户的开始菜单快捷方式及卸载项。交互安装完成时启动桌面程序，静默安装只部署文件；语音组件由首次使用引导准备。
+更新时在目标卷暂存新文件，替换完成前保留旧文件供失败回滚。卸载按分发清单移除程序、快捷方式和卸载项。用户练习数据以及后来下载的语音组件会保留。NSIS 的许可随安装程序放在 source/licenses/NSIS-Setup.txt。

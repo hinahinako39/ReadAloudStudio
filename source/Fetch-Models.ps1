@@ -11,12 +11,44 @@ $selectedGroups = switch ($Group) {
     'northern' { 'voices' }
     default { $Group }
 }
+$fileStep = 0
+$fileTotal = 0
+foreach ($model in $manifest) {
+    if ($model.group -notin $selectedGroups) { continue }
+    foreach ($entry in $model.files) {
+        if (!$voiceName -or $entry.name.StartsWith("en/en_GB/$voiceName/medium/")) { $fileTotal++ }
+    }
+}
+function Write-ModelProgress($file, [long]$bytes) {
+    Write-Host ("STEFN-PROGRESS stage=models step={0} total={1} label={2} bytes={3} of={4}" -f $script:fileStep,$fileTotal,$file.name,$bytes,$file.bytes)
+}
+function Receive-ModelFile($url, $part, $file) {
+    $info = New-Object System.Diagnostics.ProcessStartInfo
+    $info.FileName = (Get-Command curl.exe -CommandType Application | Select-Object -First 1).Source
+    $info.Arguments = '--fail --silent --show-error --location --retry 3 --connect-timeout 15 --output "' + $part + '" "' + $url + '"'
+    $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
+    $info.RedirectStandardError = $true
+    $process = [Diagnostics.Process]::Start($info)
+    try {
+        $errorText = $process.StandardError.ReadToEndAsync()
+        while (!$process.WaitForExit(500)) {
+            $downloaded = Get-Item -LiteralPath $part -ErrorAction SilentlyContinue
+            if ($downloaded) { Write-ModelProgress $file $downloaded.Length }
+        }
+        if ($process.ExitCode -ne 0) { throw ("Download failed: {0} {1}" -f $url,$errorText.Result.Trim()) }
+    } finally {
+        if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
+        $process.Dispose()
+    }
+}
 function Install-Model($m) {
     $cache = Join-Path $base ('models--' + $m.id.Replace('/','--'))
     $snapshot = Join-Path $cache ('snapshots/' + $m.revision)
     [void](New-Item -Type Directory -Path $snapshot -Force)
     foreach ($file in $m.files) {
         if ($voiceName -and !$file.name.StartsWith("en/en_GB/$voiceName/medium/")) { continue }
+        $script:fileStep++
         $dest = Join-Path $snapshot $file.name
         # Windows PowerShell 5.1 needs an extended path for deep voice snapshots.
         if ($env:OS -eq 'Windows_NT' -and ($dest.Length + 5) -ge 260) {
@@ -27,16 +59,17 @@ function Install-Model($m) {
         if (Test-Path -LiteralPath $dest) {
             $ok = (Get-Item -LiteralPath $dest).Length -eq $file.bytes
             if ($ok -and $file.sha256) { $ok = (Get-FileHash -Algorithm SHA256 -LiteralPath $dest).Hash -eq $file.sha256 }
-            if ($ok) { continue }
+            if ($ok) { Write-ModelProgress $file $file.bytes; continue }
         }
         $url = 'https://huggingface.co/' + $m.id + '/resolve/' + $m.revision + '/' + $file.name
         $part = $dest + '.part'
         Write-Host ('Downloading ' + $m.id + '/' + $file.name)
-        & curl.exe --fail --silent --show-error --location --retry 3 --connect-timeout 15 --output $part $url
-        if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
+        Write-ModelProgress $file 0
+        Receive-ModelFile $url $part $file
         if ((Get-Item -LiteralPath $part).Length -ne $file.bytes) { throw "Incomplete: $url" }
         if ($file.sha256 -and (Get-FileHash -Algorithm SHA256 -LiteralPath $part).Hash -ne $file.sha256) { throw "Checksum failed: $url" }
         Move-Item -Force -LiteralPath $part -Destination $dest
+        Write-ModelProgress $file $file.bytes
     }
     [void](New-Item -Type Directory -Force -Path (Join-Path $cache 'refs'))
     $mainRef = Join-Path $cache 'refs/main'

@@ -16,7 +16,7 @@ GROUPS = ("phones", "asr", "voices", "coach", "coach-legacy")
 
 @unittest.skipUnless(POWERSHELL, "PowerShell is required to test the model installer")
 class ModelInstallTests(unittest.TestCase):
-    def check_groups(self, expected, group=None, expected_voices=()):
+    def check_groups(self, expected, group=None, expected_voices=(), interrupt=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source"
@@ -35,28 +35,49 @@ class ModelInstallTests(unittest.TestCase):
                 for file in ("voice.onnx", "voice.onnx.json", "MODEL_CARD")
             ]
             (source / "models.json").write_text(json.dumps(manifest), encoding="ascii")
-            # Redirect every download to a one-byte fixture. Unexpected runner requests fail.
-            script = """
-$ErrorActionPreference = 'Stop'
-function curl.exe {
-    if ($args[-1] -notlike 'https://huggingface.co/test/*/resolve/abc/*') {
-        throw 'Unexpected download'
-    }
-    $dest = $args[[array]::IndexOf($args, '--output') + 1]
-    [IO.File]::WriteAllBytes($dest, [byte[]]@(120))
-    $global:LASTEXITCODE = 0
-}
-& (Join-Path $PSScriptRoot 'source/Fetch-Models.ps1') @args
-"""
-            (root / "check.ps1").write_text(script, encoding="ascii")
+            # Exercise the real curl process and .part handling against a local file origin.
+            # Only the origin in the staged installer changes; even an unexpected model has no network access.
+            origin = root / "origin"
+            for model in manifest:
+                for entry in model["files"]:
+                    fixture = origin / model["id"] / "resolve" / model["revision"] / entry["name"]
+                    fixture.parent.mkdir(parents=True, exist_ok=True)
+                    fixture.write_bytes(b"x")
+            staged = source / "Fetch-Models.ps1"
+            script = staged.read_text(encoding="utf-8-sig")
+            origin_text = "'https://huggingface.co/'"
+            self.assertEqual(script.count(origin_text), 1)
+            staged.write_text(script.replace(origin_text, "'" + origin.as_uri() + "/'"), encoding="utf-8-sig")
             command = [POWERSHELL, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                       "-File", str(root / "check.ps1")]
+                       "-File", str(staged)]
             if group:
                 command.append(group)
             # Let Windows PowerShell find its own modules when the caller runs PowerShell 7.
             env = {key: value for key, value in os.environ.items() if key.upper() != "PSMODULEPATH"}
+            if interrupt:
+                # Lose the second model after the first snapshot was verified. The first origin
+                # disappears before retry, so success requires a real cache hit.
+                missing = origin / "test/asr/resolve/abc/fixture"
+                missing.unlink()
+                interrupted = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True)
+                self.assertNotEqual(interrupted.returncode, 0)
+                cache = root / "engine/models/hub"
+                first = cache / "models--test--phones/snapshots/abc/fixture"
+                stamp = first.stat().st_mtime_ns
+                self.assertEqual(first.read_bytes(), b"x")
+                (origin / "test/phones/resolve/abc/fixture").unlink()
+                damaged = cache / "models--test--asr/snapshots/abc/fixture"
+                damaged.write_bytes(b"z")  # Same size, wrong SHA-256.
+                damaged.with_suffix(".part").write_bytes(b"interrupted")
+                missing.write_bytes(b"x")
             process = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True)
             self.assertEqual(process.returncode, 0, process.stderr)
+            if interrupt:
+                self.assertEqual(first.stat().st_mtime_ns, stamp)
+                self.assertEqual(damaged.read_bytes(), b"x")
+                self.assertFalse(damaged.with_suffix(".part").exists())
+            self.assertRegex(process.stdout, r"(?m)^STEFN-PROGRESS stage=models step=\d+ total=\d+ label=[^\r\n]+ bytes=0 of=1")
+            self.assertRegex(process.stdout, r"(?m)^STEFN-PROGRESS stage=models step=\d+ total=\d+ label=[^\r\n]+ bytes=1 of=1")
             hub = root / "engine/models/hub"
             self.assertEqual({p.name for p in hub.iterdir()}, {"models--test--" + g for g in expected})
             self.assertFalse((root / "runtime/llama").exists())
@@ -67,6 +88,9 @@ function curl.exe {
 
     def test_default_downloads_only_speech_models(self):
         self.check_groups({"asr", "phones"})
+
+    def test_retry_keeps_verified_models_and_replaces_corrupt_and_partial_files(self):
+        self.check_groups({"asr", "phones"}, interrupt=True)
 
     def test_voices_are_individually_installable(self):
         for group, voices in (("cori", ["cori"]), ("northern", ["northern_english_male"]),

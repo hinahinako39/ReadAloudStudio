@@ -86,6 +86,17 @@ internal sealed class EngineClient : IDisposable
         }
     }
     public Task<EngineHealth> Health() => Read<EngineHealth>("health");
+    public Task<EngineHealth> Health(CancellationToken cancel) => Request<EngineHealth>("health",cancel:cancel);
+    public async Task StopWorker()
+    {
+        await launch.WaitAsync();
+        try
+        {
+            if (worker is { HasExited:false }) { worker.Kill(true); await worker.WaitForExitAsync(); }
+            worker?.Dispose(); worker=null; endpoint=null;
+        }
+        finally { launch.Release(); }
+    }
     public Task<string[]> InstalledVoices() => Read<string[]>("demo/voices");
     public Task<DrillSummary> DrillSummary() => Read<DrillSummary>("drill/summary");
     public Task<WordbookSnapshot> GetWordbook() => Read<WordbookSnapshot>("wordbook");

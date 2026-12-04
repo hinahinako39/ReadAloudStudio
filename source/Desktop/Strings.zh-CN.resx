@@ -842,4 +842,67 @@
   <data name="DeskPassageExample" xml:space="preserve"><value>整段示范</value></data>
   <data name="ReduceMotion" xml:space="preserve"><value>减少动画</value></data>
   <data name="ReduceMotionHelp" xml:space="preserve"><value>直接显示最终状态，同时遵循 Windows 的显示动画设置。</value></data>
+  <data name="GuideHelp" xml:space="preserve"><value>帮助</value></data>
+  <data name="GuideReplay" xml:space="preserve"><value>重新查看新手引导</value></data>
+  <data name="GuideUserGuide" xml:space="preserve"><value>使用说明</value></data>
+  <data name="GuideWelcome" xml:space="preserve"><value>朗读英文，逐词检查你的英式发音</value></data>
+  <data name="GuideScan" xml:space="preserve"><value>逐词逐音标出问题</value></data>
+  <data name="GuideMark" xml:space="preserve"><value>像老师批改一样看到哪里读错</value></data>
+  <data name="GuidePrivate" xml:space="preserve"><value>录音和评分都在你的电脑上完成</value></data>
+  <data name="GuideLanguage" xml:space="preserve"><value>界面语言</value></data>
+  <data name="GuideEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="GuideChinese" xml:space="preserve"><value>中文</value></data>
+  <data name="GuideBegin" xml:space="preserve"><value>开始</value></data>
+  <data name="GuideComponents" xml:space="preserve"><value>准备语音组件</value></data>
+  <data name="GuideSkip" xml:space="preserve"><value>跳过引导</value></data>
+  <data name="GuideStepNumber" xml:space="preserve"><value>第 {0} 步，共 4 步</value></data>
+  <data name="GuideContinue" xml:space="preserve"><value>继续</value></data>
+  <data name="GuideGoal" xml:space="preserve"><value>每天读几句？</value></data>
+  <data name="GuideGoal10" xml:space="preserve"><value>10 句（轻松）</value></data>
+  <data name="GuideGoal20" xml:space="preserve"><value>20 句（推荐）</value></data>
+  <data name="GuideGoal40" xml:space="preserve"><value>40 句（认真）</value></data>
+  <data name="GuideGoalHint" xml:space="preserve"><value>只计算读清楚的句子，之后可以在首页调整。</value></data>
+  <data name="GuideReadingHints" xml:space="preserve"><value>粗体要重读，浅色要弱读，弧线表示连读。</value></data>
+  <data name="GuideGotIt" xml:space="preserve"><value>知道了</value></data>
+  <data name="GuideRecord" xml:space="preserve"><value>按空格或点这里开始，读完再按一次。</value></data>
+  <data name="GuideMarked" xml:space="preserve"><value>红线是要注意的词，点它可以对比你的读法和标准读法。</value></data>
+  <data name="GuideClear" xml:space="preserve"><value>读得很好！之后每一句都会这样批改。</value></data>
+  <data name="GuideHome" xml:space="preserve"><value>每天的练习安排在首页。</value></data>
+  <data name="GuideFinish" xml:space="preserve"><value>完成</value></data>
+  <data name="GuideOpenFailed" xml:space="preserve"><value>无法打开文件。{0}</value></data>
+  <data name="SetupChecking" xml:space="preserve"><value>正在检查本机运行环境、语音模型和评分引擎…</value></data>
+  <data name="SetupReady" xml:space="preserve"><value>语音评分组件：✓ 已就绪</value></data>
+  <data name="SetupDevice" xml:space="preserve"><value>运行方式：{0}</value></data>
+  <data name="SetupNvidia" xml:space="preserve"><value>NVIDIA 显卡加速</value></data>
+  <data name="SetupCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="SetupCoachOff" xml:space="preserve"><value>AI 讲解：未开启 · 可选，之后可在讲解设置中开启</value></data>
+  <data name="SetupCoachActive" xml:space="preserve"><value>AI 讲解：已开启 · {0}</value></data>
+  <data name="SetupEstimate" xml:space="preserve"><value>第一次使用需要下载语音评分组件，约 {0}，只需一次。下载完成后可以离线使用。</value></data>
+  <data name="SetupGb" xml:space="preserve"><value>{0:0.##} GB</value></data>
+  <data name="SetupMb" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="SetupCuda" xml:space="preserve"><value>使用 NVIDIA 显卡加速</value></data>
+  <data name="SetupSpace" xml:space="preserve"><value>准备过程约需 {0} 可用空间，当前可用 {1}。</value></data>
+  <data name="SetupSpaceLow" xml:space="preserve"><value>磁盘空间不足，需要 {0}，当前可用 {1}。</value></data>
+  <data name="SetupPrepare" xml:space="preserve"><value>开始准备</value></data>
+  <data name="SetupCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="SetupCancelled" xml:space="preserve"><value>已取消准备。再次开始时会复用已完成的组件。</value></data>
+  <data name="SetupRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="SetupOpenLog" xml:space="preserve"><value>打开日志</value></data>
+  <data name="SetupFailure" xml:space="preserve"><value>准备未完成。{0}</value></data>
+  <data name="SetupFailureHint" xml:space="preserve"><value>如果多次失败，可以检查网络，或手动运行 Install-Stefn.ps1。</value></data>
+  <data name="SetupExitError" xml:space="preserve"><value>安装程序退出，代码 {0}。</value></data>
+  <data name="SetupHealthError" xml:space="preserve"><value>本地评分引擎或语音组件未通过就绪检查。</value></data>
+  <data name="SetupStagepython" xml:space="preserve"><value>下载 Python 运行环境</value></data>
+  <data name="SetupStagetorch" xml:space="preserve"><value>安装 PyTorch</value></data>
+  <data name="SetupStagepackages" xml:space="preserve"><value>安装评分依赖</value></data>
+  <data name="SetupStagemodels" xml:space="preserve"><value>下载发音评分模型</value></data>
+  <data name="SetupStageverify" xml:space="preserve"><value>校验文件并检查本地引擎</value></data>
+  <data name="SetupStagedone" xml:space="preserve"><value>组件已安装，正在启动本地引擎…</value></data>
+  <data name="SetupFileBytes" xml:space="preserve"><value>{0} · {1} / {2}</value></data>
+  <data name="SetupClose" xml:space="preserve"><value>要取消准备并关闭 Stefn 吗？已完成的组件下次仍可使用。</value></data>
+  <data name="SetupBanner" xml:space="preserve"><value>语音组件尚未准备好</value></data>
+  <data name="SetupGo" xml:space="preserve"><value>去准备</value></data>
+  <data name="SetupSampleMissing" xml:space="preserve"><value>未能载入首次练习的内置短句。</value></data>
+  <data name="GuidePreparingHints" xml:space="preserve"><value>正在标出第一句的重音和连读…</value></data>
+  <data name="GuideHintsUnavailable" xml:space="preserve"><value>读前提示暂时未能加载，仍可以录下这句话。</value></data>
 </root>

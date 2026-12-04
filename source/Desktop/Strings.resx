@@ -842,4 +842,67 @@
   <data name="DeskPassageExample" xml:space="preserve"><value>Passage example</value></data>
   <data name="ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
   <data name="ReduceMotionHelp" xml:space="preserve"><value>Show final states immediately. Windows animation settings also apply.</value></data>
+  <data name="GuideHelp" xml:space="preserve"><value>Help</value></data>
+  <data name="GuideReplay" xml:space="preserve"><value>Replay the first-run guide</value></data>
+  <data name="GuideUserGuide" xml:space="preserve"><value>User guide</value></data>
+  <data name="GuideWelcome" xml:space="preserve"><value>Read English aloud and check your British pronunciation word by word</value></data>
+  <data name="GuideScan" xml:space="preserve"><value>Find trouble spots word by word and sound by sound.</value></data>
+  <data name="GuideMark" xml:space="preserve"><value>See a teacher-style markup of the words to practise.</value></data>
+  <data name="GuidePrivate" xml:space="preserve"><value>Your computer records and scores your reading.</value></data>
+  <data name="GuideLanguage" xml:space="preserve"><value>Interface language</value></data>
+  <data name="GuideEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="GuideChinese" xml:space="preserve"><value>中文</value></data>
+  <data name="GuideBegin" xml:space="preserve"><value>Start</value></data>
+  <data name="GuideComponents" xml:space="preserve"><value>Prepare speech components</value></data>
+  <data name="GuideSkip" xml:space="preserve"><value>Skip guide</value></data>
+  <data name="GuideStepNumber" xml:space="preserve"><value>Step {0} of 4</value></data>
+  <data name="GuideContinue" xml:space="preserve"><value>Continue</value></data>
+  <data name="GuideGoal" xml:space="preserve"><value>How many sentences a day?</value></data>
+  <data name="GuideGoal10" xml:space="preserve"><value>10 · Light</value></data>
+  <data name="GuideGoal20" xml:space="preserve"><value>20 · Recommended</value></data>
+  <data name="GuideGoal40" xml:space="preserve"><value>40 · Focused</value></data>
+  <data name="GuideGoalHint" xml:space="preserve"><value>Only clearly read sentences count. You can change this later on Home.</value></data>
+  <data name="GuideReadingHints" xml:space="preserve"><value>Stress the bold words, soften the lighter ones and link words joined by an arc.</value></data>
+  <data name="GuideGotIt" xml:space="preserve"><value>Got it</value></data>
+  <data name="GuideRecord" xml:space="preserve"><value>Press Space or click here to record. Do the same again when you finish reading.</value></data>
+  <data name="GuideMarked" xml:space="preserve"><value>Red underlines mark words to practise. Select one to compare your recording with a model pronunciation.</value></data>
+  <data name="GuideClear" xml:space="preserve"><value>Nicely read! Each sentence you read will be marked like this.</value></data>
+  <data name="GuideHome" xml:space="preserve"><value>Your daily practice plan is on Home.</value></data>
+  <data name="GuideFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="GuideOpenFailed" xml:space="preserve"><value>Couldn’t open the file. {0}</value></data>
+  <data name="SetupChecking" xml:space="preserve"><value>Checking the local runtime, speech models and engine…</value></data>
+  <data name="SetupReady" xml:space="preserve"><value>Speech scoring components  ✓ Ready</value></data>
+  <data name="SetupDevice" xml:space="preserve"><value>Running on {0}</value></data>
+  <data name="SetupNvidia" xml:space="preserve"><value>NVIDIA GPU</value></data>
+  <data name="SetupCpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="SetupCoachOff" xml:space="preserve"><value>AI explanations are off. You can enable them later in explanation settings.</value></data>
+  <data name="SetupCoachActive" xml:space="preserve"><value>AI explanations use {0}.</value></data>
+  <data name="SetupEstimate" xml:space="preserve"><value>First use requires about {0} of speech components. After this one-time download, you can practise offline.</value></data>
+  <data name="SetupGb" xml:space="preserve"><value>{0:0.##} GB</value></data>
+  <data name="SetupMb" xml:space="preserve"><value>{0} MB</value></data>
+  <data name="SetupCuda" xml:space="preserve"><value>Use NVIDIA GPU acceleration</value></data>
+  <data name="SetupSpace" xml:space="preserve"><value>Setup needs about {0} of free space. {1} available.</value></data>
+  <data name="SetupSpaceLow" xml:space="preserve"><value>Not enough disk space. Setup needs {0} and only {1} is available.</value></data>
+  <data name="SetupPrepare" xml:space="preserve"><value>Start setup</value></data>
+  <data name="SetupCancel" xml:space="preserve"><value>Cancel setup</value></data>
+  <data name="SetupCancelled" xml:space="preserve"><value>Setup was cancelled. Start again to reuse completed components.</value></data>
+  <data name="SetupRetry" xml:space="preserve"><value>Retry</value></data>
+  <data name="SetupOpenLog" xml:space="preserve"><value>Open log</value></data>
+  <data name="SetupFailure" xml:space="preserve"><value>Setup could not finish. {0}</value></data>
+  <data name="SetupFailureHint" xml:space="preserve"><value>If setup keeps failing, check your connection or run Install-Stefn.ps1 manually.</value></data>
+  <data name="SetupExitError" xml:space="preserve"><value>The installer exited with code {0}.</value></data>
+  <data name="SetupHealthError" xml:space="preserve"><value>The local scoring engine or its speech components did not pass the readiness check.</value></data>
+  <data name="SetupStagepython" xml:space="preserve"><value>Downloading the Python runtime</value></data>
+  <data name="SetupStagetorch" xml:space="preserve"><value>Installing PyTorch</value></data>
+  <data name="SetupStagepackages" xml:space="preserve"><value>Installing scoring dependencies</value></data>
+  <data name="SetupStagemodels" xml:space="preserve"><value>Downloading speech scoring models</value></data>
+  <data name="SetupStageverify" xml:space="preserve"><value>Verifying files and checking the local engine</value></data>
+  <data name="SetupStagedone" xml:space="preserve"><value>Components installed. Starting the local engine…</value></data>
+  <data name="SetupFileBytes" xml:space="preserve"><value>{0} · {1} of {2}</value></data>
+  <data name="SetupClose" xml:space="preserve"><value>Cancel setup and close Stefn? Completed components will be available next time.</value></data>
+  <data name="SetupBanner" xml:space="preserve"><value>Speech components are not ready yet.</value></data>
+  <data name="SetupGo" xml:space="preserve"><value>Set up now</value></data>
+  <data name="SetupSampleMissing" xml:space="preserve"><value>The built-in first reading could not be loaded.</value></data>
+  <data name="GuidePreparingHints" xml:space="preserve"><value>Marking stress and linking in your first sentence…</value></data>
+  <data name="GuideHintsUnavailable" xml:space="preserve"><value>Reading hints could not be loaded. You can still record this sentence.</value></data>
 </root>
