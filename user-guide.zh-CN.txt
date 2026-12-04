@@ -54,4 +54,4 @@ To change the interface language, choose “English / 中文” in the top right
 
 技术与来源
 桌面端为 WPF / .NET 10，采集回放使用 NAudio / WASAPI。评测录音统一为 16 kHz 单声道 PCM，英音示范由 Piper 在本机合成为 22.05 kHz 单声道音频。评测端为 Python 3.11、PyTorch 2.8.0 CUDA 12.8 和 OpenPronounce 1.1.0。English distilled 音素模型与独立的 wav2vec2-large-960h 转写模型都支持 GPU 推理。音频预处理、对齐和统计评分使用 CPU。桌面端通过本机环回地址调用语音引擎。可选的大模型功能会请求在「模型设置」中选定的服务。
-桌面源码在 source\Desktop，评测与存储逻辑在 engine\service.py，连续语音的分句定位在 engine\passages.py。开发和模型校验方法见 source\开发说明.txt。随包许可在 source\licenses、runtime\python 和各 Python 包的许可证目录内。
+桌面源码在 source\Desktop，评测与存储逻辑在 engine\service.py，连续语音的分句定位在 engine\passages.py。开发和模型校验方法见 source\developer-notes.zh-CN.txt。随包许可在 source\licenses、runtime\python 和各 Python 包的许可证目录内。

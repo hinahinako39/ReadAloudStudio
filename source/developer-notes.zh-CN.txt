@@ -71,7 +71,7 @@ POST /prepare 的 words 每项含 role（content / function）、weak、stressIp
 本次改动文件
   引擎及测试  engine/reading_hints.py、engine/gb_reference.py、engine/service.py、tests/test_reading_hints.py
   桌面端（source/Desktop/）  Models.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Textbook.cs、MainWindow.SentencePractice.cs、MainWindow.ReadingHints.cs、ReadingLinkLayer.cs、Strings.resx、Strings.zh-CN.resx
-  开发说明  source/开发说明.txt
+  开发说明  source/developer-notes.zh-CN.txt
 
 Python 和模型
 runtime\python 是应用自带的 Python 3.11 环境。从应用目录运行 runtime\python\python.exe -I -B -m pip check 可以核对依赖，source\runtime-lock.txt 记录实际安装版本。PyTorch 2.8.0+cu128 来自官方 Windows CUDA 12.8 wheel。运行时会探测 CUDA 并在显卡上执行一次运算，随后将词识别模型、音素模型和投影层放在选定设备上。音频处理、对齐和统计评分使用 CPU。可将 READALOUD_DEVICE 设置为 cpu 后启动应用以强制使用 CPU，auto 为默认值。
@@ -118,7 +118,7 @@ practice.daily 从早到晚逐日返回 date、attempts、sentences、seconds，
 本次改动文件
 source/Desktop/Pages/ReportPage.xaml、ReportPage.xaml.cs 定义报告版面、渲染与交互。source/Desktop/PassageReport.cs 汇总本段数据及同文本历史。source/Desktop/MainWindow.Report.cs 对接报告入口、返回、播放和重练。
 source/Desktop/MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Textbook.cs、MainWindow.Analysis.cs 负责页脚入口、进步页记录、跟读子视图、滚动及页面切换。source/Desktop/App.xaml、MainWindow.Annotations.cs 共享手绘圈与页边分数。MainWindow.Examples.cs、MainWindow.SentencePractice.cs 提供共用的分句范读和重练入口。
-source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名称。source/开发说明.txt 记录上述口径与操作。
+source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名称。source/developer-notes.zh-CN.txt 记录上述口径与操作。
 
 首页
 启动后进入“今日练习单”。首页每次打开读取 GET /stats?days=7 与 GET /history，本地跨日重新读取。早上为 05:00 至 11:59，下午为 12:00 至 17:59，其余时间显示晚上。问候、日期和目标使用本机日历。今日目标取 practice.today.sentences，重复可靠练习同一句也会计数；暂未得到可靠评分的录音计入 attempts 与连续天数。目标面板可按 5 句一步选择 5–100，preferences.json 的 dailySentenceGoal 缺省为 20。保存后同步更新剩余句数、进度条和本周一至周日的日历。圈线代表录过音，蓝笔勾代表达到当前目标，今天以黄色标出。
@@ -126,7 +126,7 @@ source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名�
 每天首次成功生成的练习单按本地日期保存为 preferences.json 的 dailyPlan，包含操作对应的原文、练习 ID 和分句位置。回到首页或重启时复用当日顺序，依据今天的可靠练习刷新复选框。整段读完项取最近整段，分别列出低于 80 分和待核对句数；重练项取最近七个本地日期中低于 70 的最低可靠句，附有依据的问题词。单句重练保留原段与分句位置。文本任务由今天可靠的同一文本或覆盖该段所有分句位置的可靠练习完成；单句任务也接受同一句独立朗读。达到目标和完成任务均用 Path 对勾。
 首页从文本库选择一篇未练原文，计入可靠或待核对的普通练习及单句重练的原段。按最近七天 weakest 音素在候选文本中的出现总数排序，同分先选较低难度，再按清单顺序。原因显示其中出现最多的弱项音及次数。没有弱项时按难度选择。当天复用练习单；从旧版升级时仅更新待做的新文本项，保留已完成项。读完所有候选后省略新文本项。HomePractice.DrillsAvailable 启用音素对比项，易错词复习项按本机当天到期和已复习的数量显示。
 首页只给继续练习卡片加错位阴影。宽屏采用 3:2 双栏，小于 880 个布局单位时依次显示问候、继续练习、今日目标、练习单、最需要练的音和最近批改。可从薄弱音进入进步页的七天地图并直接选中该音素；最近三条整段记录打开本段报告，单句记录打开原练习。
-本节改动文件包括 engine/practice_stats.py、tests/test_practice_stats.py、source/开发说明.txt，以及 source/Desktop 下的 HomePractice.cs、MainWindow.Home.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、Models.cs、StatsModels.cs、Pages/HomePage.xaml、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml.cs、Strings.resx、Strings.zh-CN.resx、Theme.Light.xaml 和 Theme.Dark.xaml。
+本节改动文件包括 engine/practice_stats.py、tests/test_practice_stats.py、source/developer-notes.zh-CN.txt，以及 source/Desktop 下的 HomePractice.cs、MainWindow.Home.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、Models.cs、StatsModels.cs、Pages/HomePage.xaml、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml.cs、Strings.resx、Strings.zh-CN.resx、Theme.Light.xaml 和 Theme.Dark.xaml。
 
 进步页
 进步模块的记录视图由 Pages/ProgressPage 承载，使用 BodyScroll 滚动。宽度达到 880 个布局单位时，四张数字卡排成一行，音素地图与详情按 3:2 并排。窄窗口依次显示数字卡、地图、详情、趋势和记录。地图是此页唯一带错位阴影的纸面。
@@ -134,7 +134,7 @@ source/Desktop/Strings.resx、Strings.zh-CN.resx 保存双语文案及音素名�
 平均分与前期平均分直接取 practice，只有两者都有值时才显示分差。练习次数含已保存的待核对录音。录音分钟数是当前窗口 daily.seconds 总和除以 60。掌握数只计 44 个 RP 音素中 reliable 为真且 accuracy ≥ 85% 的项目。连续天数使用引擎返回的 streak。
 地图与本段报告共用 RP 清单和 ReportPhone_* 双语音名，按辅音 24 个、元音 20 个分组，每行八格。四档的下界依次为 85%、75%、60%、0%，使用蓝底、浅蓝底、浅红底和红底。数据不足的格子用白底、虚线与文字提示。每格可用 Tab 到达，按 Enter 选中，朗读名称含音素、音名与准确率或数据不足。详情默认选中 weakest 首项，若为空则按地图顺序取首个有记录的音素。样本少于 10 次时显示还差的有效发音次数。混淆占比以该音全部 problems 为分母，前期变化用百分点，例词来自本窗口的 words。“去专项练习”将所选 RP 音素传给 DrillsPage.TargetPhone，进入相应的对比练习组。
 趋势的时间轴使用 /stats 的逐日本地日期。折线取 /history 中可靠且有总分的记录，按原录音的本地日期求算术平均。缺少有效分数的日子保留日历间隔。柱形使用同一天的录音分钟数，包含待核对录音。至少两个不同日期有可靠分数才绘制折线、80 分虚线和分钟柱，悬停可读当日数值。记录列表每批显示 35 条，保留打开原文、整段报告和两次对比。
-本节改动文件包括 source/Desktop/Pages/ProgressPage.xaml、ProgressPage.xaml.cs、ProgressTrend.xaml、ProgressTrend.xaml.cs、DrillsPage.xaml.cs，以及 source/Desktop/MainWindow.Progress.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Report.cs、PassageReport.cs、Strings.resx、Strings.zh-CN.resx 和 source/开发说明.txt。
+本节改动文件包括 source/Desktop/Pages/ProgressPage.xaml、ProgressPage.xaml.cs、ProgressTrend.xaml、ProgressTrend.xaml.cs、DrillsPage.xaml.cs，以及 source/Desktop/MainWindow.Progress.cs、MainWindow.xaml、MainWindow.xaml.cs、MainWindow.Report.cs、PassageReport.cs、Strings.resx、Strings.zh-CN.resx 和 source/developer-notes.zh-CN.txt。
 
 专项练习
 对比练习每轮抽六对词。听辨时随机播放其中之一，答错后依次播放目标词和对比词。听完六题后跟读同一批目标词。录音键和空格都可控制录音，麦克风与课本页共用。评分后可以对照自己的录音和示范。只有判为指定对比音时才批注对比词。不可靠的录音给出原因，重读本题后继续。小结分别显示两步的正确题数，可以再来一组或换一个音。“单音练习”显示“即将推出”，易错词本提供间隔复习和全部词表。
@@ -149,7 +149,7 @@ GET /drill/summary 返回词对组、每组最近六个有效听辨和跟读结�
 普通朗读保存时在同一个 SQLite 事务中记录可靠分句的逐词标记，包括单句、整段可靠分句和单句重练。词的判定与桌面 Word.NeedsReview 一致：排除推测词；漏读、被评测器标记或存在 risk ≥ 0.5 且 heard 非空并与 expected 不同的候选音，都算标记。以小写原词归并，忽略数字、单字母和 reading_hints.FUNCTION_WORDS。标记在最近 30 个本地日期内出现在两条不同练习记录时入第 1 盒，当天到期。一条录音里多次标记只算一次入本依据，词表的“原文标记”按实际出现次数计。首次升级会从这段时间的历史回填，优先使用有效的英式重评版本；同一练习重评只替换原有依据。单词卡保留最近出错的原句和词的位置，问题音取标记词中最高风险候选的 expected，按出现次数汇总。
 POST /wordbook/review 接收 id 和 word，复用本机普通评分器。可靠且整词没有标记为正确。静音、录音太短和无法可靠对齐时原样保留盒位、到期日和复习次数，提示重录。同一个 id 重试只返回已保存的结果。正确后按新盒位排期：第 1 盒到第 2 盒隔 2 天，再升盒分别隔 4、8、16 天。第 5 盒再次正确记为已掌握，保留词条，due 为 null。可靠的错误回到第 1 盒，次日复习，lapses 加一。截止日按本地日历跨天，过期词优先于今天到期的词，同日按盒位和拼写排序。复习后删除草稿，回听仅保留在当前专项会话的内存中。
 GET /wordbook 返回 due、words、total、mastered、tomorrow、reviewedToday 和本地 date。词表显示盒位、下次复习日期、原文标记数以及复习出错次数。DELETE /wordbook/{word} 移除词条，之后需要两次新的普通练习标记才会重新加入。首页把复习项附在当天已有练习之后，标题显示剩余词数，完成后显示今天实际复习的词数和蓝勾。专项复习独立保存，普通练习历史、报告、连续天数和每日句数都由普通朗读决定。
-易错词本改动文件包括 engine/wordbook.py、engine/service.py、tests/test_wordbook.py、source/开发说明.txt，以及 source/Desktop 下的 WordbookModels.cs、EngineClient.cs、HomePractice.cs、MainWindow.Home.cs、MainWindow.Drills.cs、MainWindow.xaml.cs、Pages/WordbookPage.xaml、Pages/WordbookPage.xaml.cs、Pages/DrillsPage.xaml、Pages/DrillsPage.xaml.cs、Pages/HomePage.xaml.cs、Strings.resx 和 Strings.zh-CN.resx。
+易错词本改动文件包括 engine/wordbook.py、engine/service.py、tests/test_wordbook.py、source/developer-notes.zh-CN.txt，以及 source/Desktop 下的 WordbookModels.cs、EngineClient.cs、HomePractice.cs、MainWindow.Home.cs、MainWindow.Drills.cs、MainWindow.xaml.cs、Pages/WordbookPage.xaml、Pages/WordbookPage.xaml.cs、Pages/DrillsPage.xaml、Pages/DrillsPage.xaml.cs、Pages/HomePage.xaml.cs、Strings.resx 和 Strings.zh-CN.resx。
 
 词对核对清单（共 12 组、183 对，† 表示低频补入，括号内为两个词中较低的 Zipf 值）
 /θ/ ↔ /s/（20 对）　thought–sort、worth–worse、fourth–force、faith–face、theme–seem、thing–sing、thick–sick、growth–gross、think–sink、thoughts–sorts、themes–seems、myth–miss、thumb–some、themed–seemed、tenth–tense、things–sings、thinking–sinking、thigh–sigh、thank–sank、thumbs–sums
@@ -167,7 +167,7 @@ GET /wordbook 返回 due、words、total、mastered、tomorrow、reviewedToday �
 
 本节改动文件
 engine/drills.py、engine/service.py、engine/data/minimal_pairs.json、tools/build_minimal_pairs.py、tests/test_drills.py。
-source/Desktop 下的 Audio.cs、DrillModels.cs、EngineClient.cs、HomePractice.cs、MainWindow.Drills.cs、MainWindow.Home.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、MainWindow.xaml.cs、Pages/DrillsPage.xaml、Pages/DrillsPage.xaml.cs、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml、Pages/ReportPage.xaml、Pages/ReportPage.xaml.cs、Strings.resx、Strings.zh-CN.resx 和 UiText.cs。另有 source/开发说明.txt。
+source/Desktop 下的 Audio.cs、DrillModels.cs、EngineClient.cs、HomePractice.cs、MainWindow.Drills.cs、MainWindow.Home.cs、MainWindow.Progress.cs、MainWindow.Report.cs、MainWindow.Textbook.cs、MainWindow.xaml.cs、Pages/DrillsPage.xaml、Pages/DrillsPage.xaml.cs、Pages/HomePage.xaml.cs、Pages/ProgressPage.xaml、Pages/ReportPage.xaml、Pages/ReportPage.xaml.cs、Strings.resx、Strings.zh-CN.resx 和 UiText.cs。另有 source/developer-notes.zh-CN.txt。
 
 单句重练与范读
 单句重练复用 POST /assess。请求可包含 sentencePractice，其中 passage 是全文，sectionIndex 是从零开始的句子位置，parentId 是可选的整段练习 ID。服务校验句子与位置，再将这次独立录音和评分写入 attempts。历史、按英式重评和中断重试均保留这一关联。
@@ -200,7 +200,7 @@ POST /library/text 接收 title、body 和编辑时的 id。空标题取正文�
   引擎：engine/library.py、engine/data/library.json、engine/passages.py、engine/practice_stats.py、engine/service.py。
   维护和测试：tools/check_library.py、tests/test_library.py、tools/build_minimal_pairs.py、engine/data/minimal_pairs.json、tests/test_drills.py。
   桌面端（source/Desktop）：LibraryModels.cs、MainWindow.Library.cs、EngineClient.cs、HomePractice.cs、MainWindow.Examples.cs、MainWindow.Home.cs、MainWindow.Report.cs、MainWindow.xaml、MainWindow.xaml.cs、Models.cs、Pages/HomePage.xaml.cs、Pages/LibraryPage.xaml、Pages/LibraryPage.xaml.cs、Pages/ProgressPage.xaml、Pages/ProgressPage.xaml.cs、Strings.resx、Strings.zh-CN.resx、UiText.cs。
-  说明：source/开发说明.txt。
+  说明：source/developer-notes.zh-CN.txt。
 
 
 第三方项目和模型卡

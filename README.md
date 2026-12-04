@@ -1,40 +1,43 @@
 # Stefn
 
-**[下载 Windows x64 版（ZIP · v1.0.0-r2）](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.0.0-r2/Stefn-1.0.0-win-x64-update.zip)** · [首次安装与更新](#安装或更新-windows-版) · [最新发布](https://github.com/hinahinako39/ReadAloudStudio/releases/latest)
+**[Download for Windows x64 (ZIP · v1.0.0-r2)](https://github.com/hinahinako39/ReadAloudStudio/releases/download/v1.0.0-r2/Stefn-1.0.0-win-x64-update.zip)** · [Install or update](#install-or-update-on-windows) · [Latest release](https://github.com/hinahinako39/ReadAloudStudio/releases/latest)
 
-**简体中文** · [English](README.en.md)
+[简体中文](README.zh-CN.md) · **English**
 
-**读一段英语，看看哪一句值得再练。** Stefn 在 Windows 上逐句转写、逐词批改。首次联网装好语音模型后，就能离线跟读和打分，无需大语言模型或 API 密钥。
+**Read a passage aloud and see which sentence to practise next.** Stefn transcribes each sentence and gives you feedback on individual words. Once you download the speech models, you can practise and get a score offline without a language model or an API key.
 
-![真实跟读批改：第二句中的 think 被标出，右侧显示音素反馈，麦克风下方可选择「只重练这一句」](docs/images/feedback-zh-CN.png)
+![A scored reading with “think” marked in the second sentence, feedback on its first sound on the right, and a single-sentence practice button below the microphone](docs/images/feedback-en.png)
 
-这次录音里，转写认出了 *think*，发音反馈提示它开头的 /θ/ 可能更接近 /s/。点这个词可以回听自己的读法，再点「只重练这一句」，从第二句重新开始。
+In this recording, the transcript gets *think* right, but the pronunciation feedback suggests its opening /θ/ sounded closer to /s/. Select the word to hear your own recording, then use the button beneath the microphone to practise just that sentence.
 
-## 从首页开始
+## Start on Home
 
-![Stefn 首页的练习示例，显示继续跟读的句子、今日目标、薄弱音和最近批改](docs/images/home-zh-CN.png)
+![Stefn Home on first use, with the first sample sentence, the daily goal and a practice list](docs/images/home-en.png)
 
-- **继续跟读。** 在首页按空格可打开最近一次练习。上次读的是整段时，会定位到可靠评分最低的一句。第一次使用时，可以直接打开内置示例。
-- **今日练习单。** 首页会推荐值得重练的句子，也会从没读过的示例中挑一篇，让你练到最近的薄弱音。当天的顺序固定，完成的项目会打勾。每日目标默认 20 句，可在「调整目标」中设为 5–100 句。整段按获得可靠评分的句数累计，单句重练也计入。已保存但仍待核对的录音计入练习次数和连续天数。
-- **进步。** 按近 7 天、30 天或一年查看平均分趋势和每天的录音分钟数。音素地图覆盖 44 个英式音素，每个音至少有 10 次有效记录才显示掌握程度，准确率达到 85% 记为已掌握。选一个音可查看常被读成什么音，以及哪些词里出现过这个问题。下方的练习记录可打开原练习、查看整段报告或对比同一文本的两次录音。
+- **Continue reading.** Press Space on Home to reopen your latest reading. For a passage, Stefn selects the sentence with the lowest reliable score. On your first visit, Space opens a built-in sample.
+- **Today's practice list.** Home suggests sentences to revisit and picks an unread sample that gives you practice with your weaker sounds. The list keeps its order for the day and ticks off completed items. The daily goal starts at 20 sentences. Use **Adjust goal** to choose 5–100. Each reliably scored sentence counts, including a retake. Saved recordings awaiting review still count towards your recording total and practice streak.
+- **Progress.** Choose 7 days, 30 days or a year to see daily average scores and minutes recorded. The sound map covers 44 British English sounds. A sound needs at least 10 observations for a rating and counts as mastered at 85% accuracy. Select a sound to see what it was confused with and in which words. The recording history lets you reopen a reading, view a passage report or compare two takes of the same text.
 
-## 安装或更新 Windows 版
+## Install or update on Windows
 
-从 [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest) 下载 `Stefn-版本号-win-x64-update.zip`，选择 Assets 中的更新包。包内有桌面程序、英语练习引擎、词典和文本库。首次安装会下载 PyTorch、独立转写和音素评分模型。默认不下载、不启用 Qwen；语音模型装好后，不用大语言模型或 API 密钥即可离线转写和打分。
+Download the `Stefn-<version>-win-x64-update.zip` asset from [GitHub Releases](https://github.com/hinahinako39/ReadAloudStudio/releases/latest). It includes the desktop app, practice engine, dictionary and text library. First-time setup downloads PyTorch and the two speech models for transcription and pronunciation scoring. Qwen is an optional download and starts disabled. Once the speech models are installed, transcription and scoring work offline without a language model or API key.
 
-**已有 Stefn**：关闭程序，把 ZIP 的内容解压覆盖到原安装目录（能看到 `ReadAloudStudio.exe` 的那一层），再启动程序。原有运行环境、模型和本地练习记录会保留。
+**Existing installation.** Close Stefn and extract the contents over the folder containing `ReadAloudStudio.exe`. Reopen the app to use your existing runtime, models and practice history.
 
-**首次安装**：在 Windows x64 上将整个 ZIP 解压到可写目录，例如 `C:\Stefn`。在该目录打开 PowerShell，联网执行：
+**First installation.** On Windows x64, extract the entire ZIP to a writable folder. Open PowerShell in that folder and run the following command while connected to the internet.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-Stefn.ps1
 ```
 
-看到 `Setup complete` 后打开 `ReadAloudStudio.exe`。默认安装 CPU 版，安装过程会下载数 GB 文件。需要 NVIDIA 加速可在命令末尾加 `-Cuda`，需要下载可选的 Qwen 讲解模型可加 `-WithCoach`，安装后再到顶栏「模型」手动选用，也可同时使用。重复运行时请沿用所选的 CPU/CUDA 选项。中断后可重新执行，脚本会复用已安装的依赖和校验通过的模型文件。
+When you see `Setup complete`, open `ReadAloudStudio.exe`. Setup downloads several GB and defaults to CPU scoring. Append `-Cuda` for NVIDIA acceleration or `-WithCoach` to download Qwen, then explicitly select it in the app for local AI explanations. The options can be combined. Use the same CPU/CUDA option when retrying. Setup reuses installed dependencies and verified model files.
 
-## 从源码运行
+## Build and run from source
 
-需要 Windows x64、Git、.NET 10 SDK，以及带 pip 的 Windows x64 CPython 3.11。将一份独立的 Python 安装放在项目的 `runtime\python` 下，使 `runtime\python\python.exe` 可直接运行。以下命令在仓库根目录的 PowerShell 中执行。
+<a name="从源码运行"></a>
+[简体中文 · 从源码运行](README.zh-CN.md#从源码运行)
+
+You need Windows x64, Git, the .NET 10 SDK and a standalone 64-bit installation of CPython 3.11 with pip. Place the Python installation in `runtime\python` so that `runtime\python\python.exe` runs directly. Run these commands in PowerShell from the repository root.
 
 ```powershell
 .\runtime\python\python.exe -m pip install -r .\source\requirements.txt -c .\source\runtime-lock.txt
@@ -44,42 +47,42 @@ git apply --directory=runtime/python/Lib/site-packages source/OpenPronounce-en-G
 .\ReadAloudStudio.exe
 ```
 
-英式评分补丁适用于全新安装的 OpenPronounce 1.1.0，只需应用一次。模型脚本按固定版本下载识别和评分模型，校验权重后写入 `engine/models`。准备完成后可以离线练习。默认探测 NVIDIA GPU，也支持 CPU。
+Apply the British English scoring patch once to a fresh installation of OpenPronounce 1.1.0. The model download script fetches pinned versions of the speech recognition and pronunciation assessment models. It checks the model weights and stores them in `engine/models`. After setup, you can practise offline. The app uses an NVIDIA GPU when available and can also run on the CPU.
 
-## 给自己的 WAV 录音评分
+## Score your own WAV recording
 
-1. 打开「跟读」→「换句 / 换段」，选择或输入与录音对应的原文，点「使用这段文本」。
-2. 在纸面下方的录音台打开「更多」→「导入练习录音」，打开自己的 WAV 文件，即可查看独立转写和评分。
-3. 想用它做范读时，从同一菜单选「导入自己的范读」。随后选中原文中的一个词，点「听句中读法」，就能听到它和相邻词怎样连起来。
+1. In **Read Aloud**, choose **Change text**, select or enter the text you recorded, then click **Use this text**.
+2. On the recording desk below the text, choose **More** → **Import my recording** and open your own WAV file to see its independent transcript and scores.
+3. To use the same WAV as a model reading, choose **Import model WAV** from the same menu. Select a word, then choose **Hear in context** to hear it with its neighbours.
 
-英音范读按声音下载。首次播放 Cori 或英格兰北部男声时，点「是」下载所选声音；已安装的声音可直接离线播放。也可分别运行 `.\source\Fetch-Models.ps1 -Group cori` 或 `-Group northern` 的对应命令。
+To hear Cori or the Northern English voice, choose it and start playback. Confirm the first download for that voice. Installed voices remain available offline. For manual installation, run `.\source\Fetch-Models.ps1 -Group cori` or `.\source\Fetch-Models.ps1 -Group northern`.
 
-个人录音、范读和练习历史默认保存在 `%LOCALAPPDATA%\ReadAloudStudio`。完整操作见[使用说明](使用说明.txt)，引擎接口和评分实现见[开发说明](source/开发说明.txt)。
+By default, your recordings, imported model readings and practice history are stored in `%LOCALAPPDATA%\ReadAloudStudio`. More detail is available in the Chinese-language [user guide](user-guide.zh-CN.txt) and [developer notes on the engine API and scoring](source/developer-notes.zh-CN.txt).
 
-## 跟读定位与本句发音分析
+## Follow the passage and review pronunciation
 
-跟读页把整段排成带行号的课文。朗读时，黄色高亮随当前词移动，读到下一句时纸面纵向跟随。程序用最近几秒的声音和原文定位，停顿时保持当前位置，跳词后可根据后续读出的词重新定位。录完后，程序从音频独立生成转写并评分。
+Each sentence has a numbered row on the reading page. A yellow highlight follows your words and the page scrolls vertically as you reach the next sentence. The tracker uses the script and recent speech to find your place, holds during pauses and can pick up later words after a skip. Once you finish, Stefn transcribes the audio independently and scores the recording.
 
-点行号可以跳句，点标记词可以回听。红色波浪线表示发音可能有偏差，删除线表示可能漏读，页边问号表示该句评分待核对。评测完含两句及以上的整段后，点纸面页脚的「本段报告」可逐句回听、重练低分句。若之前可靠地评过同一段，还能对照上次的分数。
+Select a line number to jump to a sentence or a marked word to hear it again. A red wavy underline flags a possible pronunciation issue, a strikethrough marks a possible omission and a question mark in the margin means the sentence score needs review. After a passage of two or more sentences has been assessed, open **Passage report** at the foot of the page to replay each sentence or practise a low-scoring one. If you have a previous reliably scored recording of the same passage, the report also shows how your scores changed.
 
-录完后，在本句转写旁点 **「分析整句」**。模型同时看到完整原文与独立转写，可以把几个词放在一起，推测识别器为什么写成了另一种说法。例如 `an ice cream` 被写成 `a nice cream`，两边连起来可以同音，识别器可能把 `an` 词尾的 /n/ 划到了 `nice` 的开头。每条推测都附上对应片段和本地依据。未能解释的差异会单独列出。转写吻合时，界面会说明单凭文字无法指出具体的发音错误。
+After recording, choose **Analyse the sentence** beside the transcript. The model compares the complete reference with the independent transcript and can consider several words together. For instance, `an ice cream` and `a nice cream` can sound identical in connected speech. The recogniser may have grouped the /n/ at the end of `an` with the beginning of `nice`. Each hypothesis appears alongside the quoted stretch and its local evidence. Unexplained differences remain visible. When the texts match, the panel explains that the transcript alone cannot identify a pronunciation error.
 
-要细看某个词，可以展开「单词与音素线索」并点「解释这对音」，查看目标音与候选音的差别和练法。即使转写吻合，录音也可能留下音素线索。AI 的解释不参与评分。
+Open **Word and sound evidence** and choose **Explain this sound pair** to explore one sound and its practice cue. Even when both texts match, the recording can contain a separate acoustic clue. AI explanations do not affect the scores.
 
-新安装默认关闭 AI 教练。装好语音模型后，无需大语言模型或 API 密钥即可离线转写和评分。需要讲解时，在顶栏「模型」选择本地模型或云端服务，然后点「使用此模型」。升级会沿用已保存的选择。在同一处选「AI 教练已关闭」并保存，可以暂停教练并保留连接设置。
+The AI coach is off on a new installation. Once the speech models are installed, you can transcribe and score recordings offline without a language model or an API key. For AI explanations, open **Model** in the top bar, choose a local model or cloud service, and select **Use this model**. Updates retain your saved choice. To pause coaching and keep your connection settings, select **AI coach off** and save.
 
-如需在本机使用 **Qwen2.5-3B-Instruct Q4_K_M**，可运行 `.\source\Fetch-Models.ps1 -Group coach` 下载示例模型和 llama.cpp，再在顶栏选用。旧版 1.5B 仍受支持。使用 Ollama、LM Studio 或云端服务可以跳过这一步。[千问官方模型](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
+To run the optional **Qwen2.5-3B-Instruct Q4_K_M** example on your CPU, run `.\source\Fetch-Models.ps1 -Group coach` to download its weights and llama.cpp, then select it in the app. Existing 1.5B installations remain supported. You can skip this download when using Ollama, LM Studio or a cloud service. [Official Qwen model card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
 
-- **OpenRouter** 预填 `qwen/qwen3.6-plus`，填入 OpenRouter 密钥即可使用。也可通过「获取模型」改选。[模型页面](https://openrouter.ai/qwen/qwen3.6-plus)
-- **DeepSeek** 直连预填 `deepseek-flash`。**通义千问** 直连预填 `qwen-plus`，使用百炼工作空间的兼容接口地址和同区域密钥。[DeepSeek 接口](https://api-docs.deepseek.com/api/create-chat-completion/) · [百炼接口](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
-- 也支持 Ollama、LM Studio、OpenAI、Google Gemini、Anthropic Claude 和自定义兼容服务。模型设置支持测试连接，Windows 按当前用户加密保存密钥。
+- **OpenRouter** starts with `qwen/qwen3.6-plus`. Enter an OpenRouter key to use it, or select **Find models** for alternatives. [Model page](https://openrouter.ai/qwen/qwen3.6-plus)
+- **DeepSeek** starts with `deepseek-flash`. **Qwen Model Studio** starts with `qwen-plus` and uses the compatible address and region-specific key for your workspace. [DeepSeek API](https://api-docs.deepseek.com/api/create-chat-completion/) · [Model Studio endpoints](https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope)
+- Ollama, LM Studio, OpenAI, Google Gemini, Anthropic Claude and custom compatible services are also available. **Test connection** checks the selected model. Windows encrypts saved keys for the current user.
 
-使用云模型时，点击「分析整句」或「解释这对音」会将当前句原文、转写及相关发音线索发送给所选服务。录音、实时定位和评分在本机处理。「换句 / 换段」中的「检查原文」单独检查编辑中的草稿，由你勾选要采用的修改。
+When a cloud model is selected, **Analyse the sentence** and **Explain this sound pair** send the current sentence, its transcript and relevant pronunciation evidence to that service. Audio, live tracking and scoring stay local. **Check grammar** in the text editor sends the draft for a separate proofreading task and lets you choose which edits to apply.
 
-## 授权范围
+## Licensing scope
 
-**Stefn 自有代码采用 GNU Affero 通用公共许可证第 3 版或任何后续版本，由你选择（`AGPL-3.0-or-later`）。** 授权覆盖桌面应用、练习流程、本地评分服务、可选 AI 教练接口，以及项目编写的构建脚本和测试。你可以按许可证使用、Fork、修改和再分发这些代码，包括商业使用。[许可证全文](LICENSE) · [适用文件范围](THIRD_PARTY_NOTICES.md#stefn-authored-source-code)
+**Stefn’s own code is licensed under the GNU Affero General Public License, version 3 or, at your option, any later version (`AGPL-3.0-or-later`).** The grant covers the desktop application, practice workflows, local scoring service, optional AI coach adapters, and project-authored build scripts and tests. You may use, fork, modify and redistribute this code under the licence, including commercially. [Full licence](LICENSE) · [Covered source files](THIRD_PARTY_NOTICES.md#stefn-authored-source-code)
 
-分发受许可的程序时，请保留版权和许可声明，并按适用条款提供对应源码。如果你运行修改版，且用户通过网络与它交互，请按第 13 条向这些用户提供该版本的对应源码。
+When distributing a covered program, retain copyright and licence notices and provide the Corresponding Source as required. If you run a modified version that users interact with over a network, offer those users the Corresponding Source for that version as required by section 13.
 
-OpenPronounce 1.1.0 及其英式评分补丁沿用上游 AGPL。首次安装时，Transformers 的依赖 `regex` 从上游单独下载，其许可适用于该包。再分发完整运行环境时仍需核对组合分发条件。模型权重、词库、练习文本、字体、录音、图像和商标各有权利来源；可选 Qwen 3B 权重受研究用途许可约束，云端服务按提供商条款使用。[第三方声明](THIRD_PARTY_NOTICES.md) · [模型及固定版本](source/models.json)
+OpenPronounce 1.1.0 and its British English scoring patch retain the upstream AGPL terms. First-time setup downloads the Transformers dependency `regex` separately from upstream under its own licence. Redistributing a complete runtime requires a separate review of the combination. Model weights, dictionaries, reading materials, fonts, audio, images and marks have their own rights holders. The optional Qwen 3B weights carry a research-use licence. Cloud providers set their own service terms. [Third-party notices](THIRD_PARTY_NOTICES.md) · [Model sources and pinned revisions](source/models.json)
